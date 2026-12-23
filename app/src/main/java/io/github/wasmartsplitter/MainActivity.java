@@ -51,11 +51,12 @@ public final class MainActivity extends Activity {
 
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::render;
+    private final Runnable automaticDraft = this::openScheduledDraft;
     private ScrollView scroll;
     private LinearLayout setup, session;
     private EditText source, phone, delay;
     private RadioGroup client;
-    private CheckBox consent;
+    private CheckBox consent, autoDraft;
     private ProgressBar progress;
     private TextView count, destination, progressText, stageText, preview;
     private Button next, retry, stop;
@@ -63,6 +64,8 @@ public final class MainActivity extends Activity {
     private MessageQueue queue;
     private String digits, contactName = "";
     private boolean foreground;
+    private boolean awaitingDraftReturn;
+    private boolean leftForDraft;
 
     @Override
     public void onCreate(Bundle state) {
@@ -76,6 +79,7 @@ public final class MainActivity extends Activity {
             client.check(state.getBoolean("business") ? BUSINESS : STANDARD);
             contactName = state.getString("contact", "");
             consent.setChecked(state.getBoolean("consent"));
+            autoDraft.setChecked(state.getBoolean("autoDraft"));
             ArrayList<String> messages = state.getStringArrayList("messages");
             if (messages != null) {
                 digits = PhoneNumber.internationalDigits(phone.getText().toString());
@@ -98,6 +102,7 @@ public final class MainActivity extends Activity {
         state.putString("delay", delay.getText().toString());
         state.putString("contact", contactName);
         state.putBoolean("consent", consent.isChecked());
+        state.putBoolean("autoDraft", autoDraft.isChecked());
         state.putBoolean("business", client.getCheckedRadioButtonId() == BUSINESS);
         if (queue != null) {
             state.putStringArrayList("messages", new ArrayList<>(queue.messages));
@@ -112,6 +117,7 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         foreground = true;
+        if (hasWindowFocus()) clearDraftHandoff();
         render();
     }
 
@@ -119,7 +125,32 @@ public final class MainActivity extends Activity {
     protected void onPause() {
         foreground = false;
         timer.removeCallbacks(tick);
+        cancelUnattendedDraft();
         super.onPause();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (!focused) {
+            cancelUnattendedDraft();
+        } else if (foreground) {
+            clearDraftHandoff();
+            render();
+        }
+    }
+
+    private void cancelUnattendedDraft() {
+        timer.removeCallbacks(automaticDraft);
+        if (awaitingDraftReturn) leftForDraft = true;
+        if (queue != null) queue.cancelAutomaticDraft();
+    }
+
+    private void clearDraftHandoff() {
+        if (leftForDraft) {
+            awaitingDraftReturn = false;
+            leftForDraft = false;
+        }
     }
 
     private void buildUi() {
@@ -176,6 +207,13 @@ public final class MainActivity extends Activity {
         delay.setText("3");
         add(timing, delay, 8);
         add(timing, label(getString(R.string.delay_description), 14, MUTED, false), 7);
+        autoDraft = new CheckBox(this);
+        autoDraft.setText(R.string.auto_draft);
+        autoDraft.setTextColor(INK);
+        autoDraft.setTextSize(14);
+        autoDraft.setMinHeight(dp(48));
+        add(timing, autoDraft, 6);
+        add(timing, label(getString(R.string.auto_draft_description), 14, MUTED, false), 2);
         consent = new CheckBox(this);
         consent.setText(getString(R.string.consent));
         consent.setTextColor(INK);
@@ -329,6 +367,7 @@ public final class MainActivity extends Activity {
     }
 
     private void advance() {
+        if (queue == null || awaitingDraftReturn) return;
         long now = SystemClock.elapsedRealtime();
         switch (queue.stage(now)) {
             case PAUSED:
@@ -339,7 +378,7 @@ public final class MainActivity extends Activity {
                 openDraft(false);
                 break;
             case DRAFT:
-                queue.confirm(now);
+                queue.confirm(now, autoDraft.isChecked());
                 render();
                 break;
             default:
@@ -347,18 +386,30 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void openScheduledDraft() {
+        if (foreground && hasWindowFocus() && queue != null && queue.hasAutomaticDraft()) {
+            openDraft(false);
+        }
+    }
+
     private void openDraft(boolean reopen) {
-        if (queue == null || !foreground) return;
+        if (queue == null || !foreground || awaitingDraftReturn) return;
         long now = SystemClock.elapsedRealtime();
         if (queue.stage(now) != (reopen ? MessageQueue.Stage.DRAFT : MessageQueue.Stage.READY)) return;
         Uri uri = new Uri.Builder().scheme("https").authority("wa.me").appendPath(digits)
                 .appendQueryParameter("text", queue.current()).build();
         String packageName = isBusiness() ? "com.whatsapp.w4b" : "com.whatsapp";
+        awaitingDraftReturn = true;
+        leftForDraft = false;
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(packageName));
             if (!reopen) queue.opened(now);
             render();
         } catch (ActivityNotFoundException | SecurityException e) {
+            awaitingDraftReturn = false;
+            leftForDraft = false;
+            queue.pause();
+            render();
             showError(getString(R.string.open_error, clientName()));
         }
     }
@@ -366,6 +417,8 @@ public final class MainActivity extends Activity {
     private void resetQueue() {
         queue = null;
         digits = null;
+        awaitingDraftReturn = false;
+        leftForDraft = false;
         consent.setChecked(false);
         render();
     }
@@ -373,6 +426,7 @@ public final class MainActivity extends Activity {
     private void render() {
         if (setup == null) return;
         timer.removeCallbacks(tick);
+        timer.removeCallbacks(automaticDraft);
         setup.setVisibility(queue == null ? View.VISIBLE : View.GONE);
         session.setVisibility(queue != null ? View.VISIBLE : View.GONE);
         if (queue == null) return;
@@ -389,12 +443,19 @@ public final class MainActivity extends Activity {
         preview.setVisibility(finished ? View.GONE : View.VISIBLE);
         if (!finished) preview.setText(getString(R.string.preview_message, queue.confirmed() + 1, queue.current()));
         next.setVisibility(finished ? View.GONE : View.VISIBLE);
-        next.setEnabled(state != MessageQueue.Stage.WAITING);
+        next.setEnabled(state != MessageQueue.Stage.WAITING && !awaitingDraftReturn
+                && !queue.hasAutomaticDraft());
         retry.setVisibility(state == MessageQueue.Stage.DRAFT ? View.VISIBLE : View.GONE);
+        retry.setEnabled(!awaitingDraftReturn);
         stop.setVisibility(!finished && state != MessageQueue.Stage.PAUSED ? View.VISIBLE : View.GONE);
         switch (state) {
             case READY:
-                stageText.setText(getString(R.string.ready_message, clientName()));
+                if (queue.hasAutomaticDraft() && foreground && hasWindowFocus()) {
+                    stageText.setText(getString(R.string.auto_draft_opening, clientName()));
+                    timer.post(automaticDraft);
+                } else {
+                    stageText.setText(getString(R.string.ready_message, clientName()));
+                }
                 next.setText(getString(R.string.open_message));
                 break;
             case DRAFT:

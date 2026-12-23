@@ -12,6 +12,7 @@ final class MessageQueue {
     private int confirmed;
     private boolean draftOpen;
     private boolean paused;
+    private boolean automaticDraftPending;
     private long readyAt;
 
     MessageQueue(List<String> messages, int delaySeconds) {
@@ -48,6 +49,7 @@ final class MessageQueue {
     boolean hasDraft() { return draftOpen; }
     boolean isPaused() { return paused; }
     long readyAt() { return readyAt; }
+    boolean hasAutomaticDraft() { return automaticDraftPending; }
 
     Stage stage(long now) {
         if (confirmed == messages.size()) return Stage.DONE;
@@ -60,16 +62,28 @@ final class MessageQueue {
 
     void opened(long now) {
         if (stage(now) != Stage.READY) throw new IllegalStateException();
+        cancelAutomaticDraft();
         draftOpen = true;
     }
 
     void confirm(long now) {
+        confirm(now, false);
+    }
+
+    void confirm(long now, boolean openNextDraft) {
         if (stage(now) != Stage.DRAFT) throw new IllegalStateException();
         draftOpen = false;
         confirmed++;
         readyAt = now + delaySeconds * 1000L;
+        automaticDraftPending = openNextDraft && confirmed < messages.size();
     }
 
-    void pause() { paused = true; }
+    void cancelAutomaticDraft() { automaticDraftPending = false; }
+
+    void pause() {
+        cancelAutomaticDraft();
+        paused = true;
+    }
+
     void resume() { paused = false; }
 }

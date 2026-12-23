@@ -44,14 +44,14 @@ jobs:
       - name: Verifikasi dan kemas APK
         run: |
           mkdir -p artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk artifacts/wa-smart-splitter-v1.0-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk artifacts/wa-smart-splitter-v1.1-debug.apk
           cd artifacts
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose wa-smart-splitter-v1.0-debug.apk
-          sha256sum wa-smart-splitter-v1.0-debug.apk > SHA256SUMS
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose wa-smart-splitter-v1.1-debug.apk
+          sha256sum wa-smart-splitter-v1.1-debug.apk > SHA256SUMS
       - name: Simpan APK debug
         uses: actions/upload-artifact@v4
         with:
-          name: wa-smart-splitter-v1.0-debug
+          name: wa-smart-splitter-v1.1-debug
           path: artifacts/
           retention-days: 7
           if-no-files-found: error

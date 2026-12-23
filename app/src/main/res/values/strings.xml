@@ -1,6 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="id">
     <string name="app_name">WA Smart Splitter</string>
-    <string name="open_error">Draf tidak dapat dibuka di %1$s. Periksa pemasangan aplikasi dan coba lagi.</string>
+    <string name="open_error">Draf tidak dapat dibuka di %1$s. Antrean dijeda tanpa menambah progres. Periksa aplikasi sebelum melanjutkan.</string>
+    <string name="auto_draft">Buka draf berikutnya otomatis</string>
+    <string name="auto_draft_description">Setelah Anda menandai pesan sudah dikirim, draf berikutnya dibuka sehabis jeda selama layar ini aktif. Ketuk Kirim di WhatsApp untuk setiap pesan.</string>
+    <string name="auto_draft_opening">Membuka draf berikutnya di %1$s…</string>
     <string name="oversized_message">Pesan %1$d terlalu panjang untuk draf tautan. Pecah menjadi beberapa baris.</string>
     <string name="destination">+%1$s · %2$s</string>
     <string name="confirmed_description">%1$d dari %2$d pesan ditandai sudah dikirim</string>

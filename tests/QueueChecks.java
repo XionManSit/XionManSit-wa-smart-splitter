@@ -51,6 +51,54 @@ public final class QueueChecks {
         zeroDelay.opened(10);
         zeroDelay.confirm(10);
         equal(MessageQueue.Stage.READY, zeroDelay.stage(10));
+
+        MessageQueue guided = new MessageQueue(List.of("satu", "dua", "tiga"), 3);
+        equal(false, guided.hasAutomaticDraft());
+        guided.opened(100);
+        equal(false, guided.hasAutomaticDraft());
+        guided.confirm(100, true);
+        equal(true, guided.hasAutomaticDraft());
+        equal(MessageQueue.Stage.WAITING, guided.stage(3099));
+        rejects(() -> guided.opened(3099));
+        equal("dua", guided.current());
+        guided.opened(3100);
+        equal(false, guided.hasAutomaticDraft());
+        equal(1, guided.confirmed());
+        rejects(() -> guided.opened(3100));
+        guided.confirm(3200, true);
+        equal(true, guided.hasAutomaticDraft());
+        guided.pause();
+        equal(false, guided.hasAutomaticDraft());
+        equal(MessageQueue.Stage.PAUSED, guided.stage(10000));
+        guided.resume();
+        equal(false, guided.hasAutomaticDraft());
+        equal("tiga", guided.current());
+        guided.opened(10000);
+        guided.confirm(10000, true);
+        equal(false, guided.hasAutomaticDraft());
+        equal(MessageQueue.Stage.DONE, guided.stage(10000));
+
+        MessageQueue backgrounded = new MessageQueue(List.of("satu", "dua"), 0);
+        backgrounded.opened(1);
+        backgrounded.confirm(1, true);
+        backgrounded.cancelAutomaticDraft();
+        equal(false, backgrounded.hasAutomaticDraft());
+        equal(MessageQueue.Stage.READY, backgrounded.stage(1));
+        MessageQueue pausedOnFailure = new MessageQueue(List.of("satu", "dua"), 0);
+        pausedOnFailure.opened(1);
+        pausedOnFailure.confirm(1, true);
+        pausedOnFailure.pause();
+        equal(1, pausedOnFailure.confirmed());
+        equal("dua", pausedOnFailure.current());
+        equal(false, pausedOnFailure.hasDraft());
+        equal(false, pausedOnFailure.hasAutomaticDraft());
+        rejects(() -> pausedOnFailure.opened(2));
+        pausedOnFailure.resume();
+        equal(MessageQueue.Stage.READY, pausedOnFailure.stage(2));
+        equal(false, pausedOnFailure.hasAutomaticDraft());
+        MessageQueue restoredDraft = new MessageQueue(List.of("satu", "dua"), 0, 1, true, true, 0);
+        equal(false, restoredDraft.hasAutomaticDraft());
+        rejects(() -> restoredDraft.confirm(2, true));
         System.out.println(passed + " pemeriksaan PASS");
     }
 
