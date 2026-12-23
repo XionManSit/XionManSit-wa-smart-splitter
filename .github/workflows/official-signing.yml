@@ -100,7 +100,7 @@ jobs:
           cd extracted
           sha256sum -c SHA256SUMS
           test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$(cat SOURCE-COMMIT.txt)"
-          bash scripts/verify-apk-pair.sh "$ANDROID_HOME/build-tools/35.0.0" XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.1.apk
+          bash "$GITHUB_WORKSPACE/scripts/verify-apk-pair.sh" "$ANDROID_HOME/build-tools/35.0.0" XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.1.apk
           cd "$verify/out"
           echo "PASS: archive decrypts with the same secret; ZIP, SHA256SUMS, source commit, and v6->v7 pair verified before upload"
       - uses: actions/upload-artifact@v4
