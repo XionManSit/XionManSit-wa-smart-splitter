@@ -32,7 +32,22 @@ GitHub Actions berhasil pada commit 31bf46d. Kedua APK debug diunduh ulang dan l
 
 [Run GitHub Actions](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51338776242) · [ZIP pasangan debug dan SHA256SUMS](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51338776242/artifacts/17665855124)
 
-## Bukti signing pemilik
+## V1.2.1 Smart Minimalist Edition (24 Des 2026)
+
+Implementasi dari mandat pemilik (sesi chat), commit `ba92530` + `a9cf097`:
+
+- WA-11: versionName 1.2.1, versionCode 7, package ID & signing resmi dipertahankan. CI Android Debug lulus dengan pasangan **v6 → v7** (signer debug sama).
+- WA-12: UI minimalis — aksen emas (`#F0CD78`), footer `UN dev · XionManSit` kecil kiri bawah, judul/bagian berulang dirapikan, panel pengaturan (Smart Settings) dipindah ke kartu tersembunyi via ikon gear.
+- WA-13: Smart Floating Direct Control — Mulai langsung membuka WhatsApp tanpa menampilkan halaman; Play lanjut dari checkpoint tanpa membuka halaman utama (allowBackground latar dengan izin overlay + persetujuan + jaringan/layar + instalasi aplikasi); panel hanya Play/Pause, Move, Progres, X (tombol Kembali dihapus dari panel); progres = diproses/berhasil per `DeliveryLog`, bukan hanya berhasil; X menghentikan, membatalkan aksi berikutnya, menyimpan checkpoint. `XmsAccessibilityService` tidak lagi menarik aplikasi ke depan.
+- WA-14: Smart Failed Message — `DeliveryLog` (host-tested, 77 pemeriksaan) dengan status internal WAITING/PROCESSING/SENT/FAILED/UNCERTAIN/STOPPED; tombol Pesan Gagal (n) di halaman; daftar dengan urutan, isi terpotong, alasan; kirim ulang dengan konfirmasi (hanya untuk gagal terkonfirmasi); tidak pasti tidak diulang otomatis; titik proses = SENT + FAILED (bukan hanya berhasil).
+- WA-15: Smart Completion — ringkasan `Selesai · X terkirim · Y gagal · Z tidak pasti · T tersisa` di status dan notifikasi ringkasan; tidak memaksa membuka halaman utama.
+- WA-16: Smart Settings — ikon gear memunculkan kartu pengaturan (status aksesibilitas, FAS, floating, Smart Update, Hapus Data Lokal, versi).
+- WA-17: Hapus Data Lokal menonaktifkan saat antrean aktif, membatalkan proses otomatis, dan me-reset antrean + log.
+- WA-18: kandidat resmi — run `51457034290` menghasilkan pasangan resmi terenkripsi **v6 → v7** (signer `766938cd…`, verifikasi PASS), artifact `17715506177`, ciphertext `71fd320f…`, kedaluwarsa 7 hari. Metadata kandidat & verifikasi dekripsi ditangani pemilik seperti WA-03 sebelumnya. Pengujian HP **NOT RUN**.
+
+Pending yang wajib: verifikasi dekripsi arsip oleh pemilik, uji perangkat V1.2.1 (termasuk upgrade V1.2 → V1.2.1 tanpa data hilang, floating di WhatsApp, Play/Pause/Move/X, kirim ulang gagal, Hapus Data Lokal saat antrean aktif), lalu metrik prestasi.
+
+## Bukti signing pemilik (V1.2)
 
 Workflow manual **Owner Signing Validation Pair** berhasil pada commit 9d6ab56. Log langkah build, sign, verify, dan encrypt menunjukkan `PASS: package io.github.wasmartsplitter, versionCode 5 -> 6, signer SHA-256 766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd` untuk kedua APK release.
 

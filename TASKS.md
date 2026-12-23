@@ -25,13 +25,13 @@ Mandat: lanjutkan dari source terbaru; V1.2.1 versionCode 7; package ID dan sign
 
 | ID | Mandat V1.2.1 | Status |
 |---|---|---|
-| WA-11 | Naik versi 1.2.1, versionCode 7, kompatibilitas package + signing resmi | PENDING |
-| WA-12 | Smart Minimalist UI: hijau gelap + aksen emas, ikon profesional, teks ringkas, footer UN dev · XionManSit kecil kiri bawah | PENDING |
-| WA-13 | Smart Floating Direct Control: Mulai sembunyikan halaman utama dan buka WhatsApp; Play lanjut dari checkpoint tanpa membuka halaman utama; floating hanya Play/Pause, Move, Progres, X | PENDING |
-| WA-14 | Smart Failed Message: tombol Pesan Gagal (n) di halaman utama, daftar pesan gagal (urutan, isi, alasan), kirim ulang dengan konfirmasi, tanpa mengulang yang berhasil/tidak pasti | PENDING |
-| WA-15 | Smart Completion: ringkasan berhasil/gagal/tidak pasti/tersisa + notifikasi sesuai izin, tanpa memaksa membuka halaman utama | PENDING |
-| WA-16 | Smart Settings: halaman pengaturan minimalis (status aksesibilitas, FAS, floating, Smart Update, Hapus Data Lokal, versi, identitas) | PENDING |
-| WA-17 | Smart Local Data Clear: hapus nomor/draf/antrean/gagal/checkpoint dengan konfirmasi dan nonaktif saat antrean aktif | PENDING |
-| WA-18 | Kandidat: APK resmi terenkripsi pasangan v6→v7, metadata kandidat, SHA256SUMS, dokumen (CHANGELOG/TEST-REPORT/SECURITY-REPORT/laporan kompatibilitas/laporan sisa) | PENDING |
+| WA-11 | Naik versi 1.2.1, versionCode 7, kompatibilitas package + signing resmi | PASS (CI lulus; pasangan v6 → v7) |
+| WA-12 | Smart Minimalist UI: hijau gelap + aksen emas, ikon profesional, teks ringkas, footer UN dev · XionManSit kecil kiri bawah | PASS CI (kode UI); tampilan HP NOT RUN |
+| WA-13 | Smart Floating Direct Control: Mulai sembunyikan halaman utama dan buka WhatsApp; Play lanjut dari checkpoint tanpa membuka halaman utama; floating hanya Play/Pause, Move, Progres, X | PASS CI (kode) — uji HP NOT RUN |
+| WA-14 | Smart Failed Message: tombol Pesan Gagal (n), daftar (urutan, isi, alasan), kirim ulang dengan konfirmasi, tanpa mengulang yang berhasil/tidak pasti | PASS CI (DeliveryLog 77 pemeriksaan host) — uji HP NOT RUN |
+| WA-15 | Smart Completion: ringkasan + notifikasi sesuai izin, tanpa memaksa membuka halaman utama | PASS CI (kode) — uji HP NOT RUN |
+| WA-16 | Smart Settings: halaman pengaturan minimalis | PASS CI (kode) — uji HP NOT RUN |
+| WA-17 | Smart Local Data Clear: konfirmasi + nonaktif saat antrean aktif + reset antrean/log | PASS CI (kode) — uji HP NOT RUN |
+| WA-18 | Kandidat: APK resmi terenkripsi pasangan v6→v7 (artifact `17715506177`, run `51457034290`), metadata kandidat, SHA256SUMS, dokumen | BERSIHAN MESIN — metadata & verifikasi dekripsi + uji HP ditangani pemilik |
 
 Uji perangkat fisik tetap hanya oleh pemilik; agen mencatat hasil yang dilaporkan dan tidak mengisi PASS tanpa bukti.
