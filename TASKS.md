@@ -4,8 +4,8 @@ Baseline mandat 6fc5875. Baca file ini sebelum mengambil pekerjaan. Sinkronkan H
 
 | ID | Mandat | Status |
 |---|---|---|
-| WA-01 | Accessibility Service opsional untuk navigasi dan kontrol aplikasi, izin eksplisit pengguna, integrasi floating Play/Pause/Stop | READY |
-| WA-02 | Uji lokal perubahan aksesibilitas dan simpan checkpoint | WAIT WA-01 |
+| WA-01 | Accessibility Service opsional untuk navigasi dan kontrol aplikasi, izin eksplisit pengguna, integrasi floating Play/Pause/Stop | PASS CI (commit `36ac81b`, run `51440984268`; uji manual HP NOT RUN) |
+| WA-02 | Uji lokal perubahan aksesibilitas dan simpan checkpoint | PASS CI (run `51440984268`; checkpoint `071ed56`; Termux tanpa `javac`) |
 | WA-03 | Verifikasi ZIP resmi dan fingerprint oleh pemilik | PENDING OWNER |
 | WA-04 | Uji manual HP: instalasi, overlay, izin dicabut, layar mati, dialog keamanan, checkpoint, retensi draf, upgrade | PENDING DEVICE |
 | WA-05 | Metadata update dan validasi updater resmi | PENDING |
@@ -15,4 +15,4 @@ Baseline mandat 6fc5875. Baca file ini sebelum mengambil pekerjaan. Sinkronkan H
 | WA-09 | Koneksi ADB wajib | REMOVED |
 | WA-10 | Full Auto Send tanpa konfirmasi | BLOCKED, bukan tugas aktif |
 
-Aturan: target Rp0; tanpa Cloud API; tanpa kewajiban ADB; pengujian HP manual. Pengguna tetap mengonfirmasi dan melakukan pengiriman. Jangan membaca percakapan, mengambil data sensitif, atau menekan Kirim otomatis. Pertahankan 107 PASS historis, jangan mengklaim tes baru lulus tanpa bukti. Resume unduhan parsial belum didukung dan bukan mandat aktif. Jangan mengubah signing key, menjalankan workflow berbayar atau merilis tanpa persetujuan. Laporkan commit, checkpoint dan status aktual; jangan mengklaim agen aktif tanpa ACK. Hermes atau agen yang ditunjuk dapat mengambil WA-01 setelah memeriksa konflik dan mandatnya.
+Aturan: target Rp0; tanpa Cloud API; tanpa kewajiban ADB; pengujian HP manual. Pengguna tetap mengonfirmasi dan melakukan pengiriman. Jangan membaca percakapan, mengambil data sensitif, atau menekan Kirim otomatis. Pertahankan 107 PASS historis, jangan mengklaim tes baru lulus tanpa bukti. Resume unduhan parsial belum didukung dan bukan mandat aktif. Jangan mengubah signing key, menjalankan workflow berbayar atau merilis tanpa persetujuan. Laporkan commit, checkpoint dan status aktual; jangan mengklaim agen aktif tanpa ACK. WA-01 dan WA-02 sudah selesai; agen berikutnya harus memeriksa konflik writer dan mandat sebelum mengambil tugas terbuka.

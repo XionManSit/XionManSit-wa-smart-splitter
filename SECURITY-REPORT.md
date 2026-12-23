@@ -26,6 +26,6 @@ Workflow manual **Owner Signing Validation Pair** run `51345984570` selesai suks
 
 Validasi lokal dengan key fixture terpisah membuktikan skrip dapat menandatangani kedua release uji yang berpin sama, menolak pin keliru sebelum signing, membaca checksum APK yang dihasilkan, dan mengembalikan byte ZIP identik setelah dekripsi. Key dan APK fixture dibersihkan. Ini tidak memberi bukti signing resmi pemilik.
 
-Koneksi GitHub dapat membaca source dan menyimpan commit, tetapi pembuatan Environment official-signing ditolak dengan HTTP 403. Pemilik perlu membentuk environment dari akun admin. APK developer-contact tetap mengarah ke https://wa.me/6285815190050. Tidak ada perubahan identitas.
+Koneksi GitHub kini dapat membaca source, menyimpan commit, dan environment `official-signing` sudah dipakai untuk workflow validasi signing yang berhasil (run `51345984570`). Jangan pernah menaruh private key, password, atau token di chat, repo, laporan, maupun ZIP. APK developer-contact tetap mengarah ke https://wa.me/6285815190050. Tidak ada perubahan identitas.
 
 Verifikasi ulang artifact kandidat versionCode 6 membuktikan SHA-256 dan tanda tangan kedua APK debug. Satu byte DEX diubah pada salinan pengujian, lalu apksigner menolak salinan tersebut karena digest mismatch. APK asli tetap valid. Ini adalah bukti host; perilaku Signature Guard dan installer pada HP masih NOT RUN.
