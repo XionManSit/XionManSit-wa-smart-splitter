@@ -8,8 +8,11 @@ javac --release 17 -encoding UTF-8 -d "$scratch" \
   "$src/MessageQueue.java" "$src/PhoneNumber.java" \
   "$src/OfficialIdentity.java" "$src/UpdatePolicy.java" "$src/UpdatePayload.java" \
   "$src/FloatingPolicy.java" "$src/AccessibilityPolicy.java" "$src/AutoSendPolicy.java" \
-  tests/QueueChecks.java tests/BlockerChecks.java tests/AccessibilityChecks.java tests/AutoSendChecks.java
+  "$src/DeliveryLog.java" \
+  tests/QueueChecks.java tests/BlockerChecks.java tests/AccessibilityChecks.java tests/AutoSendChecks.java \
+  tests/DeliveryChecks.java
 java -cp "$scratch" io.github.wasmartsplitter.QueueChecks
 java -cp "$scratch" io.github.wasmartsplitter.BlockerChecks "$@"
 java -cp "$scratch" io.github.wasmartsplitter.AccessibilityChecks
 java -cp "$scratch" io.github.wasmartsplitter.AutoSendChecks
+java -cp "$scratch" io.github.wasmartsplitter.DeliveryChecks

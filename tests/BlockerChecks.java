@@ -16,14 +16,16 @@ public final class BlockerChecks {
     private static int passed;
 
     public static void main(String[] args) throws Exception {
-        check(FloatingPolicy.visible(true, true, true, false, true, false, 0, 0));
-        check(FloatingPolicy.visible(true, true, true, false, false, true, 99, 100));
-        check(!FloatingPolicy.visible(true, true, true, false, false, true, 100, 100));
-        check(!FloatingPolicy.visible(true, true, true, true, true, false, 0, 0));
-        check(!FloatingPolicy.visible(false, true, true, false, true, false, 0, 0));
-        check(!FloatingPolicy.visible(true, false, true, false, true, false, 0, 0));
-        check(!FloatingPolicy.visible(true, true, false, false, true, false, 0, 0));
-        check(!FloatingPolicy.visible(true, true, true, false, false, false, 0, 100));
+        // V1.2.1 Smart Floating Direct Control: panel aktif selama antrean berjalan,
+        // di dalam maupun di luar aplikasi, tanpa jendela waktu 45 detik.
+        check(FloatingPolicy.visible(true, true, true, false, true, false));
+        check(FloatingPolicy.visible(true, true, true, false, false, true));
+        check(FloatingPolicy.visible(true, true, true, false, false, true));
+        check(!FloatingPolicy.visible(true, true, true, true, false, true));
+        check(!FloatingPolicy.visible(false, true, true, false, false, true));
+        check(!FloatingPolicy.visible(true, false, true, false, false, true));
+        check(!FloatingPolicy.visible(true, true, false, false, false, true));
+        check(!FloatingPolicy.visible(true, true, true, false, false, false));
         check(FloatingPolicy.clamp(-12, 80) == 0);
         check(FloatingPolicy.clamp(99, 80) == 80);
         check(FloatingPolicy.clamp(44, -1) == 0);

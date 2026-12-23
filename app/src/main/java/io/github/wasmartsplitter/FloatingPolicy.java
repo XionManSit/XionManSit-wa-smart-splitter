@@ -1,14 +1,15 @@
 package io.github.wasmartsplitter;
 
 final class FloatingPolicy {
-    static final long HANDOFF_LIMIT_MS = 45_000;
-
-    private FloatingPolicy() {}
-
-    static boolean visible(boolean optedIn, boolean permitted, boolean active, boolean locked,
-            boolean focused, boolean outsideApp, long now, long handoffExpiresAt) {
-        return optedIn && permitted && active && !locked
-                && (focused || (outsideApp && now < handoffExpiresAt));
+    /**
+     * V1.2.1 Smart Floating Direct Control: panel tampil selama antrean aktif,
+     * baik saat halaman utama difokuskan maupun saat pengguna berada di luar
+     * aplikasi (mis. WhatsApp). Tanpa jendela waktu: tombol X tetap tersedia
+     * untuk menghentikan antrean dan menutup panel.
+     */
+    static boolean visible(boolean optedIn, boolean permitted, boolean active,
+            boolean locked, boolean focused, boolean outsideApp) {
+        return optedIn && permitted && active && !locked && (focused || outsideApp);
     }
 
     static int clamp(int coordinate, int maximum) {
