@@ -99,6 +99,24 @@ public final class QueueChecks {
         MessageQueue restoredDraft = new MessageQueue(List.of("satu", "dua"), 0, 1, true, true, 0);
         equal(false, restoredDraft.hasAutomaticDraft());
         rejects(() -> restoredDraft.confirm(2, true));
+
+        MessageQueue stopped = new MessageQueue(List.of("satu", "dua"), 3);
+        stopped.opened(10);
+        stopped.confirm(10, true);
+        stopped.stop();
+        equal(MessageQueue.Stage.STOPPED, stopped.stage(9999));
+        equal(1, stopped.confirmed());
+        equal(false, stopped.hasAutomaticDraft());
+        stopped.resume();
+        equal(MessageQueue.Stage.STOPPED, stopped.stage(9999));
+        rejects(() -> stopped.opened(9999));
+        rejects(() -> stopped.confirm(9999));
+        MessageQueue stoppedWithDraft = new MessageQueue(List.of("satu"), 0);
+        stoppedWithDraft.opened(5);
+        stoppedWithDraft.stop();
+        equal(true, stoppedWithDraft.hasDraft());
+        equal(0, stoppedWithDraft.confirmed());
+        equal(MessageQueue.Stage.STOPPED, stoppedWithDraft.stage(5));
         System.out.println(passed + " pemeriksaan PASS");
     }
 

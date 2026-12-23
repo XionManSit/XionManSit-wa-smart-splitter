@@ -27,6 +27,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
@@ -48,6 +49,9 @@ public final class MainActivity extends Activity {
     private static final int CONTACT_PICK = 1;
     private static final int BUSINESS = 101;
     private static final int STANDARD = 102;
+    private static final String WHATSAPP = "com.whatsapp";
+    private static final String WHATSAPP_BUSINESS = "com.whatsapp.w4b";
+    private static final Uri DEVELOPER_CHAT = Uri.parse("https://wa.me/6285815190050");
 
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::render;
@@ -59,17 +63,20 @@ public final class MainActivity extends Activity {
     private CheckBox consent, autoDraft;
     private ProgressBar progress;
     private TextView count, destination, progressText, stageText, preview;
-    private Button next, retry, stop;
+    private Button next, retry, pause, stop;
 
     private MessageQueue queue;
     private String digits, contactName = "";
     private boolean foreground;
     private boolean awaitingDraftReturn;
     private boolean leftForDraft;
+    private boolean showWelcome;
+    private DeveloperWelcome welcome;
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        showWelcome = state == null;
         if (android.os.Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         buildUi();
         if (state != null) {
@@ -88,6 +95,7 @@ public final class MainActivity extends Activity {
                     long readyAt = Math.min(state.getLong("readyAt"), SystemClock.elapsedRealtime() + seconds * 1000L);
                     queue = new MessageQueue(messages, seconds, state.getInt("confirmed"),
                             state.getBoolean("hasDraft"), true, readyAt);
+                    if (state.getBoolean("stopped")) queue.stop();
                 }
             }
         }
@@ -109,6 +117,7 @@ public final class MainActivity extends Activity {
             state.putInt("queueDelay", queue.delaySeconds);
             state.putInt("confirmed", queue.confirmed());
             state.putBoolean("hasDraft", queue.hasDraft());
+            state.putBoolean("stopped", queue.isStopped());
             state.putLong("readyAt", queue.readyAt());
         }
     }
@@ -119,6 +128,20 @@ public final class MainActivity extends Activity {
         foreground = true;
         if (hasWindowFocus()) clearDraftHandoff();
         render();
+        if (showWelcome) {
+            showWelcome = false;
+            welcome = new DeveloperWelcome(this);
+            welcome.show();
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        if (welcome != null) {
+            welcome.dismissImmediately();
+            welcome = null;
+        }
+        super.onStop();
     }
 
     @Override
@@ -159,7 +182,10 @@ public final class MainActivity extends Activity {
         scroll.setBackgroundColor(BG);
         LinearLayout page = column();
         page.setPadding(dp(20), dp(22), dp(20), dp(24));
-        scroll.addView(page);
+        FrameLayout frame = new FrameLayout(this);
+        int width = getResources().getConfiguration().screenWidthDp >= 700 ? dp(640) : -1;
+        frame.addView(page, new FrameLayout.LayoutParams(width, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+        scroll.addView(frame);
         setContentView(scroll);
         scroll.setOnApplyWindowInsetsListener((view, insets) -> {
             if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -223,6 +249,7 @@ public final class MainActivity extends Activity {
         Button start = button(getString(R.string.start), true);
         start.setOnClickListener(v -> startQueue());
         add(setup, start, 10);
+        addDeveloperFooter();
 
         session = card(page, getString(R.string.queue), 18);
         destination = label("", 14, MUTED, false);
@@ -250,15 +277,27 @@ public final class MainActivity extends Activity {
                 .setNegativeButton(getString(R.string.cancel), null)
                 .setPositiveButton(getString(R.string.reopen), (dialog, which) -> openDraft(true)).show());
         add(session, retry, 8);
-        stop = button(getString(R.string.stop), false);
-        stop.setOnClickListener(v -> {
+        pause = button(getString(R.string.pause_queue), false);
+        pause.setOnClickListener(v -> {
             queue.pause();
             render();
+        });
+        add(session, pause, 8);
+        stop = button(getString(R.string.stop), false);
+        stop.setOnClickListener(v -> {
+            queue.cancelAutomaticDraft();
+            render();
+            new AlertDialog.Builder(this).setMessage(R.string.stop_description)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.stop, (dialog, which) -> {
+                        queue.stop();
+                        render();
+                    }).show();
         });
         add(session, stop, 8);
         Button reset = button(getString(R.string.reset), false);
         reset.setOnClickListener(v -> {
-            if (queue.stage(SystemClock.elapsedRealtime()) == MessageQueue.Stage.DONE) {
+            if (queue.isStopped() || queue.stage(SystemClock.elapsedRealtime()) == MessageQueue.Stage.DONE) {
                 resetQueue();
             } else {
                 new AlertDialog.Builder(this).setMessage(getString(R.string.reset_description))
@@ -278,6 +317,52 @@ public final class MainActivity extends Activity {
         }));
         client.setOnCheckedChangeListener((group, id) -> consent.setChecked(false));
         updateCount();
+    }
+
+    private void addDeveloperFooter() {
+        LinearLayout footer = column();
+        footer.setPadding(dp(16), dp(14), dp(16), dp(14));
+        footer.setBackground(surface(0xff191815, 18, false));
+        TextView version = label(getString(R.string.footer_version), 15, 0xfffaf0da, true);
+        version.setGravity(Gravity.CENTER);
+        add(footer, version, 0);
+        TextView by = label(getString(R.string.footer_developed_by), 13, 0xffd9cdb6, false);
+        by.setGravity(Gravity.CENTER);
+        add(footer, by, 7);
+        Button name = button(getString(R.string.developer_name), false);
+        name.setTextColor(DeveloperWelcome.GOLD);
+        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        name.setTextSize(18);
+        name.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x30f0cd78),
+                surface(0xff2c2519, 12, false), null));
+        name.setOnClickListener(v -> openDeveloperChat());
+        add(footer, name, 4);
+        Button contact = button(getString(R.string.footer_contact), true);
+        contact.setTextColor(0xff0a2d19);
+        contact.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_chat, 0, 0, 0);
+        contact.setCompoundDrawablePadding(dp(8));
+        contact.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x250a2d19),
+                surface(0xff25d366, 12, false), null));
+        contact.setOnClickListener(v -> openDeveloperChat());
+        add(footer, contact, 9);
+        TextView copyright = label(getString(R.string.footer_copyright), 12, 0xffd9cdb6, false);
+        copyright.setGravity(Gravity.CENTER);
+        add(footer, copyright, 9);
+        add(setup, footer, 20);
+    }
+
+    private void openDeveloperChat() {
+        String preferred = isBusiness() ? WHATSAPP_BUSINESS : WHATSAPP;
+        String fallback = isBusiness() ? WHATSAPP : WHATSAPP_BUSINESS;
+        for (String target : new String[] {preferred, fallback}) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, DEVELOPER_CHAT).setPackage(target));
+                return;
+            } catch (ActivityNotFoundException | SecurityException ignored) {
+                // Try the other supported WhatsApp app when the preferred app cannot handle the link.
+            }
+        }
+        showError(getString(R.string.developer_chat_unavailable));
     }
 
     private void pickContact() {
@@ -398,7 +483,7 @@ public final class MainActivity extends Activity {
         if (queue.stage(now) != (reopen ? MessageQueue.Stage.DRAFT : MessageQueue.Stage.READY)) return;
         Uri uri = new Uri.Builder().scheme("https").authority("wa.me").appendPath(digits)
                 .appendQueryParameter("text", queue.current()).build();
-        String packageName = isBusiness() ? "com.whatsapp.w4b" : "com.whatsapp";
+        String packageName = isBusiness() ? WHATSAPP_BUSINESS : WHATSAPP;
         awaitingDraftReturn = true;
         leftForDraft = false;
         try {
@@ -432,7 +517,7 @@ public final class MainActivity extends Activity {
         if (queue == null) return;
         long now = SystemClock.elapsedRealtime();
         MessageQueue.Stage state = queue.stage(now);
-        boolean finished = state == MessageQueue.Stage.DONE;
+        boolean finished = state == MessageQueue.Stage.DONE || state == MessageQueue.Stage.STOPPED;
         int total = queue.messages.size();
         destination.setText(contactName.isEmpty() ? getString(R.string.destination, digits, clientName())
                 : getString(R.string.destination_contact, contactName, digits, clientName()));
@@ -447,7 +532,8 @@ public final class MainActivity extends Activity {
                 && !queue.hasAutomaticDraft());
         retry.setVisibility(state == MessageQueue.Stage.DRAFT ? View.VISIBLE : View.GONE);
         retry.setEnabled(!awaitingDraftReturn);
-        stop.setVisibility(!finished && state != MessageQueue.Stage.PAUSED ? View.VISIBLE : View.GONE);
+        pause.setVisibility(!finished && state != MessageQueue.Stage.PAUSED ? View.VISIBLE : View.GONE);
+        stop.setVisibility(!finished ? View.VISIBLE : View.GONE);
         switch (state) {
             case READY:
                 if (queue.hasAutomaticDraft() && foreground && hasWindowFocus()) {
@@ -474,6 +560,9 @@ public final class MainActivity extends Activity {
                 break;
             case DONE:
                 stageText.setText(getString(R.string.done));
+                break;
+            case STOPPED:
+                stageText.setText(getString(queue.hasDraft() ? R.string.stopped_with_draft : R.string.stopped));
                 break;
         }
     }

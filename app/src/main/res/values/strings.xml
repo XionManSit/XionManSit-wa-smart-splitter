@@ -1,4 +1,18 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="id">
+    <string name="developer_name">XionManSit</string>
+    <string name="welcome_title">Welcome to WA Smart Splitter</string>
+    <string name="developer_edition">Developer Edition</string>
+    <string name="welcome_countdown">Menutup dalam %1$d detik</string>
+    <string name="welcome_close">Tutup</string>
+    <string name="footer_version">WA Smart Splitter V1.1</string>
+    <string name="footer_developed_by">Developed by</string>
+    <string name="footer_contact">Hubungi Pengembang</string>
+    <string name="footer_copyright">© 2026 XionManSit</string>
+    <string name="developer_chat_unavailable">Pasang WhatsApp atau WhatsApp Business untuk membuka chat pengembang.</string>
+    <string name="pause_queue">Jeda</string>
+    <string name="stop_description">Akhiri antrean ini? Pesan yang ditandai sudah dikirim tetap tercatat di layar progres.</string>
+    <string name="stopped">Antrean dihentikan.</string>
+    <string name="stopped_with_draft">Antrean dihentikan. Periksa draf yang mungkin masih terbuka di WhatsApp.</string>
     <string name="app_name">WA Smart Splitter</string>
     <string name="open_error">Draf tidak dapat dibuka di %1$s. Antrean dijeda tanpa menambah progres. Periksa aplikasi sebelum melanjutkan.</string>
     <string name="auto_draft">Buka draf berikutnya otomatis</string>

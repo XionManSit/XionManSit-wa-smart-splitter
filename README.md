@@ -1,6 +1,6 @@
-# WA Smart Splitter V1.1
+# WA Smart Splitter V1.1 — Developer Edition
 
-Aplikasi Android native berbahasa Indonesia untuk mengubah satu teks menjadi antrean draf WhatsApp. Android 8.0 (API 26) atau lebih baru.
+Aplikasi Android native berbahasa Indonesia untuk mengubah satu teks menjadi antrean draf WhatsApp. APK universal tanpa pustaka native khusus CPU. Min SDK Android 8.0 (API 26), target Android 16 (API 36).
 
 ## Cara pakai
 
@@ -8,11 +8,17 @@ Aplikasi Android native berbahasa Indonesia untuk mengubah satu teks menjadi ant
 2. Pilih WhatsApp atau WhatsApp Business. Pilih nomor lewat pemilih kontak Android atau masukkan nomor internasional, misalnya `+628123456789`. Periksa nomor yang tampil.
 3. Atur jeda 0–300 detik. Jika diinginkan, aktifkan **Buka draf berikutnya otomatis**. Centang persetujuan penerima dan ketuk **Mulai**.
 4. Periksa tujuan dan isi draf di WhatsApp, lalu ketuk **Kirim** dari WhatsApp. Kembali ke Splitter dan ketuk **Tandai sudah dikirim**. Jika opsi otomatis aktif, Splitter membuka draf berikutnya setelah jeda, selama layar Splitter aktif. Pada mode manual, ketuk **Buka pesan**.
-5. **Berhenti** menjeda antrean. Anda dapat melanjutkan secara manual. Berhenti atau meninggalkan layar Splitter membatalkan pembukaan draf terjadwal. Jika draf gagal dibuka, antrean dijeda pada pesan yang sama. Draf yang sudah terbuka dapat ditutup dari WhatsApp.
+5. **Jeda** membatalkan pembukaan draf terjadwal. Ketuk **Lanjutkan antrean** untuk melanjutkan secara manual. **Berhenti** mengakhiri antrean dan mempertahankan progres yang sudah dikonfirmasi di layar. Meninggalkan layar Splitter juga membatalkan pembukaan terjadwal. Jika draf gagal dibuka, antrean dijeda pada pesan yang sama. Draf yang sudah terbuka dapat ditutup dari WhatsApp.
 
 Progres dihitung dari konfirmasi pengguna. Jika draf belum dikirim, kembali dan pilih **Buka ulang draf** hanya setelah memeriksa WhatsApp agar pesan tidak terkirim dua kali. Aplikasi memakai tautan [Click to Chat](https://faq.whatsapp.com/591339899867293) dengan aplikasi tujuan yang dipilih. Pengiriman tetap dilakukan oleh pengguna di WhatsApp. Aplikasi tidak dapat membaca status diterima atau dibaca.
 
 Splitter berjalan lokal tanpa server, iklan, pemanggilan API berbayar, izin internet, izin membaca seluruh kontak, atau layanan aksesibilitas. Pemilih Android memberi akses ke nomor yang dipilih. Isi antrean berada di memori dan state aktivitas untuk rekreasi oleh Android. Antrean yang dipulihkan dijeda sampai pengguna melanjutkan.
+
+## Developer Edition
+
+Popup XionManSit tampil saat sesi baru dibuka. Ringkasan hitung mundur dan bilah emas berjalan selama lima detik. Tombol X dan **Tutup** menutupnya lebih awal. Popup tidak ditampilkan kembali saat kembali dari WhatsApp atau saat layar dibuat ulang.
+
+Nama pengembang dan **Hubungi Pengembang** pada footer membuka [chat XionManSit](https://wa.me/6285815190050) tanpa isi pesan.
 
 ## Batas pengiriman otomatis
 
@@ -33,4 +39,4 @@ Workflow **Android Debug APK** membangun dan memverifikasi tanda tangan APK debu
 
 ## Uji di perangkat Android
 
-Pasang APK di perangkat yang memiliki WhatsApp. Gunakan kontak uji yang telah setuju menerima pesan dan teks sintetis dengan baris kosong. Cek pemilihan nomor, draf pertama, pembatalan draf, konfirmasi manual, jeda, berhenti/lanjut, dan urutan hasil pada percakapan uji. Ulangi pada WhatsApp Business. Cek juga aplikasi tujuan belum terpasang, konfirmasi ganda, pembatalan timer saat berpindah aplikasi, dan pemulihan saat layar dibuat ulang. Jika hanya draf yang sedang tertunda, pastikan tidak ada konfirmasi yang tercatat sebelum tindakan pengguna.
+Pasang APK di perangkat yang memiliki WhatsApp. Gunakan kontak uji yang telah setuju menerima pesan dan teks sintetis dengan baris kosong. Cek pemilihan nomor, draf pertama, pembatalan draf, konfirmasi manual, jeda, berhenti/lanjut, dan urutan hasil pada percakapan uji. Ulangi pada WhatsApp Business. Cek juga aplikasi tujuan belum terpasang, konfirmasi ganda, Jeda/Lanjutkan/Berhenti, pembatalan timer saat berpindah aplikasi, dan pemulihan saat layar dibuat ulang. Pada HP dan tablet, periksa countdown lima detik, X, Tutup, rotasi, serta kedua cara membuka chat pengembang tanpa teks. Jika hanya draf yang sedang tertunda, pastikan tidak ada konfirmasi yang tercatat sebelum tindakan pengguna.
