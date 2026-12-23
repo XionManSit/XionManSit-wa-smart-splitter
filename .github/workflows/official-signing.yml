@@ -80,6 +80,29 @@ jobs:
             --output "$RUNNER_TEMP/xms-owner-output/xms-wa-owner-test-pair.zip.gpg" "$private/pair.zip"
           cd "$RUNNER_TEMP/xms-owner-output"
           sha256sum xms-wa-owner-test-pair.zip.gpg > SHA256SUMS.encrypted
+      - name: Verify archive decrypts with the same secret before upload
+        env:
+          XMS_RELEASE_PAIR_PASSPHRASE: ${{ secrets.XMS_RELEASE_PAIR_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          verify="$(mktemp -d "$RUNNER_TEMP/xms-wa-verify.XXXXXXXX")"
+          trap 'rm -rf -- "$verify"' EXIT
+          export GNUPGHOME="$verify/gnupg"
+          mkdir -m 700 "$GNUPGHOME" "$verify/out"
+          cp "$RUNNER_TEMP/xms-owner-output/xms-wa-owner-test-pair.zip.gpg" "$verify/out/"
+          cd "$verify/out"
+          # Same secret as encryption. The passphrase is piped, never echoed or logged.
+          printf '%s\n' "$XMS_RELEASE_PAIR_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --decrypt --output pair.zip xms-wa-owner-test-pair.zip.gpg
+          unzip -q -t pair.zip
+          unzip -q pair.zip -d extracted
+          cd extracted
+          sha256sum -c SHA256SUMS
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$(cat SOURCE-COMMIT.txt)"
+          bash scripts/verify-apk-pair.sh "$ANDROID_HOME/build-tools/35.0.0" XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.1.apk
+          cd "$verify/out"
+          echo "PASS: archive decrypts with the same secret; ZIP, SHA256SUMS, source commit, and v6->v7 pair verified before upload"
       - uses: actions/upload-artifact@v4
         with:
           name: xms-wa-owner-test-pair-encrypted
