@@ -139,54 +139,54 @@ public final class MainActivity extends Activity {
             return insets;
         });
 
-        add(page, label("WA Smart Splitter", 28, INK, true), 0);
-        add(page, label("Satu baris, satu pesan WhatsApp.", 15, MUTED, false), 4);
+        add(page, label(getString(R.string.app_name), 28, INK, true), 0);
+        add(page, label(getString(R.string.tagline), 15, MUTED, false), 4);
         setup = column();
         add(page, setup, 18);
 
-        LinearLayout editor = card(setup, "Teks pesan", 0);
-        source = field("Tempel teks di sini", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        LinearLayout editor = card(setup, getString(R.string.text_heading), 0);
+        source = field(getString(R.string.text_hint), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         source.setMinLines(4);
         source.setMaxLines(7);
         source.setGravity(Gravity.TOP | Gravity.START);
         add(editor, source, 8);
-        count = label("0 pesan", 14, MUTED, false);
+        count = label(getString(R.string.zero_count), 14, MUTED, false);
         add(editor, count, 8);
 
-        LinearLayout recipient = card(setup, "Tujuan", 12);
+        LinearLayout recipient = card(setup, getString(R.string.recipient_heading), 12);
         client = new RadioGroup(this);
         client.setOrientation(RadioGroup.VERTICAL);
-        radio(STANDARD, "WhatsApp");
-        radio(BUSINESS, "WhatsApp Business");
+        radio(STANDARD, getString(R.string.whatsapp));
+        radio(BUSINESS, getString(R.string.business));
         client.check(STANDARD);
         add(recipient, client, 2);
-        phone = field("Nomor tujuan, mis. +628123456789", InputType.TYPE_CLASS_PHONE);
+        phone = field(getString(R.string.phone_hint), InputType.TYPE_CLASS_PHONE);
         phone.setSingleLine(true);
         phone.setFilters(new InputFilter[] { new InputFilter.LengthFilter(40) });
         add(recipient, phone, 6);
-        Button pick = button("Pilih kontak", false);
+        Button pick = button(getString(R.string.pick_contact), false);
         pick.setOnClickListener(v -> pickContact());
         add(recipient, pick, 8);
 
-        LinearLayout timing = card(setup, "Jeda antar pesan", 12);
-        delay = field("Detik (0–300)", InputType.TYPE_CLASS_NUMBER);
+        LinearLayout timing = card(setup, getString(R.string.delay_heading), 12);
+        delay = field(getString(R.string.delay_hint), InputType.TYPE_CLASS_NUMBER);
         delay.setSingleLine(true);
         delay.setFilters(new InputFilter[] { new InputFilter.LengthFilter(3) });
         delay.setText("3");
         add(timing, delay, 8);
-        add(timing, label("Jeda dimulai setelah Anda menandai pesan sudah dikirim.", 14, MUTED, false), 7);
+        add(timing, label(getString(R.string.delay_description), 14, MUTED, false), 7);
         consent = new CheckBox(this);
-        consent.setText("Penerima setuju menerima rangkaian pesan ini.");
+        consent.setText(getString(R.string.consent));
         consent.setTextColor(INK);
         consent.setTextSize(14);
         consent.setMinHeight(dp(48));
         add(setup, consent, 8);
-        Button start = button("Mulai", true);
+        Button start = button(getString(R.string.start), true);
         start.setOnClickListener(v -> startQueue());
         add(setup, start, 10);
 
-        session = card(page, "Antrean pesan", 18);
+        session = card(page, getString(R.string.queue), 18);
         destination = label("", 14, MUTED, false);
         add(session, destination, 5);
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -206,26 +206,26 @@ public final class MainActivity extends Activity {
         next = button("", true);
         next.setOnClickListener(v -> advance());
         add(session, next, 12);
-        retry = button("Buka ulang draf", false);
+        retry = button(getString(R.string.retry), false);
         retry.setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setMessage("Buka ulang hanya jika pesan ini belum Anda kirim.")
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Buka ulang", (dialog, which) -> openDraft(true)).show());
+                .setMessage(getString(R.string.retry_description))
+                .setNegativeButton(getString(R.string.cancel), null)
+                .setPositiveButton(getString(R.string.reopen), (dialog, which) -> openDraft(true)).show());
         add(session, retry, 8);
-        stop = button("Berhenti", false);
+        stop = button(getString(R.string.stop), false);
         stop.setOnClickListener(v -> {
             queue.pause();
             render();
         });
         add(session, stop, 8);
-        Button reset = button("Kembali ke pengaturan", false);
+        Button reset = button(getString(R.string.reset), false);
         reset.setOnClickListener(v -> {
             if (queue.stage(SystemClock.elapsedRealtime()) == MessageQueue.Stage.DONE) {
                 resetQueue();
             } else {
-                new AlertDialog.Builder(this).setMessage("Akhiri antrean ini dan hapus progresnya?")
-                        .setNegativeButton("Batal", null)
-                        .setPositiveButton("Akhiri", (dialog, which) -> resetQueue()).show();
+                new AlertDialog.Builder(this).setMessage(getString(R.string.reset_description))
+                        .setNegativeButton(getString(R.string.cancel), null)
+                        .setPositiveButton(getString(R.string.end), (dialog, which) -> resetQueue()).show();
             }
         });
         add(session, reset, 8);
@@ -246,7 +246,7 @@ public final class MainActivity extends Activity {
         try {
             startActivityForResult(new Intent(Intent.ACTION_PICK, Phone.CONTENT_URI), CONTACT_PICK);
         } catch (ActivityNotFoundException e) {
-            showError("Pemilih kontak tidak tersedia. Masukkan nomor tujuan secara manual.");
+            showError(getString(R.string.picker_missing));
         }
     }
 
@@ -256,13 +256,13 @@ public final class MainActivity extends Activity {
         if (request != CONTACT_PICK || result != RESULT_OK || data == null || data.getData() == null) return;
         Uri selected = data.getData();
         if (!"content".equals(selected.getScheme())) {
-            showError("Nomor kontak tidak dapat dibaca. Masukkan nomor tujuan secara manual.");
+            showError(getString(R.string.contact_unreadable));
             return;
         }
         try (Cursor row = getContentResolver().query(selected,
                 new String[] { Phone.NUMBER, Phone.NORMALIZED_NUMBER, Phone.DISPLAY_NAME }, null, null, null)) {
             if (row == null || !row.moveToFirst() || row.getString(0) == null) {
-                showError("Nomor kontak tidak dapat dibaca. Masukkan nomor tujuan secara manual.");
+                showError(getString(R.string.contact_unreadable));
                 return;
             }
             String number = row.getString(1);
@@ -274,35 +274,35 @@ public final class MainActivity extends Activity {
             }
             phone.setText(number == null ? original : number);
             contactName = row.getString(2) == null ? "" : row.getString(2);
-            if (number == null) phone.setError("Tambahkan kode negara, misalnya +62.");
+            if (number == null) phone.setError(getString(R.string.add_country_code));
             consent.setChecked(false);
         } catch (IllegalArgumentException | SecurityException e) {
-            showError("Kontak tidak dapat diakses. Masukkan nomor tujuan secara manual.");
+            showError(getString(R.string.contact_denied));
         }
     }
 
     private void startQueue() {
         if (source.length() > MAX_SOURCE_CHARS) {
-            source.setError("Teks mencapai lebih dari 60.000 karakter. Kurangi isi sebelum memulai.");
+            source.setError(getString(R.string.oversized_text));
             source.requestFocus();
             return;
         }
         List<String> messages = MessageQueue.split(source.getText());
         if (messages.isEmpty()) {
-            source.setError("Tempel teks yang berisi setidaknya satu pesan.");
+            source.setError(getString(R.string.empty_text));
             source.requestFocus();
             return;
         }
         for (int i = 0; i < messages.size(); i++) {
             if (Uri.encode(messages.get(i)).length() > MAX_ENCODED_MESSAGE_CHARS) {
-                source.setError("Pesan " + (i + 1) + " terlalu panjang untuk draf tautan. Pecah menjadi beberapa baris.");
+                source.setError(getString(R.string.oversized_message, i + 1));
                 source.requestFocus();
                 return;
             }
         }
         String number = PhoneNumber.internationalDigits(phone.getText().toString());
         if (number == null) {
-            phone.setError("Masukkan nomor internasional, misalnya +628123456789.");
+            phone.setError(getString(R.string.bad_phone));
             phone.requestFocus();
             return;
         }
@@ -311,12 +311,12 @@ public final class MainActivity extends Activity {
             seconds = Integer.parseInt(delay.getText().toString());
             if (seconds < 0 || seconds > 300) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            delay.setError("Masukkan jeda 0–300 detik.");
+            delay.setError(getString(R.string.bad_delay));
             delay.requestFocus();
             return;
         }
         if (!consent.isChecked()) {
-            showError("Pastikan penerima setuju sebelum membuka rangkaian pesan.");
+            showError(getString(R.string.need_consent));
             return;
         }
         digits = number;
@@ -359,8 +359,7 @@ public final class MainActivity extends Activity {
             if (!reopen) queue.opened(now);
             render();
         } catch (ActivityNotFoundException | SecurityException e) {
-            showError("Draf tidak dapat dibuka di " + clientName()
-                    + ". Periksa pemasangan aplikasi dan coba lagi.");
+            showError(getString(R.string.open_error, clientName()));
         }
     }
 
@@ -381,48 +380,49 @@ public final class MainActivity extends Activity {
         MessageQueue.Stage state = queue.stage(now);
         boolean finished = state == MessageQueue.Stage.DONE;
         int total = queue.messages.size();
-        destination.setText((contactName.isEmpty() ? "" : contactName + " · ") + "+" + digits + " · " + clientName());
+        destination.setText(contactName.isEmpty() ? getString(R.string.destination, digits, clientName())
+                : getString(R.string.destination_contact, contactName, digits, clientName()));
         progress.setMax(total);
         progress.setProgress(queue.confirmed());
-        progress.setContentDescription(queue.confirmed() + " dari " + total + " pesan ditandai sudah dikirim");
-        progressText.setText(queue.confirmed() + " dari " + total + " ditandai sudah dikirim");
+        progress.setContentDescription(getString(R.string.confirmed_description, queue.confirmed(), total));
+        progressText.setText(getString(R.string.confirmed_count, queue.confirmed(), total));
         preview.setVisibility(finished ? View.GONE : View.VISIBLE);
-        if (!finished) preview.setText("Pesan " + (queue.confirmed() + 1) + "\n" + queue.current());
+        if (!finished) preview.setText(getString(R.string.preview_message, queue.confirmed() + 1, queue.current()));
         next.setVisibility(finished ? View.GONE : View.VISIBLE);
         next.setEnabled(state != MessageQueue.Stage.WAITING);
         retry.setVisibility(state == MessageQueue.Stage.DRAFT ? View.VISIBLE : View.GONE);
         stop.setVisibility(!finished && state != MessageQueue.Stage.PAUSED ? View.VISIBLE : View.GONE);
         switch (state) {
             case READY:
-                stageText.setText("Siap membuka pesan di " + clientName() + ".");
-                next.setText("Buka pesan");
+                stageText.setText(getString(R.string.ready_message, clientName()));
+                next.setText(getString(R.string.open_message));
                 break;
             case DRAFT:
-                stageText.setText("Kirim dari " + clientName() + ", lalu kembali dan tandai pesan ini.");
-                next.setText("Tandai sudah dikirim");
+                stageText.setText(getString(R.string.draft_message, clientName()));
+                next.setText(getString(R.string.confirm));
                 break;
             case WAITING:
                 long remaining = queue.readyAt() - now;
-                next.setText("Buka pesan berikutnya");
-                stageText.setText("Jeda " + ((remaining + 999) / 1000) + " detik");
+                next.setText(getString(R.string.open_next));
+                stageText.setText(getString(R.string.wait_message, (remaining + 999) / 1000));
                 if (foreground) timer.postDelayed(tick, (remaining - 1) % 1000 + 1);
                 break;
             case PAUSED:
-                stageText.setText("Antrean dijeda. Draf yang sudah dibuka tetap ada di " + clientName() + ".");
-                next.setText("Lanjutkan antrean");
+                stageText.setText(getString(R.string.paused_message, clientName()));
+                next.setText(getString(R.string.resume));
                 break;
             case DONE:
-                stageText.setText("Antrean selesai berdasarkan tanda yang Anda berikan.");
+                stageText.setText(getString(R.string.done));
                 break;
         }
     }
 
     private boolean isBusiness() { return client.getCheckedRadioButtonId() == BUSINESS; }
-    private String clientName() { return isBusiness() ? "WhatsApp Business" : "WhatsApp"; }
-    private void updateCount() { count.setText(MessageQueue.split(source.getText()).size() + " pesan siap dipisah"); }
+    private String clientName() { return isBusiness() ? getString(R.string.business) : getString(R.string.whatsapp); }
+    private void updateCount() { count.setText(getString(R.string.queued_count, MessageQueue.split(source.getText()).size())); }
 
     private void showError(String message) {
-        new AlertDialog.Builder(this).setMessage(message).setPositiveButton("OK", null).show();
+        new AlertDialog.Builder(this).setMessage(message).setPositiveButton(getString(R.string.ok), null).show();
     }
 
     private void radio(int id, String text) {

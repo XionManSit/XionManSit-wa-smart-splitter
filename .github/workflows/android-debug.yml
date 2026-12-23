@@ -37,7 +37,7 @@ jobs:
       - name: Uji logika
         run: bash scripts/test.sh
       - name: Build APK debug
-        run: ./gradlew --no-daemon :app:assembleDebug
+        run: ./gradlew --no-daemon :app:lintDebug :app:assembleDebug
       - name: Verifikasi dan kemas APK
         run: |
           mkdir -p artifacts
