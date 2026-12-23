@@ -50,7 +50,9 @@ final class DeveloperWelcome {
         crown.setImageResource(R.drawable.ic_developer_crown);
         crown.setImportantForAccessibility(ImageView.IMPORTANT_FOR_ACCESSIBILITY_NO);
         content.addView(crown, new LinearLayout.LayoutParams(dp(60), dp(60)));
-        add(content, title(R.string.developer_name, 30, GOLD, true), 10);
+        TextView developer = title(0, 30, GOLD, true);
+        developer.setText(OfficialIdentity.DEVELOPER);
+        add(content, developer, 10);
         add(content, title(R.string.welcome_title, 16, 0xfff4eee3, false), 6);
         add(content, title(R.string.developer_edition, 13, 0xffe5bb6e, true), 5);
         TextView seconds = title(0, 13, 0xffddd3c4, false);

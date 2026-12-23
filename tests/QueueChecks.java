@@ -12,7 +12,10 @@ public final class QueueChecks {
         equal(List.of(), MessageQueue.split(" \n\t\r\n\u2007"));
         equal(List.of("halo", "halo"), MessageQueue.split("halo\nhalo"));
         equal("628123456789", PhoneNumber.internationalDigits(" +62 (812) 3456-789 "));
-        equal(null, PhoneNumber.internationalDigits("08123456789"));
+        equal("628123456789", PhoneNumber.internationalDigits("08123456789"));
+        equal("628123456789", PhoneNumber.internationalDigits("62812 3456-789"));
+        equal("628123456789", PhoneNumber.internationalDigits("08 12-3456 789"));
+        equal(null, PhoneNumber.internationalDigits("0812"));
         equal(null, PhoneNumber.internationalDigits("+628123456789;ext=3"));
         equal(null, PhoneNumber.internationalDigits("+008123456789"));
         equal(null, PhoneNumber.internationalDigits("+6212345678901234"));

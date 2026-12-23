@@ -1,15 +1,22 @@
 package io.github.wasmartsplitter;
 
 import android.app.Activity;
+import android.app.KeyguardManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -28,22 +35,28 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
 import android.widget.TextView;
-import java.util.ArrayList;
+import org.json.JSONObject;
+import java.util.UUID;
 import java.util.List;
 import java.util.Locale;
 
 public final class MainActivity extends Activity {
-    private static final int BG = 0xfff3f7f5;
-    private static final int INK = 0xff152920;
-    private static final int MUTED = 0xff4c635a;
+    private static final int BG = 0xff101a16;
+    private static final int INK = 0xffecf5ee;
+    private static final int MUTED = 0xffaec2b7;
     private static final int GREEN = 0xff07664f;
-    private static final int PALE = 0xffdcf0e7;
+    private static final int PALE = 0xff20372b;
     private static final int MAX_SOURCE_CHARS = 60_000;
     private static final int MAX_ENCODED_MESSAGE_CHARS = 64_000;
     private static final int CONTACT_PICK = 1;
@@ -51,19 +64,30 @@ public final class MainActivity extends Activity {
     private static final int STANDARD = 102;
     private static final String WHATSAPP = "com.whatsapp";
     private static final String WHATSAPP_BUSINESS = "com.whatsapp.w4b";
-    private static final Uri DEVELOPER_CHAT = Uri.parse("https://wa.me/6285815190050");
+    private static final Uri DEVELOPER_CHAT = Uri.parse(OfficialIdentity.CHAT);
+    private static final int[] DELAYS = {1, 2, 3, 5};
 
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::render;
     private final Runnable automaticDraft = this::openScheduledDraft;
     private ScrollView scroll;
     private LinearLayout setup, session;
-    private EditText source, phone, delay;
+    private EditText source, phone;
+    private Spinner delay;
+    private ImageButton updateButton;
     private RadioGroup client;
     private CheckBox consent, autoDraft;
     private ProgressBar progress;
-    private TextView count, destination, progressText, stageText, preview;
-    private Button next, retry, pause, stop;
+    private TextView normalized, destination, progressText, stageText, preview;
+    private Button next, retry, pause, stop, start;
+    private final Runnable saveDraft = this::saveDraftSilently;
+    private DraftStore store;
+    private boolean restoring;
+    private boolean storageError;
+    private boolean draftDirty;
+    private String queueId;
+    private int notificationCount;
+    private String pauseReason;
 
     private MessageQueue queue;
     private String digits, contactName = "";
@@ -79,47 +103,107 @@ public final class MainActivity extends Activity {
         showWelcome = state == null;
         if (android.os.Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         buildUi();
-        if (state != null) {
-            source.setText(state.getString("source", ""));
-            phone.setText(state.getString("phone", ""));
-            delay.setText(state.getString("delay", "3"));
-            client.check(state.getBoolean("business") ? BUSINESS : STANDARD);
-            contactName = state.getString("contact", "");
-            consent.setChecked(state.getBoolean("consent"));
-            autoDraft.setChecked(state.getBoolean("autoDraft"));
-            ArrayList<String> messages = state.getStringArrayList("messages");
-            if (messages != null) {
-                digits = PhoneNumber.internationalDigits(phone.getText().toString());
-                if (digits != null && consent.isChecked()) {
-                    int seconds = state.getInt("queueDelay");
-                    long readyAt = Math.min(state.getLong("readyAt"), SystemClock.elapsedRealtime() + seconds * 1000L);
-                    queue = new MessageQueue(messages, seconds, state.getInt("confirmed"),
-                            state.getBoolean("hasDraft"), true, readyAt);
-                    if (state.getBoolean("stopped")) queue.stop();
-                }
-            }
-        }
+        store = new DraftStore(this);
+        restoreDraft();
         render();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
+        saveDraftSilently();
         super.onSaveInstanceState(state);
-        if (source.length() <= MAX_SOURCE_CHARS) state.putString("source", source.getText().toString());
-        state.putString("phone", phone.getText().toString());
-        state.putString("delay", delay.getText().toString());
-        state.putString("contact", contactName);
-        state.putBoolean("consent", consent.isChecked());
-        state.putBoolean("autoDraft", autoDraft.isChecked());
-        state.putBoolean("business", client.getCheckedRadioButtonId() == BUSINESS);
-        if (queue != null) {
-            state.putStringArrayList("messages", new ArrayList<>(queue.messages));
-            state.putInt("queueDelay", queue.delaySeconds);
-            state.putInt("confirmed", queue.confirmed());
-            state.putBoolean("hasDraft", queue.hasDraft());
-            state.putBoolean("stopped", queue.isStopped());
-            state.putLong("readyAt", queue.readyAt());
+    }
+
+    private void restoreDraft() {
+        restoring = true;
+        try {
+            JSONObject saved = store.read();
+            if (saved == null) return;
+            source.setText(saved.getString("source"));
+            phone.setText(saved.getString("phone"));
+            client.check(saved.optBoolean("business") ? BUSINESS : STANDARD);
+            int selected = saved.optInt("delay", 1);
+            if (selected < 0 || selected >= DELAYS.length) throw new IllegalArgumentException();
+            delay.setSelection(selected);
+            contactName = saved.optString("contact");
+            autoDraft.setChecked(saved.optBoolean("autoDraft"));
+            if (saved.has("queueId")) {
+                queueId = UUID.fromString(saved.getString("queueId")).toString();
+                digits = PhoneNumber.internationalDigits(phone.getText().toString());
+                if (digits == null) throw new IllegalArgumentException();
+                queue = new MessageQueue(MessageQueue.split(source.getText()), DELAYS[selected],
+                        saved.getInt("confirmed"), saved.getBoolean("hasDraft"), true,
+                        SystemClock.elapsedRealtime() + DELAYS[selected] * 1000L);
+                if (saved.optBoolean("stopped")) queue.stop();
+                if (queue.hasDraft() && !queue.isStopped()) {
+                    pauseReason = getString(R.string.draft_status_unknown);
+                }
+            }
+        } catch (Exception error) {
+            storageError = true;
+            queue = null;
+        } finally {
+            restoring = false;
+            updateSetup();
         }
+    }
+
+    private boolean saveDraftNow() {
+        timer.removeCallbacks(saveDraft);
+        if (store == null || restoring || storageError || source.length() > MAX_SOURCE_CHARS) return false;
+        try {
+            JSONObject snapshot = new JSONObject();
+            snapshot.put("source", source.getText().toString());
+            snapshot.put("phone", phone.getText().toString());
+            snapshot.put("contact", contactName);
+            snapshot.put("business", isBusiness());
+            snapshot.put("autoDraft", autoDraft.isChecked());
+            snapshot.put("delay", delay.getSelectedItemPosition());
+            if (queue != null) {
+                snapshot.put("queueId", queueId);
+                snapshot.put("confirmed", queue.confirmed());
+                snapshot.put("hasDraft", queue.hasDraft());
+                snapshot.put("stopped", queue.isStopped());
+            }
+            store.write(snapshot);
+            draftDirty = false;
+            return true;
+        } catch (Exception error) {
+            storageError = true;
+            if (queue != null) queue.pause();
+            return false;
+        }
+    }
+
+    private void saveDraftSilently() {
+        if (!saveDraftNow() && storageError && foreground) render();
+    }
+
+    private void draftChanged() {
+        if (!restoring && queue == null) {
+            timer.removeCallbacks(saveDraft);
+            draftDirty = true;
+            timer.postDelayed(saveDraft, 500);
+        }
+        updateSetup();
+    }
+
+    private void deleteLocalDraft() {
+        timer.removeCallbacks(saveDraft);
+        store.delete();
+        draftDirty = false;
+        restoring = true;
+        storageError = false;
+        queueId = null;
+        source.setText("");
+        phone.setText("");
+        client.check(STANDARD);
+        delay.setSelection(1);
+        autoDraft.setChecked(false);
+        consent.setChecked(false);
+        contactName = "";
+        restoring = false;
+        updateSetup();
     }
 
     @Override
@@ -149,6 +233,7 @@ public final class MainActivity extends Activity {
         foreground = false;
         timer.removeCallbacks(tick);
         cancelUnattendedDraft();
+        if (queue == null && draftDirty) saveDraftSilently();
         super.onPause();
     }
 
@@ -196,22 +281,27 @@ public final class MainActivity extends Activity {
             return insets;
         });
 
-        add(page, label(getString(R.string.app_name), 28, INK, true), 0);
-        add(page, label(getString(R.string.tagline), 15, MUTED, false), 4);
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView appIcon = new ImageView(this);
+        appIcon.setImageResource(R.drawable.ic_launcher);
+        appIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        header.addView(appIcon, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        LinearLayout heading = column();
+        heading.setPadding(dp(9), 0, 0, 0);
+        header.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
+        add(heading, label(getString(R.string.app_name), 25, INK, true), 0);
+        add(heading, label(getString(R.string.tagline), 13, MUTED, false), 3);
+        TextView version = label(getString(R.string.version_badge), 12, MUTED, true);
+        header.addView(version);
+        updateButton = iconButton(R.drawable.ic_download, R.string.check_update);
+        updateButton.setOnClickListener(v -> checkForUpdate());
+        header.addView(updateButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        add(page, header, 0);
         setup = column();
         add(page, setup, 18);
 
-        LinearLayout editor = card(setup, getString(R.string.text_heading), 0);
-        source = field(getString(R.string.text_hint), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        source.setMinLines(4);
-        source.setMaxLines(7);
-        source.setGravity(Gravity.TOP | Gravity.START);
-        add(editor, source, 8);
-        count = label(getString(R.string.zero_count), 14, MUTED, false);
-        add(editor, count, 8);
-
-        LinearLayout recipient = card(setup, getString(R.string.recipient_heading), 12);
+        LinearLayout recipient = card(setup, getString(R.string.recipient_heading), 0);
         client = new RadioGroup(this);
         client.setOrientation(RadioGroup.VERTICAL);
         radio(STANDARD, getString(R.string.whatsapp));
@@ -222,16 +312,41 @@ public final class MainActivity extends Activity {
         phone.setSingleLine(true);
         phone.setFilters(new InputFilter[] { new InputFilter.LengthFilter(40) });
         add(recipient, phone, 6);
+        normalized = label("", 12, MUTED, false);
+        add(recipient, normalized, 3);
         Button pick = button(getString(R.string.pick_contact), false);
         pick.setOnClickListener(v -> pickContact());
         add(recipient, pick, 8);
 
+        LinearLayout editor = card(setup, getString(R.string.text_heading), 12);
+        source = new NumberedEditor(this);
+        styleField(source, getString(R.string.text_hint), InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        source.setPadding(dp(45), dp(10), dp(12), dp(10));
+        source.setMinLines(4);
+        source.setMaxLines(9);
+        source.setGravity(Gravity.TOP | Gravity.START);
+        source.setHorizontallyScrolling(false);
+        add(editor, source, 8);
+        ImageButton clear = iconButton(R.drawable.ic_delete, R.string.clear_text);
+        LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(dp(48), dp(48));
+        clearParams.gravity = Gravity.END;
+        editor.addView(clear, clearParams);
+        clear.setOnClickListener(v -> {
+            source.setText("");
+            saveDraftSilently();
+        });
+
         LinearLayout timing = card(setup, getString(R.string.delay_heading), 12);
-        delay = field(getString(R.string.delay_hint), InputType.TYPE_CLASS_NUMBER);
-        delay.setSingleLine(true);
-        delay.setFilters(new InputFilter[] { new InputFilter.LengthFilter(3) });
-        delay.setText("3");
-        add(timing, delay, 8);
+        delay = new Spinner(this);
+        String[] choices = new String[DELAYS.length];
+        for (int i = 0; i < DELAYS.length; i++) choices[i] = getString(R.string.delay_seconds, DELAYS[i]);
+        ArrayAdapter<String> options = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
+        options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        delay.setAdapter(options);
+        delay.setSelection(1);
+        delay.setMinimumHeight(dp(48));
+        add(timing, delay, 4);
         add(timing, label(getString(R.string.delay_description), 14, MUTED, false), 7);
         autoDraft = new CheckBox(this);
         autoDraft.setText(R.string.auto_draft);
@@ -246,10 +361,16 @@ public final class MainActivity extends Activity {
         consent.setTextSize(14);
         consent.setMinHeight(dp(48));
         add(setup, consent, 8);
-        Button start = button(getString(R.string.start), true);
+        start = button(getString(R.string.start), true);
+        start.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_play, 0, 0, 0);
         start.setOnClickListener(v -> startQueue());
         add(setup, start, 10);
         addDeveloperFooter();
+        Button delete = button(getString(R.string.delete_local), false);
+        delete.setOnClickListener(v -> new AlertDialog.Builder(this).setMessage(R.string.delete_local)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.end, (dialog, which) -> deleteLocalDraft()).show());
+        add(setup, delete, 8);
 
         session = card(page, getString(R.string.queue), 18);
         destination = label("", 14, MUTED, false);
@@ -280,6 +401,7 @@ public final class MainActivity extends Activity {
         pause = button(getString(R.string.pause_queue), false);
         pause.setOnClickListener(v -> {
             queue.pause();
+            saveDraftNow();
             render();
         });
         add(session, pause, 8);
@@ -291,6 +413,7 @@ public final class MainActivity extends Activity {
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.stop, (dialog, which) -> {
                         queue.stop();
+                        saveDraftNow();
                         render();
                     }).show();
         });
@@ -309,60 +432,68 @@ public final class MainActivity extends Activity {
 
         source.addTextChangedListener(watcher(() -> {
             consent.setChecked(false);
-            updateCount();
+            draftChanged();
         }));
         phone.addTextChangedListener(watcher(() -> {
             contactName = "";
             consent.setChecked(false);
+            draftChanged();
         }));
-        client.setOnCheckedChangeListener((group, id) -> consent.setChecked(false));
-        updateCount();
+        client.setOnCheckedChangeListener((group, id) -> {
+            consent.setChecked(false);
+            draftChanged();
+        });
+        consent.setOnCheckedChangeListener((view, checked) -> updateSetup());
+        autoDraft.setOnCheckedChangeListener((view, checked) -> draftChanged());
+        delay.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View row, int position, long id) {
+                draftChanged();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        updateSetup();
     }
 
     private void addDeveloperFooter() {
-        LinearLayout footer = column();
-        footer.setPadding(dp(16), dp(14), dp(16), dp(14));
-        footer.setBackground(surface(0xff191815, 18, false));
-        TextView version = label(getString(R.string.footer_version), 15, 0xfffaf0da, true);
-        version.setGravity(Gravity.CENTER);
-        add(footer, version, 0);
-        TextView by = label(getString(R.string.footer_developed_by), 13, 0xffd9cdb6, false);
-        by.setGravity(Gravity.CENTER);
-        add(footer, by, 7);
-        Button name = button(getString(R.string.developer_name), false);
+        Button name = button(getString(R.string.footer_developer, OfficialIdentity.DEVELOPER), false);
         name.setTextColor(DeveloperWelcome.GOLD);
-        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        name.setTextSize(18);
+        name.setTextSize(10);
+        name.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        name.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_chat, 0, 0, 0);
+        name.setCompoundDrawableTintList(ColorStateList.valueOf(DeveloperWelcome.GOLD));
+        name.setCompoundDrawablePadding(dp(7));
         name.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x30f0cd78),
-                surface(0xff2c2519, 12, false), null));
-        name.setOnClickListener(v -> openDeveloperChat());
-        add(footer, name, 4);
-        Button contact = button(getString(R.string.footer_contact), true);
-        contact.setTextColor(0xff0a2d19);
-        contact.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_chat, 0, 0, 0);
-        contact.setCompoundDrawablePadding(dp(8));
-        contact.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x250a2d19),
-                surface(0xff25d366, 12, false), null));
-        contact.setOnClickListener(v -> openDeveloperChat());
-        add(footer, contact, 9);
-        TextView copyright = label(getString(R.string.footer_copyright), 12, 0xffd9cdb6, false);
-        copyright.setGravity(Gravity.CENTER);
-        add(footer, copyright, 9);
-        add(setup, footer, 20);
+                null, surface(Color.WHITE, 12, false)));
+        name.setOnClickListener(v -> openDeveloperChat(selectedPackage()));
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, dp(48));
+        size.topMargin = dp(9);
+        setup.addView(name, size);
     }
 
-    private void openDeveloperChat() {
-        String preferred = isBusiness() ? WHATSAPP_BUSINESS : WHATSAPP;
-        String fallback = isBusiness() ? WHATSAPP : WHATSAPP_BUSINESS;
-        for (String target : new String[] {preferred, fallback}) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, DEVELOPER_CHAT).setPackage(target));
-                return;
-            } catch (ActivityNotFoundException | SecurityException ignored) {
-                // Try the other supported WhatsApp app when the preferred app cannot handle the link.
+    private void openDeveloperChat(String target) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, DEVELOPER_CHAT).setPackage(target));
+        } catch (ActivityNotFoundException | SecurityException error) {
+            String fallback = WHATSAPP.equals(target) ? WHATSAPP_BUSINESS : WHATSAPP;
+            if (isInstalled(fallback) && !fallback.equals(selectedPackage())) {
+                new AlertDialog.Builder(this).setMessage(R.string.developer_chat_alternative)
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.open_message, (dialog, which) -> openDeveloperChat(fallback))
+                        .show();
+            } else {
+                showError(getString(R.string.developer_chat_unavailable));
             }
         }
-        showError(getString(R.string.developer_chat_unavailable));
+    }
+
+    private ImageButton iconButton(int icon, int description) {
+        ImageButton button = new ImageButton(this);
+        button.setImageResource(icon);
+        button.setImageTintList(ColorStateList.valueOf(DeveloperWelcome.GOLD));
+        button.setContentDescription(getString(description));
+        button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x30f0cd78),
+                null, surface(Color.WHITE, 12, false)));
+        return button;
     }
 
     private void pickContact() {
@@ -429,13 +560,9 @@ public final class MainActivity extends Activity {
             phone.requestFocus();
             return;
         }
-        int seconds;
-        try {
-            seconds = Integer.parseInt(delay.getText().toString());
-            if (seconds < 0 || seconds > 300) throw new NumberFormatException();
-        } catch (NumberFormatException e) {
-            delay.setError(getString(R.string.bad_delay));
-            delay.requestFocus();
+        int seconds = DELAYS[delay.getSelectedItemPosition()];
+        if (!isInstalled(selectedPackage()) || !safeNetworkAndScreen()) {
+            showError(getString(R.string.network_or_screen));
             return;
         }
         if (!consent.isChecked()) {
@@ -444,6 +571,13 @@ public final class MainActivity extends Activity {
         }
         digits = number;
         queue = new MessageQueue(messages, seconds);
+        queueId = UUID.randomUUID().toString();
+        if (!saveDraftNow()) {
+            queue = null;
+            showError(getString(R.string.storage_error));
+            render();
+            return;
+        }
         ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(source.getWindowToken(), 0);
         render();
@@ -456,7 +590,10 @@ public final class MainActivity extends Activity {
         long now = SystemClock.elapsedRealtime();
         switch (queue.stage(now)) {
             case PAUSED:
-                queue.resume();
+                if ((consent.isChecked() || confirmRecoveredConsent()) && safeNetworkAndScreen()) {
+                    pauseReason = null;
+                    queue.resume();
+                }
                 render();
                 break;
             case READY:
@@ -464,6 +601,7 @@ public final class MainActivity extends Activity {
                 break;
             case DRAFT:
                 queue.confirm(now, autoDraft.isChecked());
+                if (saveDraftNow() && queue.stage(now) == MessageQueue.Stage.DONE) notifyCompletion();
                 render();
                 break;
             default:
@@ -483,19 +621,30 @@ public final class MainActivity extends Activity {
         if (queue.stage(now) != (reopen ? MessageQueue.Stage.DRAFT : MessageQueue.Stage.READY)) return;
         Uri uri = new Uri.Builder().scheme("https").authority("wa.me").appendPath(digits)
                 .appendQueryParameter("text", queue.current()).build();
-        String packageName = isBusiness() ? WHATSAPP_BUSINESS : WHATSAPP;
+        String packageName = selectedPackage();
+        if (!safeNetworkAndScreen() || !isInstalled(packageName)) {
+            pauseReason = getString(R.string.network_or_screen);
+            queue.pause();
+            render();
+            return;
+        }
+        if (!reopen) queue.opened(now);
+        if (!saveDraftNow()) {
+            render();
+            return;
+        }
         awaitingDraftReturn = true;
         leftForDraft = false;
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(packageName));
-            if (!reopen) queue.opened(now);
             render();
         } catch (ActivityNotFoundException | SecurityException e) {
             awaitingDraftReturn = false;
             leftForDraft = false;
             queue.pause();
+            pauseReason = getString(R.string.open_error, clientName());
             render();
-            showError(getString(R.string.open_error, clientName()));
+            showError(pauseReason);
         }
     }
 
@@ -505,6 +654,9 @@ public final class MainActivity extends Activity {
         awaitingDraftReturn = false;
         leftForDraft = false;
         consent.setChecked(false);
+        queueId = null;
+        pauseReason = null;
+        saveDraftNow();
         render();
     }
 
@@ -514,7 +666,7 @@ public final class MainActivity extends Activity {
         timer.removeCallbacks(automaticDraft);
         setup.setVisibility(queue == null ? View.VISIBLE : View.GONE);
         session.setVisibility(queue != null ? View.VISIBLE : View.GONE);
-        if (queue == null) return;
+        if (queue == null) { updateSetup(); return; }
         long now = SystemClock.elapsedRealtime();
         MessageQueue.Stage state = queue.stage(now);
         boolean finished = state == MessageQueue.Stage.DONE || state == MessageQueue.Stage.STOPPED;
@@ -555,7 +707,9 @@ public final class MainActivity extends Activity {
                 if (foreground) timer.postDelayed(tick, (remaining - 1) % 1000 + 1);
                 break;
             case PAUSED:
-                stageText.setText(getString(R.string.paused_message, clientName()));
+                stageText.setText(storageError ? getString(R.string.storage_error) :
+                        pauseReason == null ? getString(R.string.paused_message, clientName()) : pauseReason);
+                next.setEnabled(!storageError && !awaitingDraftReturn);
                 next.setText(getString(R.string.resume));
                 break;
             case DONE:
@@ -569,7 +723,81 @@ public final class MainActivity extends Activity {
 
     private boolean isBusiness() { return client.getCheckedRadioButtonId() == BUSINESS; }
     private String clientName() { return isBusiness() ? getString(R.string.business) : getString(R.string.whatsapp); }
-    private void updateCount() { count.setText(getString(R.string.queued_count, MessageQueue.split(source.getText()).size())); }
+    private String selectedPackage() { return isBusiness() ? WHATSAPP_BUSINESS : WHATSAPP; }
+
+    private boolean isInstalled(String packageName) {
+        try {
+            return getPackageManager().getApplicationInfo(packageName, 0).enabled;
+        } catch (PackageManager.NameNotFoundException notInstalled) {
+            return false;
+        }
+    }
+
+    private boolean safeNetworkAndScreen() {
+        if (getSystemService(KeyguardManager.class).isDeviceLocked()) return false;
+        ConnectivityManager manager = getSystemService(ConnectivityManager.class);
+        NetworkCapabilities capabilities = manager.getNetworkCapabilities(manager.getActiveNetwork());
+        return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
+    private void updateSetup() {
+        if (start == null) return;
+        String number = PhoneNumber.internationalDigits(phone.getText().toString());
+        boolean installed = isInstalled(selectedPackage());
+        normalized.setText(storageError ? getString(R.string.storage_error)
+                : !installed ? getString(R.string.package_unavailable, clientName())
+                : number != null ? getString(R.string.number_normalized, number) : "");
+        boolean hasMessage = source.getText().codePoints().anyMatch(cp ->
+                !Character.isWhitespace(cp) && !Character.isSpaceChar(cp) && cp != 0x85);
+        start.setEnabled(!storageError && installed && number != null && hasMessage
+                && source.length() <= MAX_SOURCE_CHARS && consent.isChecked());
+    }
+
+    private boolean confirmRecoveredConsent() {
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.resume_consent, "+" + digits, clientName()))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.resume, (dialog, which) -> {
+                    consent.setChecked(true);
+                    advance();
+                }).show();
+        return false;
+    }
+
+    private void notifyCompletion() {
+        notificationCount = queue.confirmed();
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 10);
+            return;
+        }
+        postCompletionNotification();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] grants) {
+        super.onRequestPermissionsResult(request, permissions, grants);
+        if (request == 10 && grants.length == 1 && grants[0] == PackageManager.PERMISSION_GRANTED
+                && notificationCount > 0) postCompletionNotification();
+    }
+
+    private void postCompletionNotification() {
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        NotificationChannel channel = new NotificationChannel("queue-confirmed", getString(R.string.queue),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        channel.enableVibration(true);
+        manager.createNotificationChannel(channel);
+        manager.notify(12, new Notification.Builder(this, "queue-confirmed")
+                .setSmallIcon(R.drawable.ic_chat)
+                .setContentTitle(getString(R.string.app_name))
+                .setContentText(getString(R.string.notification_complete, notificationCount))
+                .setAutoCancel(true).build());
+    }
+
+    private void checkForUpdate() {
+        showError(getString(R.string.updates_unavailable));
+    }
 
     private void showError(String message) {
         new AlertDialog.Builder(this).setMessage(message).setPositiveButton(getString(R.string.ok), null).show();
@@ -587,7 +815,7 @@ public final class MainActivity extends Activity {
     private LinearLayout card(LinearLayout parent, String title, int margin) {
         LinearLayout card = column();
         card.setPadding(dp(16), dp(13), dp(16), dp(16));
-        card.setBackground(surface(Color.WHITE, 18, true));
+        card.setBackground(surface(0xff172720, 18, true));
         add(card, label(title, 18, INK, true), 0);
         add(parent, card, margin);
         return card;
@@ -616,6 +844,11 @@ public final class MainActivity extends Activity {
 
     private EditText field(String hint, int type) {
         EditText view = new EditText(this);
+        styleField(view, hint, type);
+        return view;
+    }
+
+    private void styleField(EditText view, String hint, int type) {
         view.setHint(hint);
         view.setTextColor(INK);
         view.setHintTextColor(MUTED);
@@ -624,7 +857,6 @@ public final class MainActivity extends Activity {
         view.setMinHeight(dp(48));
         view.setPadding(dp(12), dp(10), dp(12), dp(10));
         view.setBackground(surface(BG, 12, true));
-        return view;
     }
 
     private Button button(String text, boolean primary) {
@@ -636,9 +868,9 @@ public final class MainActivity extends Activity {
         view.setPadding(dp(12), dp(9), dp(12), dp(9));
         int fill = primary ? GREEN : PALE;
         view.setTextColor(new ColorStateList(new int[][] { { -android.R.attr.state_enabled }, {} },
-                new int[] { MUTED, primary ? Color.WHITE : GREEN }));
+                new int[] { MUTED, primary ? Color.WHITE : INK }));
         android.graphics.drawable.StateListDrawable background = new android.graphics.drawable.StateListDrawable();
-        background.addState(new int[] { -android.R.attr.state_enabled }, surface(0xffe5ebe7, 13, false));
+        background.addState(new int[] { -android.R.attr.state_enabled }, surface(0xff26322c, 13, false));
         background.addState(new int[0], surface(fill, 13, false));
         view.setBackground(new android.graphics.drawable.RippleDrawable(
                 ColorStateList.valueOf(primary ? 0x55ffffff : 0x3307664f), background, null));
@@ -649,7 +881,7 @@ public final class MainActivity extends Activity {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(fill);
         bg.setCornerRadius(dp(radius));
-        if (border) bg.setStroke(dp(1), 0xffd9e8df);
+        if (border) bg.setStroke(dp(1), 0xff32483c);
         return bg;
     }
 
