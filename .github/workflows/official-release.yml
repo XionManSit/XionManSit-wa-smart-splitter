@@ -45,15 +45,18 @@ jobs:
           XMS_RELEASE_TITLE: ${{ inputs.title }}
         run: |
           set -euo pipefail
-          if [[ ! "$XMS_RELEASE_TAG" =~ ^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4}))?$ ]]; then
+          tag_re='^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4}))?$'
+          cert_re='^[0-9a-fA-F]{64}$'
+          title_re='^[A-Za-z0-9 .:-]{1,60}$'
+          if [[ ! "$XMS_RELEASE_TAG" =~ $tag_re ]]; then
             echo "Tag rilis tidak sah." >&2
             exit 1
           fi
-          if [[ ! "$XMS_RELEASE_CERT_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]; then
+          if [[ ! "$XMS_RELEASE_CERT_SHA256" =~ $cert_re ]]; then
             echo "Configure the public SHA-256 fingerprint in the official-signing environment." >&2
             exit 1
           fi
-          if [[ ! "${XMS_RELEASE_TITLE:-XMS WA Smart}" =~ ^[A-Za-z0-9 .:-]{1,60}$ ]]; then
+          if [[ ! "${XMS_RELEASE_TITLE:-XMS WA Smart}" =~ $title_re ]]; then
             echo "Judul rilis tidak sah." >&2
             exit 1
           fi
