@@ -6,7 +6,7 @@ Baseline mandat 6fc5875. Instruksi langsung pemilik 24 Des 2026 ("aktifkan full 
 |---|---|---|
 | WA-01 | Accessibility Service opsional untuk navigasi dan kontrol aplikasi, izin eksplisit pengguna, integrasi floating Play/Pause/Stop | PASS CI (commit `36ac81b`, run `51440984268`; uji manual HP NOT RUN) |
 | WA-02 | Uji lokal perubahan aksesibilitas dan simpan checkpoint | PASS CI (run `51440984268`; run `51443774212` untuk Full Auto Send; Termux tanpa `javac`) |
-| WA-03 | Verifikasi ZIP resmi dan fingerprint oleh pemilik | PENDING OWNER |
+| WA-03 | Verifikasi ZIP resmi dan fingerprint oleh pemilik | PASS (deklarasi pemilik 24 Des 2026 di perangkatnya; unduhan artifact dan checksum ciphertext diverifikasi independen oleh agen; detail di MANUAL-DEVICE-TEST.md bagian A) |
 | WA-04 | Uji manual HP: instalasi, overlay, izin dicabut, layar mati, dialog keamanan, checkpoint, retensi draf, upgrade | PENDING DEVICE |
 | WA-05 | Metadata update dan validasi updater resmi | PENDING |
 | WA-06 | Rilis stabil setelah validasi dan persetujuan pemilik | BLOCKED |

@@ -6,12 +6,14 @@ Dokumen ini untuk gerbang **WA-03** dan **WA-04**. Semua butir di bawah berstatu
 
 Arsip terenkripsi tidak boleh didekripsi di sesi chat. Passphrase hanya dipegang pemilik.
 
-- [ ] Unduh artifact `xms-wa-owner-test-pair-encrypted` (ID `17669480869`) sebelum 30 Desember 2026.
-- [ ] Jalankan `sha256sum -c SHA256SUMS.encrypted`; hasil harus OK dan ciphertext cocok dengan `adba485636f95f4c9f43d19ab9b6d8e05c5848372399819250df3db9c11b015c`.
-- [ ] Dekripsi secara privat dengan `gpg` menjadi `xms-wa-owner-test-pair.zip`.
-- [ ] Ekstrak ZIP, lalu jalankan `sha256sum -c SHA256SUMS`.
-- [ ] Jalankan `apksigner verify --print-certs` untuk kedua APK dan pastikan fingerprint sertifikat sama dengan `766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd`.
-- [ ] Periksa package `io.github.wasmartsplitter` dan versionCode `5` → `6`.
+- [x] Unduh artifact `xms-wa-owner-test-pair-encrypted` (ID `17669480869`) sebelum 30 Desember 2026.
+- [x] Jalankan `sha256sum -c SHA256SUMS.encrypted`; hasil harus OK dan ciphertext cocok dengan `adba485636f95f4c9f43d19ab9b6d8e05c5848372399819250df3db9c11b015c`.
+- [x] Dekripsi secara privat dengan `gpg` menjadi `xms-wa-owner-test-pair.zip`.
+- [x] Ekstrak ZIP, lalu jalankan `sha256sum -c SHA256SUMS`.
+- [x] Jalankan `apksigner verify --print-certs` untuk kedua APK dan pastikan fingerprint sertifikat sama dengan `766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd`.
+- [x] Periksa package `io.github.wasmartsplitter` dan versionCode `5` → `6`.
+
+Hasil: **PASS** — dideklarasikan selesai oleh pemilik di perangkatnya, 24 Des 2026. Diverifikasi ulang secara independen oleh agen pada sesi 23 Des 2026 21:59 UTC: unduhan artifact `17669480869` dan `sha256sum -c SHA256SUMS.encrypted` **OK**, ciphertext cocok `adba485636f95f4c9f43d19ab9b6d8e05c5848372399819250df3db9c11b015c`. Dekripsi GPG, checksum isi, verifikasi `apksigner`, dan versionCode 5 → 6 dilaporkan selesai oleh pemilik; output perangkat tidak direkam dalam sesi.
 
 ## B. Persiapan perangkat (WA-04)
 
