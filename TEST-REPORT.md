@@ -43,7 +43,7 @@ Implementasi dari mandat pemilik (sesi chat), commit `ba92530` + `a9cf097`:
 - WA-15: Smart Completion — ringkasan `Selesai · X terkirim · Y gagal · Z tidak pasti · T tersisa` di status dan notifikasi ringkasan; tidak memaksa membuka halaman utama.
 - WA-16: Smart Settings — ikon gear memunculkan kartu pengaturan (status aksesibilitas, FAS, floating, Smart Update, Hapus Data Lokal, versi).
 - WA-17: Hapus Data Lokal menonaktifkan saat antrean aktif, membatalkan proses otomatis, dan me-reset antrean + log.
-- WA-18: kandidat resmi — run `51457034290` menghasilkan pasangan resmi terenkripsi **v6 → v7** (signer `766938cd…`, verifikasi PASS), artifact `17715506177`, ciphertext `71fd320f…`, kedaluwarsa 7 hari. Metadata kandidat & verifikasi dekripsi ditangani pemilik seperti WA-03 sebelumnya. Pengujian HP **NOT RUN**.
+- WA-18: kandidat resmi — run `51457034290` menghasilkan pasangan resmi terenkripsi **v6 → v7** (signer `766938cd…`, verifikasi PASS), artifact `17715506177`, ciphertext `71fd320f…`. Setelah pemilik mengganti secret passphrase environment, rekonstruksi run `51461908453` → artifact `17716817400`, ciphertext `b0ed6bae…` (`sha256sum -c` OK). Metadata kandidat & verifikasi dekripsi ditangani pemilik dengan passphrase baru. Pengujian HP **NOT RUN**.
 
 Pending yang wajib: verifikasi dekripsi arsip oleh pemilik, uji perangkat V1.2.1 (termasuk upgrade V1.2 → V1.2.1 tanpa data hilang, floating di WhatsApp, Play/Pause/Move/X, kirim ulang gagal, Hapus Data Lokal saat antrean aktif), lalu metrik prestasi.
 

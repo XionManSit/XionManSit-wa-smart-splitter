@@ -34,6 +34,8 @@ Verifikasi ulang artifact kandidat versionCode 6 membuktikan SHA-256 dan tanda t
 
 `XMS_RELEASE_PAIR_PASSPHRASE` berada di **environment** `official-signing` (Settings → Environments → official-signing → Secrets), bukan di Settings → Secrets repo; scope repo hanya punya `XMS_RELEASE_CERT_SHA256` (variabel `vars.XMS_RELEASE_CERT_SHA256` untuk pin signer). Workflow membaca secret environment saat runtime, memvalidasi 64 karakter hex, lalu mengenkripsi AES-256/SHA-512 dengan `printf '%s\n'`. Artifact run `51457034290` (ciphertext `71fd320f74b8b69554652a8e0f8980087cf5d85d0e1408a94a5ef6f4a085dbb5`) lulus; error "Bad session key" berarti passphrase yang dipakai dekripsi **tidak sama** dengan nilai secret sekarang (bukan korupsi — SHA256 ciphertext PASS), dan GitHub tidak dapat menampilkan nilai secret.
 
+**Rekonstruksi 23 Des 2026 setelah pemilik mengganti secret environment (`XMS_RELEASE_PAIR_PASSPHRASE`):** run `51461908453` sukses; artifact baru ID **`17716817400`**, ciphertext SHA-256 **`b0ed6bae171ecbd747cb92de4bd9bec22089c9d5a9ed5a55c0feffb10ab91cde`**, `sha256sum -c SHA256SUMS.encrypted` OK, log `PASS versionCode 6 → 7` + fingerprint `766938cd…c3bd`. Artefak lama (`17715506177`, `71fd320f…`) sudah tidak dipakai. Dekripsi memakai passphrase baru yang kini tersimpan di secret environment, tanpa trailing newline:
+
 Perintah dekripsi tanpa trailing newline (hindari kegagalan `echo`):
 
     printf '%s' 'PASSPHRASE' | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 -d xms-wa-owner-test-pair.zip.gpg > pair.zip
