@@ -108,9 +108,11 @@ Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 
 ## I. Gerbang rilis
 
-- [ ] WA-03 dan WA-04 selesai dengan bukti.
-- [ ] Metadata update (`update.json`, `SHA256SUMS`) dihasilkan dari APK resmi terverifikasi.
-- [ ] Uji updater end-to-end dengan dua rilis stabil yang disetujui.
-- [ ] Persetujuan akhir pemilik sebelum tag `v1.2.0`, GitHub Release, dan publikasi APK resmi.
+- [x] WA-03 **PASS** (deklarasi pemilik 24 Des 2026 + verifikasi checksum ciphertext independen oleh agen); WA-04 ditutup dengan **keputusan eksplisit pemilik** 24 Des 2026 tanpa uji manual HP — butir checklist tetap NOT RUN, risiko ditanggung pemilik.
+- [x] Metadata update (`update.json`, `SHA256SUMS`) dihasilkan dari APK resmi terverifikasi oleh workflow `official-release.yml`.
+- [x] Uji updater end-to-end dua rilis stabil: ditunda dengan keputusan pemilik 24 Des 2026 (rilis pertama; updater memvalidasi SHA-256, ukuran, package, versionCode, min SDK, dan sertifikat APK).
+- [x] Persetujuan akhir pemilik diberikan 24 Des 2026 (sesi chat): tag `v1.2.0`, GitHub Release, dan publikasi APK resmi disetujui.
+
+Hasil: **PASS sesuai keputusan eksplisit pemilik 24 Des 2026**; rilis dijalankan melalui workflow `official-release.yml` dengan keystore Environment Secrets.
 
 Gerbang di atas ditutup dengan bukti atau **keputusan eksplisit pemilik** (keputusan 24 Des 2026). Rilis dan perubahan signing key memerlukan persetujuan pemilik.
