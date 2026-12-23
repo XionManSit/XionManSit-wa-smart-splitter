@@ -9,11 +9,13 @@ Checkpoint awal 4c6d46a. Kandidat versionName 1.2 dan versionCode 6 dengan packa
 | Pipeline signing release | **PASS** lokal dengan key fixture sementara. Dua build R8 dengan pin, versionCode 5 → 6 dan satu signer, penolakan pin keliru, SHA-256 APK, serta enkripsi dan dekripsi ZIP cocok |
 | Key fixture | **PASS** dibersihkan setelah validasi. Tidak ada key fixture atau APK release fixture yang diunggah |
 | Artifact pasangan debug | Bukti pada run commit kandidat. Keduanya memakai signer debug yang sama dalam satu runner |
-| Instalasi APK, Smart APK Update dan retensi draf di HP | **NOT RUN**. ADB tidak menemukan perangkat Android; tidak ada rilis stabil bertanda tangan resmi |
+| Instalasi APK, Smart APK Update dan retensi draf di HP | **NOT RUN**. Pengujian manual HP belum dilakukan; tidak ada rilis stabil bertanda tangan resmi |
 | Signing resmi dan lingkungan GitHub | **PASS** pada workflow manual Owner Signing Validation Pair run `51345984570`. Dua APK release ditandatangani dan diverifikasi terhadap fingerprint publik pemilik. Isi arsip terenkripsi belum diverifikasi pada sesi ini |
 | Full Auto Send | **BLOCKED** pada syarat kedua aplikasi, integrasi resmi, dan Rp0. Fallback manual tetap aktif |
 
 ## Pengujian langsung yang masih diperlukan
+
+**Keputusan pemilik:** koneksi ADB bukan syarat penyelesaian atau rilis. Hentikan pekerjaan khusus koneksi ADB; gunakan instalasi dan pengujian manual langsung di HP. Pertahankan bukti PASS dan seluruh gerbang keamanan serta pengujian perangkat; jangan menandai pengujian yang belum dilakukan sebagai PASS.
 
 Pada HP uji, pasang dua APK dari ZIP yang sama menurut urutan versionCode. Buat draf dan checkpoint sintetis pada APK dasar sebelum memasang kandidat. Bandingkan isi, nomor, progres dan jeda setelah upgrade. Pada kandidat, uji izin overlay ditolak/dicabut, handoff ke WhatsApp dan WhatsApp Business, Play/Pause/Move/X, progres terkonfirmasi, layar mati saat handoff, serta dialog keamanan. Gunakan chat yang penerimanya setuju. Uji updater resmi lagi lewat APK yang bersigner pemilik setelah sumber rilis stabil tersedia. Jangan hapus aplikasi lama untuk melewati signer mismatch.
 
