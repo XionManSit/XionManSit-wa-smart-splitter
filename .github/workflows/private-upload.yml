@@ -49,7 +49,7 @@ jobs:
           mkdir -p "$upload"
           export XMS_RELEASE_KEYSTORE="$upload/owner.p12"
           printf '%s' "$XMS_RELEASE_KEYSTORE_B64" | base64 --decode > "$XMS_RELEASE_KEYSTORE"
-          unset XMS_RELEASE_KEYSTORE_B64 XMS_RELEASE_STORE_PASSWORD XMS_RELEASE_KEY_PASSWORD
+          unset XMS_RELEASE_KEYSTORE_B64
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
           bash scripts/sign-release-apk.sh "$sdk_tools" app/build/outputs/apk/release/app-release-unsigned.apk "$upload/XMS-WA-Smart-V1.2.1.apk"
           mkdir -p "$RUNNER_TEMP/xms-wa-baseline"
@@ -57,6 +57,7 @@ jobs:
           cd "$RUNNER_TEMP/xms-wa-baseline"
           ./gradlew --no-daemon :app:assembleRelease
           bash scripts/sign-release-apk.sh "$sdk_tools" app/build/outputs/apk/release/app-release-unsigned.apk "$upload/XMS-WA-Smart-baseline.apk"
+          unset XMS_RELEASE_STORE_PASSWORD XMS_RELEASE_KEY_PASSWORD
           bash scripts/verify-apk-pair.sh "$sdk_tools" "$upload/XMS-WA-Smart-baseline.apk" "$upload/XMS-WA-Smart-V1.2.1.apk"
           cd "$upload"
           sha256sum XMS-WA-Smart-V1.2.1.apk > SHA256SUMS
