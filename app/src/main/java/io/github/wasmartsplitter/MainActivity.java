@@ -96,13 +96,22 @@ public final class MainActivity extends Activity {
     private boolean leftForDraft;
     private boolean showWelcome;
     private DeveloperWelcome welcome;
+    private SignatureGuard.Status integrity;
+    private UpdateController updates;
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        showWelcome = state == null;
         if (android.os.Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        integrity = SignatureGuard.installed(this);
+        showWelcome = state == null && (!getPreferences(0).getBoolean("welcomeV12Shown", false)
+                || !canUseQueue());
         buildUi();
+        updates = new UpdateController(this, updateButton, integrity,
+                () -> foreground && (welcome == null || !welcome.isShowing()),
+                () -> queue == null || queue.isStopped()
+                        || queue.stage(SystemClock.elapsedRealtime()) == MessageQueue.Stage.DONE,
+                this::saveDraftNow);
         store = new DraftStore(this);
         restoreDraft();
         render();
@@ -134,6 +143,9 @@ public final class MainActivity extends Activity {
                 queue = new MessageQueue(MessageQueue.split(source.getText()), DELAYS[selected],
                         saved.getInt("confirmed"), saved.getBoolean("hasDraft"), true,
                         SystemClock.elapsedRealtime() + DELAYS[selected] * 1000L);
+                if (queue.hasDraft() && !itemId().equals(saved.optString("pendingItem", itemId()))) {
+                    throw new IllegalArgumentException();
+                }
                 if (saved.optBoolean("stopped")) queue.stop();
                 if (queue.hasDraft() && !queue.isStopped()) {
                     pauseReason = getString(R.string.draft_status_unknown);
@@ -164,6 +176,7 @@ public final class MainActivity extends Activity {
                 snapshot.put("confirmed", queue.confirmed());
                 snapshot.put("hasDraft", queue.hasDraft());
                 snapshot.put("stopped", queue.isStopped());
+                if (queue.hasDraft()) snapshot.put("pendingItem", itemId());
             }
             store.write(snapshot);
             draftDirty = false;
@@ -178,6 +191,8 @@ public final class MainActivity extends Activity {
     private void saveDraftSilently() {
         if (!saveDraftNow() && storageError && foreground) render();
     }
+
+    private String itemId() { return queueId + "/" + queue.confirmed(); }
 
     private void draftChanged() {
         if (!restoring && queue == null) {
@@ -214,9 +229,17 @@ public final class MainActivity extends Activity {
         render();
         if (showWelcome) {
             showWelcome = false;
-            welcome = new DeveloperWelcome(this);
-            welcome.show();
+            if (canUseQueue()) {
+                getPreferences(0).edit().putBoolean("welcomeV12Shown", true).apply();
+                welcome = new DeveloperWelcome(this, () -> {
+                    if (foreground && !isDestroyed()) updates.resume();
+                });
+                welcome.show();
+            } else {
+                showSecurityGuard();
+            }
         }
+        updates.resume();
     }
 
     @Override
@@ -226,6 +249,13 @@ public final class MainActivity extends Activity {
             welcome = null;
         }
         super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        timer.removeCallbacksAndMessages(null);
+        updates.destroy();
+        super.onDestroy();
     }
 
     @Override
@@ -295,7 +325,8 @@ public final class MainActivity extends Activity {
         TextView version = label(getString(R.string.version_badge), 12, MUTED, true);
         header.addView(version);
         updateButton = iconButton(R.drawable.ic_download, R.string.check_update);
-        updateButton.setOnClickListener(v -> checkForUpdate());
+        updateButton.setImageTintList(ColorStateList.valueOf(MUTED));
+        updateButton.setOnClickListener(v -> updates.onClick());
         header.addView(updateButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
         add(page, header, 0);
         setup = column();
@@ -536,6 +567,10 @@ public final class MainActivity extends Activity {
     }
 
     private void startQueue() {
+        if (!canUseQueue()) {
+            showSecurityGuard();
+            return;
+        }
         if (source.length() > MAX_SOURCE_CHARS) {
             source.setError(getString(R.string.oversized_text));
             source.requestFocus();
@@ -590,9 +625,15 @@ public final class MainActivity extends Activity {
         long now = SystemClock.elapsedRealtime();
         switch (queue.stage(now)) {
             case PAUSED:
-                if ((consent.isChecked() || confirmRecoveredConsent()) && safeNetworkAndScreen()) {
+                if (!consent.isChecked()) {
+                    confirmRecoveredConsent();
+                    return;
+                }
+                if (safeNetworkAndScreen()) {
                     pauseReason = null;
                     queue.resume();
+                } else {
+                    pauseReason = getString(R.string.network_or_screen);
                 }
                 render();
                 break;
@@ -616,7 +657,7 @@ public final class MainActivity extends Activity {
     }
 
     private void openDraft(boolean reopen) {
-        if (queue == null || !foreground || awaitingDraftReturn) return;
+        if (queue == null || !foreground || awaitingDraftReturn || !canUseQueue()) return;
         long now = SystemClock.elapsedRealtime();
         if (queue.stage(now) != (reopen ? MessageQueue.Stage.DRAFT : MessageQueue.Stage.READY)) return;
         Uri uri = new Uri.Builder().scheme("https").authority("wa.me").appendPath(digits)
@@ -713,7 +754,7 @@ public final class MainActivity extends Activity {
                 next.setText(getString(R.string.resume));
                 break;
             case DONE:
-                stageText.setText(getString(R.string.done));
+                stageText.setText(getString(storageError ? R.string.storage_error : R.string.done));
                 break;
             case STOPPED:
                 stageText.setText(getString(queue.hasDraft() ? R.string.stopped_with_draft : R.string.stopped));
@@ -749,11 +790,11 @@ public final class MainActivity extends Activity {
                 : number != null ? getString(R.string.number_normalized, number) : "");
         boolean hasMessage = source.getText().codePoints().anyMatch(cp ->
                 !Character.isWhitespace(cp) && !Character.isSpaceChar(cp) && cp != 0x85);
-        start.setEnabled(!storageError && installed && number != null && hasMessage
+        start.setEnabled(canUseQueue() && !storageError && installed && number != null && hasMessage
                 && source.length() <= MAX_SOURCE_CHARS && consent.isChecked());
     }
 
-    private boolean confirmRecoveredConsent() {
+    private void confirmRecoveredConsent() {
         new AlertDialog.Builder(this)
                 .setMessage(getString(R.string.resume_consent, "+" + digits, clientName()))
                 .setNegativeButton(R.string.cancel, null)
@@ -761,7 +802,6 @@ public final class MainActivity extends Activity {
                     consent.setChecked(true);
                     advance();
                 }).show();
-        return false;
     }
 
     private void notifyCompletion() {
@@ -795,8 +835,23 @@ public final class MainActivity extends Activity {
                 .setAutoCancel(true).build());
     }
 
-    private void checkForUpdate() {
-        showError(getString(R.string.updates_unavailable));
+    private boolean canUseQueue() {
+        return BuildConfig.DEBUG || integrity == SignatureGuard.Status.VALID;
+    }
+
+    private void showSecurityGuard() {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.security_title)
+                .setMessage(getString(R.string.security_message, OfficialIdentity.DEVELOPER))
+                .setNegativeButton(R.string.welcome_close, null)
+                .setPositiveButton(R.string.security_download, (d, which) -> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(OfficialIdentity.RELEASES)));
+                    } catch (ActivityNotFoundException error) {
+                        showError(OfficialIdentity.RELEASES);
+                    }
+                }).create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(DeveloperWelcome.GOLD);
     }
 
     private void showError(String message) {

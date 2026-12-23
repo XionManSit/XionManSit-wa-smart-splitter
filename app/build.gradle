@@ -2,16 +2,34 @@ plugins {
     id 'com.android.application' version '8.13.0'
 }
 
+def officialPin = providers.gradleProperty('xmsOfficialCertSha256').orElse('').get().toLowerCase(Locale.ROOT)
+if (!officialPin.isEmpty() && !(officialPin ==~ /[0-9a-f]{64}/)) {
+    throw new GradleException('xmsOfficialCertSha256 must be a SHA-256 certificate fingerprint')
+}
+
 android {
     namespace 'io.github.wasmartsplitter'
     compileSdk 36
 
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
+        buildConfigField 'String', 'OFFICIAL_CERT_SHA256', '"' + officialPin + '"'
         applicationId 'io.github.wasmartsplitter'
         minSdk 26
         targetSdk 36
         versionCode 4
         versionName '1.2'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
     }
 
     compileOptions {

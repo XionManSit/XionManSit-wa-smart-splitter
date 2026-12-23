@@ -1,13 +1,20 @@
-# Laporan pengujian — WA Smart Splitter 1.1 Developer Edition
+# Laporan pengujian V1.2
 
-Baseline V1.1 `a71e002`. Perubahan meliputi identitas pengembang, popup awal, dan pemisahan Jeda dari Berhenti.
+Basis pengembangan 9bf8c55. Checkpoint editor dan penyimpanan e59759d.
 
-| Pemeriksaan | Hasil |
+| Gerbang yang diukur | Hasil |
 | --- | --- |
-| `bash scripts/test.sh` | **64/64 PASS** pada JDK 21. Mencakup 55 pemeriksaan sebelumnya dan 9 pemeriksaan tambahan tentang penghentian antrean, penolakan konfirmasi setelah stop, pemeliharaan progres, dan status draf. |
-| `./gradlew :app:lintDebug :app:assembleDebug` | **PASS** secara lokal. Android Lint tanpa temuan. |
-| Paket APK lokal | **PASS** untuk package ID, versi 1.1 / versionCode 3, min SDK 26, target SDK 36, dan tanda tangan debug. APK tidak memuat pustaka native per ABI atau deklarasi izin aplikasi. |
-| Uji perangkat Android fisik | **Belum dijalankan**. Cakupan tersisa termasuk tampilan HP/tablet, durasi dan animasi popup, rotasi, pemilih kontak, dua tautan kontak pengembang, dan pengiriman melalui kedua aplikasi WhatsApp. |
-| Auto Send penuh di aplikasi WhatsApp pada HP | **Tidak tersedia** melalui Click to Chat. Pengguna menekan Kirim dan mengonfirmasi progres secara manual. |
+| Pemisahan teks dan normalisasi nomor | PASS melalui pemeriksaan JVM |
+| Transisi antrean, jeda, stop dan duplikasi pada model | PASS melalui pemeriksaan JVM |
+| Kebijakan aset, redirect, SHA-256 dan versi update | PASS pada fixture JVM |
+| Generator metadata menolak APK debug | PASS pada APK debug nyata |
+| Android Lint dan assembleDebug | PASS dalam build lokal |
+| R8 dan resource shrinking | PASS untuk build release unsigned |
+| GitHub Actions dan pemeriksaan ZIP/APK debug | Bukti pada run commit build |
+| UI popup/editor/footer dan kompatibilitas HP/tablet | NOT RUN di perangkat |
+| Keystore, notifikasi dan pengiriman aktual | NOT RUN di perangkat |
+| Full Auto Send dan Floating Control | BLOCKED pada jalur WhatsApp yang diizinkan |
+| Release resmi dengan signer sesuai | BLOCKED, fingerprint dan signing resmi belum tersedia |
+| Secure Update akhir-ke-akhir dan data saat upgrade | NOT RUN, membutuhkan dua APK resmi kompatibel dan HP uji |
 
-Build GitHub menyimpan `wa-smart-splitter-v1.1-debug.apk` dan `SHA256SUMS` sebagai satu artifact ZIP. [Riwayat workflow](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/workflows/android-debug.yml)
+Tes JVM meluluskan 87 pemeriksaan, termasuk 64 sebelumnya, tiga kasus format nomor baru dan 20 kasus kebijakan update. Persentase gerbang di laporan tidak setara dengan persentase seluruh spesifikasi final. [Riwayat Actions](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/workflows/android-debug.yml)

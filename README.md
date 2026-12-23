@@ -1,42 +1,29 @@
-# WA Smart Splitter V1.1 — Developer Edition
+# XMS WA Smart V1.2
 
-Aplikasi Android native berbahasa Indonesia untuk mengubah satu teks menjadi antrean draf WhatsApp. APK universal tanpa pustaka native khusus CPU. Min SDK Android 8.0 (API 26), target Android 16 (API 36).
+Smart Floating Edition · XionManSit. Kandidat pengujian Android native. Package ID `io.github.wasmartsplitter`, versionCode 4, min SDK 26 dan target SDK 36. APK universal tanpa pustaka native per ABI.
 
-## Cara pakai
+1. Pilih WhatsApp atau WhatsApp Business dan masukkan nomor, atau gunakan pemilih kontak Android. Nomor Indonesia 08123456789, 628123456789, dan +628123456789 dinormalisasi ke format internasional.
+2. Tempel teks sekali. Nomor baris tidak menjadi bagian dari pesan. Baris kosong dilewati dan pesan identik tetap menjadi item terpisah.
+3. Pilih jeda 1, 2, 3, atau 5 detik. Nilai awal 2 detik. Konfirmasi persetujuan penerima lalu ketuk **Mulai**.
+4. Periksa tujuan di WhatsApp, ketuk **Kirim**, kembali, lalu konfirmasikan progres. Opsi buka draf berikutnya berjalan hanya selama Splitter tetap fokus.
+5. **Jeda** membatalkan pembukaan berikutnya. **Berhenti** mengakhiri antrean. Setelah pemulihan, periksa draf dan konfirmasikan penerima sebelum melanjutkan.
 
-1. Tempel teks sekali. Aplikasi melewati baris kosong dan mempertahankan urutan.
-2. Pilih WhatsApp atau WhatsApp Business. Pilih nomor lewat pemilih kontak Android atau masukkan nomor internasional, misalnya `+628123456789`. Periksa nomor yang tampil.
-3. Atur jeda 0–300 detik. Jika diinginkan, aktifkan **Buka draf berikutnya otomatis**. Centang persetujuan penerima dan ketuk **Mulai**.
-4. Periksa tujuan dan isi draf di WhatsApp, lalu ketuk **Kirim** dari WhatsApp. Kembali ke Splitter dan ketuk **Tandai sudah dikirim**. Jika opsi otomatis aktif, Splitter membuka draf berikutnya setelah jeda, selama layar Splitter aktif. Pada mode manual, ketuk **Buka pesan**.
-5. **Jeda** membatalkan pembukaan draf terjadwal. Ketuk **Lanjutkan antrean** untuk melanjutkan secara manual. **Berhenti** mengakhiri antrean dan mempertahankan progres yang sudah dikonfirmasi di layar. Meninggalkan layar Splitter juga membatalkan pembukaan terjadwal. Jika draf gagal dibuka, antrean dijeda pada pesan yang sama. Draf yang sudah terbuka dapat ditutup dari WhatsApp.
+Full Auto Send melalui aplikasi WhatsApp pada HP tetap **BLOCKED**. [Click to Chat](https://faq.whatsapp.com/591339899867293) membuka draf. [WhatsApp Business Platform](https://developers.facebook.com/docs/whatsapp/cloud-api/overview) memakai akun bisnis, titik integrasi tepercaya, dan [tarif Meta](https://business.whatsapp.com/products/platform-pricing). Pengiriman otomatis umum tidak memiliki jaminan biaya Rp0. Progres menggunakan konfirmasi pengguna. Kontrol antrean tetap berada di aplikasi.
 
-Progres dihitung dari konfirmasi pengguna. Jika draf belum dikirim, kembali dan pilih **Buka ulang draf** hanya setelah memeriksa WhatsApp agar pesan tidak terkirim dua kali. Aplikasi memakai tautan [Click to Chat](https://faq.whatsapp.com/591339899867293) dengan aplikasi tujuan yang dipilih. Pengiriman tetap dilakukan oleh pengguna di WhatsApp. Aplikasi tidak dapat membaca status diterima atau dibaca.
+## Penyimpanan dan izin
 
-Splitter berjalan lokal tanpa server, iklan, pemanggilan API berbayar, izin internet, izin membaca seluruh kontak, atau layanan aksesibilitas. Pemilih Android memberi akses ke nomor yang dipilih. Isi antrean berada di memori dan state aktivitas untuk rekreasi oleh Android. Antrean yang dipulihkan dijeda sampai pengguna melanjutkan.
+Draf dan checkpoint memakai penyimpanan privat tanpa backup. Android Keystore memegang kunci AES-GCM. Hapus pesan lewat ikon tempat sampah atau hapus draf melalui **Hapus data lokal**. Pemilih kontak Android membatasi akses ke nomor terpilih. Tidak ada iklan, pelacakan, server draf, atau aksesibilitas untuk menekan Kirim.
 
-## Developer Edition
+Internet digunakan oleh pemeriksa rilis. Status jaringan digunakan saat membuka draf. Android 13+ dapat meminta izin notifikasi saat antrean pertama selesai. Getaran mengikuti kanal Android. Izin pemasangan dari sumber ini hanya digunakan setelah verifikasi APK resmi dan tindakan pengguna.
 
-Popup XionManSit tampil saat sesi baru dibuka. Ringkasan hitung mundur dan bilah emas berjalan selama lima detik. Tombol X dan **Tutup** menutupnya lebih awal. Popup tidak ditampilkan kembali saat kembali dari WhatsApp atau saat layar dibuat ulang.
+## Build dan gerbang rilis
 
-Nama pengembang dan **Hubungi Pengembang** pada footer membuka [chat XionManSit](https://wa.me/6285815190050) tanpa isi pesan.
-
-## Batas pengiriman otomatis
-
-Click to Chat membuka draf pada aplikasi WhatsApp pribadi atau aplikasi WhatsApp Business di HP. Pengguna menekan **Kirim** untuk setiap pesan. Tanda di Splitter adalah konfirmasi pengguna, sehingga Splitter tidak dapat memverifikasi atau menjamin pengiriman tepat satu kali di WhatsApp.
-
-Otomatisasi pengiriman resmi tersedia pada [WhatsApp Business Platform](https://developers.facebook.com/docs/whatsapp/cloud-api/overview), layanan yang berbeda dari aplikasi WhatsApp Business. Layanan tersebut menggunakan akun bisnis, nomor yang terdaftar pada platform, kredensial yang harus dijaga di infrastruktur tepercaya, dan [ketentuan tarif](https://business.whatsapp.com/products/platform-pricing). V1.1 mempertahankan biaya Rp0 dengan Click to Chat.
-
-## Build dan uji
-
-```bash
+```sh
 bash scripts/test.sh
-./gradlew :app:assembleDebug
+./gradlew :app:lintDebug :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
-Gunakan JDK 21 dan Android SDK Platform 36 dengan Build Tools 35.0.0. APK lokal berada di `app/build/outputs/apk/debug/app-debug.apk`.
+Gunakan JDK 21, Platform 36 dan Build Tools 35.0.0. Workflow mengemas APK debug, SHA256SUMS dan laporan. Build release tanpa konfigurasi signer resmi menghasilkan APK unsigned untuk uji R8 dan resource shrinking.
 
-Workflow **Android Debug APK** membangun dan memverifikasi tanda tangan APK debug di GitHub Actions. Artifact `wa-smart-splitter-v1.1-debug` berisi APK dan `SHA256SUMS`, dengan retensi 7 hari. APK ini untuk pengujian.
-
-## Uji di perangkat Android
-
-Pasang APK di perangkat yang memiliki WhatsApp. Gunakan kontak uji yang telah setuju menerima pesan dan teks sintetis dengan baris kosong. Cek pemilihan nomor, draf pertama, pembatalan draf, konfirmasi manual, jeda, berhenti/lanjut, dan urutan hasil pada percakapan uji. Ulangi pada WhatsApp Business. Cek juga aplikasi tujuan belum terpasang, konfirmasi ganda, Jeda/Lanjutkan/Berhenti, pembatalan timer saat berpindah aplikasi, dan pemulihan saat layar dibuat ulang. Pada HP dan tablet, periksa countdown lima detik, X, Tutup, rotasi, serta kedua cara membuka chat pengembang tanpa teks. Jika hanya draf yang sedang tertunda, pastikan tidak ada konfirmasi yang tercatat sebelum tindakan pengguna.
+Untuk build resmi, gunakan `-PxmsOfficialCertSha256=<sha256>` dengan fingerprint sertifikat publik milik pemilik. Penandatanganan menggunakan key resmi di luar source. `scripts/release-metadata.py` membaca APK yang sudah ditandatangani dan menghasilkan metadata serta checksum. Updater memeriksa GitHub Releases melalui HTTPS, lalu memvalidasi ukuran, SHA-256, package, versi, min SDK, dan sertifikat APK. Debug dan pemasangan tanpa signer resmi yang terverifikasi tidak dapat memakai updater. Pemasangan membutuhkan persetujuan Android setelah antrean selesai atau dihentikan. Unduhan batal dapat dimulai ulang secara eksplisit. Resume unduhan parsial belum didukung. [Laporan keamanan](SECURITY-REPORT.md)

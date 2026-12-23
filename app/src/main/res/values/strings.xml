@@ -1,13 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="id">
-    <string name="developer_name">XionManSit</string>
     <string name="welcome_title">XMS WA Smart</string>
     <string name="developer_edition">Smart Floating Edition</string>
     <string name="welcome_countdown">Menutup dalam %1$d detik</string>
     <string name="welcome_close">Tutup</string>
-    <string name="footer_version">WA Smart Splitter V1.1</string>
-    <string name="footer_developed_by">Developed by</string>
-    <string name="footer_contact">Hubungi Pengembang</string>
-    <string name="footer_copyright">© 2026 XionManSit</string>
     <string name="developer_chat_unavailable">Pasang WhatsApp atau WhatsApp Business untuk membuka chat pengembang.</string>
     <string name="pause_queue">Jeda</string>
     <string name="stop_description">Akhiri antrean ini? Pesan yang ditandai sudah dikirim tetap tercatat di layar progres.</string>
@@ -27,19 +22,16 @@
     <string name="draft_message">Kirim dari %1$s, lalu kembali dan tandai pesan ini.</string>
     <string name="wait_message">Jeda %1$d detik</string>
     <string name="paused_message">Antrean dijeda. Draf yang sudah dibuka tetap ada di %1$s.</string>
-    <string name="queued_count">%1$d pesan siap dipisah</string>
     <string name="destination_contact">%1$s · +%2$s · %3$s</string>
     <string name="tagline">Smart Floating Edition</string>
     <string name="text_heading">Teks pesan</string>
     <string name="text_hint">Tempel teks di sini</string>
-    <string name="zero_count">0 pesan</string>
     <string name="recipient_heading">Tujuan</string>
     <string name="whatsapp">WhatsApp</string>
     <string name="business">WhatsApp Business</string>
     <string name="phone_hint">Nomor tujuan, mis. 08123456789</string>
     <string name="pick_contact">Pilih kontak</string>
     <string name="delay_heading">Jeda antar pesan</string>
-    <string name="delay_hint">Detik (0–300)</string>
     <string name="delay_description">Jeda dimulai setelah Anda menandai pesan sudah dikirim.</string>
     <string name="consent">Penerima setuju menerima rangkaian pesan ini.</string>
     <string name="start">Mulai</string>
@@ -59,7 +51,6 @@
     <string name="oversized_text">Teks mencapai lebih dari 60.000 karakter. Kurangi isi sebelum memulai.</string>
     <string name="empty_text">Tempel teks yang berisi setidaknya satu pesan.</string>
     <string name="bad_phone">Masukkan nomor internasional, misalnya +628123456789.</string>
-    <string name="bad_delay">Masukkan jeda 0–300 detik.</string>
     <string name="need_consent">Pastikan penerima setuju sebelum membuka rangkaian pesan.</string>
     <string name="open_message">Buka pesan</string>
     <string name="confirm">Tandai sudah dikirim</string>
@@ -81,5 +72,9 @@
     <string name="number_normalized">Nomor internasional: +%1$s</string>
     <string name="resume_consent">Periksa chat %1$s di %2$s dan pastikan penerima masih setuju sebelum melanjutkan.</string>
     <string name="notification_complete">Pengiriman selesai. %1$d pesan dikonfirmasi oleh Anda.</string>
-    <string name="updates_unavailable">Pembaruan resmi belum tersedia untuk build ini.</string>
+    <string name="update_progress">%1$d%% diunduh</string>
+    <string name="update_verifying">Memverifikasi APK…</string>
+    <string name="security_title">XMS Security Guard</string>
+    <string name="security_message">Aplikasi tidak resmi terdeteksi. Integritas aplikasi tidak dapat diverifikasi. Gunakan APK resmi dari %1$s.\n\nDeveloper resmi: %1$s\nStatus integritas: Tidak valid.</string>
+    <string name="security_download">Unduh APK resmi</string>
 </resources>

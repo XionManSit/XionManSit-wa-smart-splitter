@@ -120,6 +120,29 @@ public final class QueueChecks {
         equal(true, stoppedWithDraft.hasDraft());
         equal(0, stoppedWithDraft.confirmed());
         equal(MessageQueue.Stage.STOPPED, stoppedWithDraft.stage(5));
+        String digest = "a".repeat(64);
+        String apk = "XMS-WA-Smart-V1.3.apk";
+        String asset = OfficialIdentity.RELEASES + "/download/v1.3.0/" + apk;
+        equal(true, UpdatePolicy.isNewer("1.2", "1.3", "v1.3.0", 4, 5));
+        equal(false, UpdatePolicy.isNewer("1.2", "1.1", "v1.1.0", 4, 5));
+        equal(false, UpdatePolicy.isNewer("1.2", "1.3", "v1.3.0", 4, 4));
+        equal(false, UpdatePolicy.isNewer("1.2", "1.3-beta", "v1.3-beta", 4, 5));
+        equal(false, UpdatePolicy.isNewer("1.2", "1.3", "v1.4.0", 4, 5));
+        equal(false, UpdatePolicy.isNewer("1.2", "1.3", "v1.3.0", 4, Long.MAX_VALUE));
+        equal(true, UpdatePolicy.officialAsset(asset, "v1.3.0", apk));
+        equal(false, UpdatePolicy.officialAsset(asset.replace("github.com", "github.com.example.org"), "v1.3.0", apk));
+        equal(false, UpdatePolicy.officialAsset(asset + "?next=elsewhere", "v1.3.0", apk));
+        equal(false, UpdatePolicy.officialAsset(asset, "v1.3.0-beta", apk));
+        equal(false, UpdatePolicy.officialAsset(asset, "v1.3.0", "XMS-WA-Smart-V1.3-debug.apk"));
+        equal(true, UpdatePolicy.allowedRedirect(java.net.URI.create("https://release-assets.githubusercontent.com/p")));
+        equal(false, UpdatePolicy.allowedRedirect(java.net.URI.create("http://release-assets.githubusercontent.com/p")));
+        equal(false, UpdatePolicy.allowedRedirect(java.net.URI.create("https://release-assets.githubusercontent.com.evil.org/p")));
+        equal(false, UpdatePolicy.allowedRedirect(java.net.URI.create("https://release-assets.githubusercontent.com:8080/p")));
+        equal(digest, UpdatePolicy.findChecksum(digest + "  " + apk, apk));
+        equal(digest, UpdatePolicy.findChecksum(digest + " *" + apk, apk));
+        equal(null, UpdatePolicy.findChecksum(digest + "  unexpected.apk", apk));
+        equal(null, UpdatePolicy.findChecksum(digest + "  " + apk + "\n" + digest + "  " + apk, apk));
+        equal(null, UpdatePolicy.findChecksum("x".repeat(64) + "  " + apk, apk));
         System.out.println(passed + " pemeriksaan PASS");
     }
 

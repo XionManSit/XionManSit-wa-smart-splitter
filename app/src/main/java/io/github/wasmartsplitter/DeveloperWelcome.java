@@ -29,7 +29,7 @@ final class DeveloperWelcome {
     private CountDownTimer timer;
     private boolean closing;
 
-    DeveloperWelcome(Activity activity) {
+    DeveloperWelcome(Activity activity, Runnable afterDismiss) {
         this.activity = activity;
         dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -94,11 +94,18 @@ final class DeveloperWelcome {
         dialog.setOnDismissListener(d -> {
             if (timer != null) timer.cancel();
             card.animate().cancel();
+            afterDismiss.run();
         });
         timer = new CountDownTimer(DURATION_MS, 50) {
+            private long lastSecond;
+
             @Override public void onTick(long remaining) {
                 bar.setProgress((int) remaining);
-                seconds.setText(activity.getString(R.string.welcome_countdown, (remaining + 999) / 1_000));
+                long second = (remaining + 999) / 1_000;
+                if (second != lastSecond) {
+                    seconds.setText(activity.getString(R.string.welcome_countdown, second));
+                    lastSecond = second;
+                }
             }
 
             @Override public void onFinish() {
@@ -126,6 +133,8 @@ final class DeveloperWelcome {
     void dismissImmediately() {
         dialog.dismiss();
     }
+
+    boolean isShowing() { return dialog.isShowing(); }
 
     private void close() {
         if (closing || !dialog.isShowing()) return;
