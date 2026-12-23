@@ -1,0 +1,54 @@
+name: Android Debug APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-debug.yml'
+      - 'app/**'
+      - 'gradle/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - '*.gradle'
+      - 'gradle.properties'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Siapkan Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Uji logika
+        run: bash scripts/test.sh
+      - name: Build APK debug
+        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Verifikasi dan kemas APK
+        run: |
+          mkdir -p artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk artifacts/wa-smart-splitter-v1.0-debug.apk
+          cd artifacts
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose wa-smart-splitter-v1.0-debug.apk
+          sha256sum wa-smart-splitter-v1.0-debug.apk > SHA256SUMS
+      - name: Simpan APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: wa-smart-splitter-v1.0-debug
+          path: artifacts/
+          retention-days: 7
+          if-no-files-found: error
