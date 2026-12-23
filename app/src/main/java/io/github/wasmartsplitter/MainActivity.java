@@ -21,6 +21,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.telephony.PhoneNumberUtils;
 import android.text.Editable;
@@ -70,13 +71,14 @@ public final class MainActivity extends Activity {
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::render;
     private final Runnable automaticDraft = this::openScheduledDraft;
+    private final Runnable floatingTick = this::renderFloating;
     private ScrollView scroll;
     private LinearLayout setup, session;
     private EditText source, phone;
     private Spinner delay;
     private ImageButton updateButton;
     private RadioGroup client;
-    private CheckBox consent, autoDraft;
+    private CheckBox consent, autoDraft, floatingOptIn;
     private ProgressBar progress;
     private TextView normalized, destination, progressText, stageText, preview;
     private Button next, retry, pause, stop, start;
@@ -98,6 +100,8 @@ public final class MainActivity extends Activity {
     private DeveloperWelcome welcome;
     private SignatureGuard.Status integrity;
     private UpdateController updates;
+    private FloatingControls floating;
+    private long floatingHandoffUntil;
 
     @Override
     public void onCreate(Bundle state) {
@@ -225,6 +229,7 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         foreground = true;
+        floatingHandoffUntil = 0;
         if (hasWindowFocus()) clearDraftHandoff();
         render();
         if (showWelcome) {
@@ -254,6 +259,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         timer.removeCallbacksAndMessages(null);
+        if (floating != null) floating.hide();
         updates.destroy();
         super.onDestroy();
     }
@@ -263,6 +269,11 @@ public final class MainActivity extends Activity {
         foreground = false;
         timer.removeCallbacks(tick);
         cancelUnattendedDraft();
+        if (queueActive()) {
+            queue.pause();
+            pauseReason = getString(R.string.floating_review_required);
+        }
+        renderFloating();
         if (queue == null && draftDirty) saveDraftSilently();
         super.onPause();
     }
@@ -272,6 +283,7 @@ public final class MainActivity extends Activity {
         super.onWindowFocusChanged(focused);
         if (!focused) {
             cancelUnattendedDraft();
+            renderFloating();
         } else if (foreground) {
             clearDraftHandoff();
             render();
@@ -386,6 +398,18 @@ public final class MainActivity extends Activity {
         autoDraft.setMinHeight(dp(48));
         add(timing, autoDraft, 6);
         add(timing, label(getString(R.string.auto_draft_description), 14, MUTED, false), 2);
+        floatingOptIn = new CheckBox(this);
+        floatingOptIn.setText(R.string.floating_enable);
+        floatingOptIn.setTextColor(INK);
+        floatingOptIn.setTextSize(14);
+        floatingOptIn.setMinHeight(dp(48));
+        floatingOptIn.setChecked(getPreferences(0).getBoolean("floatingEnabled", false));
+        floatingOptIn.setOnCheckedChangeListener((view, checked) -> {
+            getPreferences(0).edit().putBoolean("floatingEnabled", checked).apply();
+            if (checked && !Settings.canDrawOverlays(this)) requestFloatingPermission();
+            renderFloating();
+        });
+        add(timing, floatingOptIn, 6);
         consent = new CheckBox(this);
         consent.setText(getString(R.string.consent));
         consent.setTextColor(INK);
@@ -442,11 +466,7 @@ public final class MainActivity extends Activity {
             render();
             new AlertDialog.Builder(this).setMessage(R.string.stop_description)
                     .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.stop, (dialog, which) -> {
-                        queue.stop();
-                        saveDraftNow();
-                        render();
-                    }).show();
+                    .setPositiveButton(R.string.stop, (dialog, which) -> stopQueue()).show();
         });
         add(session, stop, 8);
         Button reset = button(getString(R.string.reset), false);
@@ -676,10 +696,14 @@ public final class MainActivity extends Activity {
         }
         awaitingDraftReturn = true;
         leftForDraft = false;
+        if (floatingRequested()) {
+            floatingHandoffUntil = now + FloatingPolicy.HANDOFF_LIMIT_MS;
+        }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(packageName));
             render();
         } catch (ActivityNotFoundException | SecurityException e) {
+            floatingHandoffUntil = 0;
             awaitingDraftReturn = false;
             leftForDraft = false;
             queue.pause();
@@ -691,6 +715,7 @@ public final class MainActivity extends Activity {
 
     private void resetQueue() {
         queue = null;
+        floatingHandoffUntil = 0;
         digits = null;
         awaitingDraftReturn = false;
         leftForDraft = false;
@@ -707,7 +732,11 @@ public final class MainActivity extends Activity {
         timer.removeCallbacks(automaticDraft);
         setup.setVisibility(queue == null ? View.VISIBLE : View.GONE);
         session.setVisibility(queue != null ? View.VISIBLE : View.GONE);
-        if (queue == null) { updateSetup(); return; }
+        if (queue == null) {
+            updateSetup();
+            renderFloating();
+            return;
+        }
         long now = SystemClock.elapsedRealtime();
         MessageQueue.Stage state = queue.stage(now);
         boolean finished = state == MessageQueue.Stage.DONE || state == MessageQueue.Stage.STOPPED;
@@ -760,6 +789,76 @@ public final class MainActivity extends Activity {
                 stageText.setText(getString(queue.hasDraft() ? R.string.stopped_with_draft : R.string.stopped));
                 break;
         }
+        renderFloating();
+    }
+
+    private boolean queueActive() {
+        return queue != null && !queue.isStopped() && queue.confirmed() < queue.messages.size();
+    }
+
+    private boolean floatingRequested() {
+        return floatingOptIn != null && floatingOptIn.isChecked() && Settings.canDrawOverlays(this);
+    }
+
+    private void requestFloatingPermission() {
+        new AlertDialog.Builder(this).setMessage(R.string.floating_permission_explanation)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.floating_settings, (dialog, which) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (ActivityNotFoundException e) {
+                        showError(getString(R.string.floating_settings_unavailable));
+                    }
+                }).show();
+    }
+
+    private void renderFloating() {
+        timer.removeCallbacks(floatingTick);
+        long now = SystemClock.elapsedRealtime();
+        boolean locked = getSystemService(KeyguardManager.class).isKeyguardLocked();
+        boolean optedIn = floatingOptIn != null && floatingOptIn.isChecked();
+        boolean focused = foreground && hasWindowFocus();
+        boolean visible = FloatingPolicy.visible(optedIn, Settings.canDrawOverlays(this),
+                queueActive(), locked, focused, !foreground, now, floatingHandoffUntil);
+        if (!visible) {
+            if (floating != null) floating.hide();
+            return;
+        }
+        if (floating == null) {
+            floating = new FloatingControls(this, getPreferences(0), this::toggleFloating, this::stopQueue);
+        }
+        if (floating.update(!foreground || queue.isPaused(), queue.confirmed(), queue.messages.size())) {
+            if (!foreground) timer.postDelayed(floatingTick, Math.min(1_000, floatingHandoffUntil - now));
+        }
+    }
+
+    private void toggleFloating() {
+        if (!queueActive()) return;
+        if (!foreground || !hasWindowFocus()) {
+            floatingHandoffUntil = 0;
+            renderFloating();
+            try {
+                startActivity(new Intent(this, MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            } catch (ActivityNotFoundException | SecurityException ignored) {
+                // The paused queue remains available from the launcher.
+            }
+        } else if (queue.isPaused()) {
+            advance();
+        } else {
+            queue.pause();
+            saveDraftNow();
+            render();
+        }
+    }
+
+    private void stopQueue() {
+        if (!queueActive()) return;
+        floatingHandoffUntil = 0;
+        queue.stop();
+        saveDraftNow();
+        render();
     }
 
     private boolean isBusiness() { return client.getCheckedRadioButtonId() == BUSINESS; }

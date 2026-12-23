@@ -15,7 +15,6 @@ import java.io.InterruptedIOException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.function.IntConsumer;
 import javax.net.ssl.HttpsURLConnection;
 
@@ -58,7 +57,7 @@ final class UpdateSource {
         String version = metadata.getString("versionName");
         long code = metadata.getLong("versionCode");
         PackageInfo installed = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-        if (code <= SignatureGuard.code(installed) || UpdatePolicy.version(version) <= UpdatePolicy.version(installed.versionName)) return null;
+        if (code <= SignatureGuard.code(installed) || UpdatePolicy.version(version) < UpdatePolicy.version(installed.versionName)) return null;
         if (!UpdatePolicy.isNewer(installed.versionName, version, tag, SignatureGuard.code(installed), code)
                 || !metadata.getString("packageId").equals(context.getPackageName())) {
             throw new IOException("Versi, tag atau paket rilis tidak cocok.");
@@ -105,24 +104,8 @@ final class UpdateSource {
                 throw new IOException("Ruang penyimpanan tidak mencukupi.");
             }
             HttpsURLConnection web = open(release.asset, false);
-            MessageDigest checksum = MessageDigest.getInstance("SHA-256");
             try (InputStream in = web.getInputStream(); FileOutputStream out = new FileOutputStream(temp)) {
-                byte[] buffer = new byte[16_384];
-                long bytes = 0;
-                int percent = -1;
-                for (int read; (read = in.read(buffer)) != -1;) {
-                    checkCanceled();
-                    bytes += read;
-                    if (bytes > release.length) throw new IOException("Ukuran unduhan melebihi metadata.");
-                    out.write(buffer, 0, read);
-                    checksum.update(buffer, 0, read);
-                    int value = (int) (bytes * 100 / release.length);
-                    if (value != percent) progress.accept(value);
-                    percent = value;
-                }
-                if (bytes != release.length || !release.digest.equals(SignatureGuard.hex(checksum.digest()))) {
-                    throw new IOException("Ukuran atau SHA-256 APK tidak cocok.");
-                }
+                UpdatePayload.transfer(in, out, release.length, release.digest, progress, this::checkCanceled);
                 out.getFD().sync();
             } finally {
                 close(web);
@@ -150,12 +133,11 @@ final class UpdateSource {
                 || expected.minSdk != apk.applicationInfo.minSdkVersion
                 || !SignatureGuard.matches(apk)) throw new IOException("Paket, versi, SDK atau sertifikat APK tidak cocok.");
         if (verifyHash) {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
             try (InputStream stream = new java.io.FileInputStream(file)) {
-                byte[] buffer = new byte[16_384];
-                for (int read; (read = stream.read(buffer)) != -1;) digest.update(buffer, 0, read);
+                if (!expected.digest.equals(UpdatePayload.sha256(stream))) {
+                    throw new IOException("SHA-256 APK berubah.");
+                }
             }
-            if (!expected.digest.equals(SignatureGuard.hex(digest.digest()))) throw new IOException("SHA-256 APK berubah.");
         }
     }
 

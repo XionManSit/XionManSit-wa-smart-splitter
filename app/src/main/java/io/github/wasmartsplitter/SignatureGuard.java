@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.os.Build;
 import java.security.MessageDigest;
-import java.util.Locale;
 
 final class SignatureGuard {
     enum Status { UNCHECKED, VALID, INVALID, ERROR }
@@ -34,13 +33,8 @@ final class SignatureGuard {
         if (pkg == null || !UpdatePolicy.isHash(BuildConfig.OFFICIAL_CERT_SHA256)) return false;
         Signature[] signatures = Build.VERSION.SDK_INT >= 28
                 ? (pkg.signingInfo == null ? null : pkg.signingInfo.getApkContentsSigners()) : pkg.signatures;
-        return signatures != null && signatures.length == 1 && BuildConfig.OFFICIAL_CERT_SHA256.equals(hex(
+        return signatures != null && signatures.length == 1 && BuildConfig.OFFICIAL_CERT_SHA256.equals(UpdatePayload.hex(
                 MessageDigest.getInstance("SHA-256").digest(signatures[0].toByteArray())));
     }
 
-    static String hex(byte[] bytes) {
-        StringBuilder hex = new StringBuilder(bytes.length * 2);
-        for (byte value : bytes) hex.append(String.format(Locale.ROOT, "%02x", value & 0xff));
-        return hex.toString();
-    }
 }

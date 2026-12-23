@@ -13,7 +13,7 @@ final class UpdatePolicy {
 
     static boolean isNewer(String current, String candidate, String tag, long oldCode, long newCode) {
         long oldVersion = version(current), newVersion = version(candidate);
-        return tag != null && tag.startsWith("v") && oldVersion >= 0 && newVersion > oldVersion
+        return tag != null && tag.startsWith("v") && oldVersion >= 0 && newVersion >= oldVersion
                 && version(tag.substring(1)) == newVersion && newCode > oldCode && newCode <= Integer.MAX_VALUE;
     }
 
