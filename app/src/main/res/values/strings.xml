@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="id">
     <string name="welcome_title">XMS WA Smart</string>
-    <string name="developer_edition">Smart Floating Edition</string>
+    <string name="developer_edition">Smart Minimalist Edition</string>
     <string name="welcome_countdown">Menutup dalam %1$d detik</string>
     <string name="welcome_close">Tutup</string>
     <string name="developer_chat_unavailable">Pasang WhatsApp atau WhatsApp Business untuk membuka chat pengembang.</string>
@@ -11,7 +11,7 @@
     <string name="app_name">XMS WA Smart</string>
     <string name="open_error">Draf tidak dapat dibuka di %1$s. Antrean dijeda tanpa menambah progres. Periksa aplikasi sebelum melanjutkan.</string>
     <string name="auto_draft">Buka draf berikutnya otomatis</string>
-    <string name="auto_draft_description">Setelah pesan selesai, draf berikutnya dibuka sehabis jeda selama layar ini aktif. Pada mode manual, ketuk Kirim di WhatsApp untuk setiap pesan.</string>
+    <string name="auto_draft_description">Setelah pesan selesai, draf berikutnya dibuka sehabis jeda — di layar ini maupun di atas WhatsApp saat kontrol mengambang aktif. Pada mode manual, ketuk Kirim di WhatsApp untuk setiap pesan.</string>
     <string name="auto_draft_opening">Membuka draf berikutnya di %1$s…</string>
     <string name="oversized_message">Pesan %1$d terlalu panjang untuk draf tautan. Pecah menjadi beberapa baris.</string>
     <string name="destination">+%1$s · %2$s</string>
@@ -23,7 +23,7 @@
     <string name="wait_message">Jeda %1$d detik</string>
     <string name="paused_message">Antrean dijeda. Draf yang sudah dibuka tetap ada di %1$s.</string>
     <string name="destination_contact">%1$s · +%2$s · %3$s</string>
-    <string name="tagline">Smart Floating Edition</string>
+    <string name="tagline">Smart Minimalist Edition</string>
     <string name="text_heading">Teks pesan</string>
     <string name="text_hint">Tempel teks di sini</string>
     <string name="recipient_heading">Tujuan</string>
@@ -58,10 +58,10 @@
     <string name="resume">Lanjutkan antrean</string>
     <string name="done">Antrean selesai berdasarkan tanda yang Anda berikan.</string>
     <string name="ok">OK</string>
-    <string name="version_badge">V1.2</string>
+    <string name="version_badge">V1.2.1</string>
     <string name="check_update">Periksa pembaruan</string>
     <string name="clear_text">Hapus semua pesan</string>
-    <string name="footer_developer">Dev • %1$s</string>
+    <string name="footer_developer">UN dev · %1$s</string>
     <string name="developer_chat_alternative">Aplikasi pilihan tidak tersedia. Buka chat pengembang di aplikasi WhatsApp lain?</string>
     <string name="delay_seconds">%1$d detik</string>
     <string name="delete_local">Hapus data lokal</string>
@@ -112,4 +112,28 @@
     <string name="auto_send_failed_send">Full Auto Send dijeda: tombol Kirim tidak tersedia. Periksa chat dan kirim manual bila perlu.</string>
     <string name="auto_send_failed_timeout">Full Auto Send dijeda: batas waktu habis. Periksa chat sebelum melanjutkan.</string>
     <string name="auto_send_failed_uncertain">Full Auto Send dijeda: status pengiriman belum pasti. Periksa chat sebelum menandai atau membuka ulang.</string>
+
+    <!-- V1.2.1 Smart Minimalist Edition -->
+    <string name="settings">Pengaturan</string>
+    <string name="processed_count">%1$d dari %2$d diproses</string>
+    <string name="processed_description">%1$d dari %2$d pesan diproses</string>
+    <string name="message_count">%1$d pesan</string>
+    <string name="failed_messages">Pesan Gagal (%1$d)</string>
+    <string name="failed_title">Pesan gagal</string>
+    <string name="failed_none">Tidak ada pesan gagal.</string>
+    <string name="status_waiting">Menunggu</string>
+    <string name="status_processing">Sedang diproses</string>
+    <string name="status_sent">Berhasil berdasarkan verifikasi UI</string>
+    <string name="status_failed">Gagal terkonfirmasi</string>
+    <string name="status_uncertain">Status tidak pasti</string>
+    <string name="status_stopped">Dihentikan</string>
+    <string name="resend">Kirim ulang</string>
+    <string name="resend_confirm">Kirim ulang pesan %1$d? Draf akan dibuka di WhatsApp; kirim seperti biasa, lalu kembali ke sini.</string>
+    <string name="resend_sent">Sudah terkirim</string>
+    <string name="mark_sent">Tandai terkirim</string>
+    <string name="mark_sent_confirm">Pastikan pesan %1$d sudah terkirim di chat sebelum menandainya. Verifikasi UI bukan bukti resmi penerimaan.</string>
+    <string name="mark_failed">Tandai gagal</string>
+    <string name="mark_failed_confirm">Tandai pesan %1$d sebagai gagal terkonfirmasi? Anda bisa mengirimnya ulang dari daftar ini.</string>
+    <string name="done_summary">Selesai · %1$d terkirim · %2$d gagal · %3$d tidak pasti · %4$d tersisa</string>
+    <string name="notification_summary">Selesai: %1$d terkirim, %2$d gagal, %3$d tidak pasti, %4$d tersisa.</string>
 </resources>

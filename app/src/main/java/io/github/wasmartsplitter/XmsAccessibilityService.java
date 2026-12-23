@@ -160,20 +160,8 @@ public final class XmsAccessibilityService extends AccessibilityService {
                 .putExtra(AutoSendPolicy.EXTRA_SENT, sent)
                 .putExtra(AutoSendPolicy.EXTRA_REASON, reason == null ? "" : reason);
         sendBroadcast(result);
-        if (!screenUnavailable()) {
-            handler.postDelayed(this::bringAppToFront, AutoSendPolicy.RETURN_DELAY_MS);
-        }
-    }
-
-    private void bringAppToFront() {
-        try {
-            startActivity(new Intent(this, MainActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                            | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                            | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-        } catch (RuntimeException ignored) {
-            // If Android blocks the return, the floating panel or launcher remains available.
-        }
+        // V1.2.1: tidak lagi menarik aplikasi ke depan; antrean melanjutkan
+        // di latar belakang dan halaman utama tidak dipaksa terbuka.
     }
 
     private void pollAutoSend() {

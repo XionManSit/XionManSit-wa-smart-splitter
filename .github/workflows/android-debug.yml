@@ -46,24 +46,24 @@ jobs:
       - name: Build APK dasar dengan signer debug runner yang sama
         run: |
           mkdir -p "$RUNNER_TEMP/xms-wa-baseline"
-          git archive 4c6d46aea3698b311872ce44ea77138a4eaf2ca2 | tar -x -C "$RUNNER_TEMP/xms-wa-baseline"
+          git archive d324901c29c2663a20a168384f70726fe467dd4b | tar -x -C "$RUNNER_TEMP/xms-wa-baseline"
           cd "$RUNNER_TEMP/xms-wa-baseline"
           ./gradlew --no-daemon :app:assembleDebug
       - name: Verifikasi dan kemas pasangan APK
         run: |
           mkdir -p artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk artifacts/xms-wa-smart-v1.2-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk artifacts/xms-wa-smart-v1.2.1-debug.apk
           cp "$RUNNER_TEMP/xms-wa-baseline/app/build/outputs/apk/debug/app-debug.apk" artifacts/xms-wa-smart-baseline-debug.apk
-          bash scripts/verify-apk-pair.sh "$ANDROID_HOME/build-tools/35.0.0" artifacts/xms-wa-smart-baseline-debug.apk artifacts/xms-wa-smart-v1.2-debug.apk | tee artifacts/APK-PAIR.txt
+          bash scripts/verify-apk-pair.sh "$ANDROID_HOME/build-tools/35.0.0" artifacts/xms-wa-smart-baseline-debug.apk artifacts/xms-wa-smart-v1.2.1-debug.apk | tee artifacts/APK-PAIR.txt
           cp README.md SIGNING.md TEST-REPORT.md SECURITY-REPORT.md CHANGELOG.md RELEASE-NOTES.md artifacts/
           git rev-parse HEAD > artifacts/SOURCE-COMMIT.txt
           cd artifacts
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose xms-wa-smart-v1.2-debug.apk
-          sha256sum xms-wa-smart-baseline-debug.apk xms-wa-smart-v1.2-debug.apk > SHA256SUMS
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose xms-wa-smart-v1.2.1-debug.apk
+          sha256sum xms-wa-smart-baseline-debug.apk xms-wa-smart-v1.2.1-debug.apk > SHA256SUMS
       - name: Simpan APK debug
         uses: actions/upload-artifact@v4
         with:
-          name: xms-wa-smart-v1.2-debug
+          name: xms-wa-smart-v1.2.1-debug
           path: artifacts/
           retention-days: 7
           if-no-files-found: error

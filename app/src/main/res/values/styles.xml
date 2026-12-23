@@ -5,7 +5,7 @@
         <item name="android:statusBarColor">#101A16</item>
         <item name="android:navigationBarColor">#101A16</item>
         <item name="android:windowBackground">#101A16</item>
-        <item name="android:colorAccent">#57CFA2</item>
+        <item name="android:colorAccent">#F0CD78</item>
     </style>
     <style name="AppTheme" parent="BaseAppTheme" />
 </resources>

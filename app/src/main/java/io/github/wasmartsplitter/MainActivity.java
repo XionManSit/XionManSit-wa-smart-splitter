@@ -81,11 +81,12 @@ public final class MainActivity extends Activity {
     private EditText source, phone;
     private Spinner delay;
     private ImageButton updateButton;
+    private LinearLayout settingsCard;
     private RadioGroup client;
     private CheckBox consent, autoDraft, floatingOptIn, accessibilityOptIn, autoSendOptIn;
     private ProgressBar progress;
-    private TextView normalized, destination, progressText, stageText, preview;
-    private Button next, retry, pause, stop, start;
+    private TextView normalized, messageCount, destination, progressText, stageText, preview;
+    private Button next, retry, pause, stop, start, failedList, deleteLocal;
     private final Runnable saveDraft = this::saveDraftSilently;
     private DraftStore store;
     private boolean restoring;
@@ -94,6 +95,7 @@ public final class MainActivity extends Activity {
     private String queueId;
     private int notificationCount;
     private boolean notificationAutomatic;
+    private String notificationSummary;
     private String pauseReason;
     private boolean autoSendArmed;
     private final Runnable autoSendWatchdog = this::checkAutoSendOnResume;
@@ -104,6 +106,7 @@ public final class MainActivity extends Activity {
     };
 
     private MessageQueue queue;
+    private DeliveryLog log;
     private String digits, contactName = "";
     private boolean foreground;
     private boolean awaitingDraftReturn;
@@ -113,11 +116,9 @@ public final class MainActivity extends Activity {
     private SignatureGuard.Status integrity;
     private UpdateController updates;
     private FloatingControls floating;
-    private long floatingHandoffUntil;
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (!Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) return;
-            floatingHandoffUntil = 0;
             cancelAutoSendPending();
             cancelUnattendedDraft();
             if (queueActive()) {
@@ -187,6 +188,10 @@ public final class MainActivity extends Activity {
                 queue = new MessageQueue(MessageQueue.split(source.getText()), DELAYS[selected],
                         saved.getInt("confirmed"), saved.getBoolean("hasDraft"), true,
                         SystemClock.elapsedRealtime() + DELAYS[selected] * 1000L);
+                String codes = saved.optString("log", "");
+                if (codes.isEmpty()) codes = "W".repeat(queue.messages.size());
+                log = DeliveryLog.decode(codes, saved.optString("logReasons", ""),
+                        queue.messages.size());
                 if (queue.hasDraft() && !itemId().equals(saved.optString("pendingItem", itemId()))) {
                     throw new IllegalArgumentException();
                 }
@@ -198,6 +203,7 @@ public final class MainActivity extends Activity {
         } catch (Exception error) {
             storageError = true;
             queue = null;
+            log = null;
         } finally {
             restoring = false;
             updateSetup();
@@ -221,6 +227,10 @@ public final class MainActivity extends Activity {
                 snapshot.put("hasDraft", queue.hasDraft());
                 snapshot.put("stopped", queue.isStopped());
                 if (queue.hasDraft()) snapshot.put("pendingItem", itemId());
+                if (log != null) {
+                    snapshot.put("log", log.encode());
+                    snapshot.put("logReasons", log.encodeReasons());
+                }
             }
             store.write(snapshot);
             draftDirty = false;
@@ -250,6 +260,13 @@ public final class MainActivity extends Activity {
     private void deleteLocalDraft() {
         timer.removeCallbacks(saveDraft);
         cancelAutoSendPending();
+        timer.removeCallbacks(automaticDraft);
+        if (queue != null) queue.stop();
+        queue = null;
+        log = null;
+        awaitingDraftReturn = false;
+        leftForDraft = false;
+        pauseReason = null;
         store.delete();
         draftDirty = false;
         restoring = true;
@@ -270,7 +287,6 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         foreground = true;
-        floatingHandoffUntil = 0;
         updateFloatingPermissionLabel();
         updateAccessibilityLabel();
         updateAutoSendLabel();
@@ -391,7 +407,71 @@ public final class MainActivity extends Activity {
         updateButton.setImageTintList(ColorStateList.valueOf(MUTED));
         updateButton.setOnClickListener(v -> updates.onClick());
         header.addView(updateButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        ImageButton settingsButton = iconButton(R.drawable.ic_settings, R.string.settings);
+        settingsButton.setImageTintList(ColorStateList.valueOf(MUTED));
+        settingsButton.setOnClickListener(v -> {
+            boolean open = settingsCard.getVisibility() != View.VISIBLE;
+            settingsCard.setVisibility(open ? View.VISIBLE : View.GONE);
+            getPreferences(0).edit().putBoolean("settingsOpen", open).apply();
+        });
+        header.addView(settingsButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
         add(page, header, 0);
+
+        // Smart Settings V1.2.1: halaman pengaturan minimalis.
+        settingsCard = card(page, getString(R.string.settings), 18);
+        settingsCard.setVisibility(getPreferences(0).getBoolean("settingsOpen", false)
+                ? View.VISIBLE : View.GONE);
+        accessibilityOptIn = new CheckBox(this);
+        accessibilityOptIn.setText(R.string.accessibility_enable);
+        accessibilityOptIn.setTextColor(INK);
+        accessibilityOptIn.setTextSize(14);
+        accessibilityOptIn.setMinHeight(dp(48));
+        accessibilityOptIn.setChecked(XmsAccessibilityService.isOptedIn(this));
+        accessibilityOptIn.setOnCheckedChangeListener((view, checked) -> {
+            if (checked) requestAccessibilityPermission();
+            else {
+                XmsAccessibilityService.setOptIn(this, false);
+                updateAccessibilityLabel();
+                renderFloating();
+            }
+        });
+        add(settingsCard, accessibilityOptIn, 2);
+        floatingOptIn = new CheckBox(this);
+        floatingOptIn.setText(R.string.floating_enable);
+        floatingOptIn.setTextColor(INK);
+        floatingOptIn.setTextSize(14);
+        floatingOptIn.setMinHeight(dp(48));
+        floatingOptIn.setChecked(getPreferences(0).getBoolean("floatingEnabled", false));
+        floatingOptIn.setOnCheckedChangeListener((view, checked) -> {
+            getPreferences(0).edit().putBoolean("floatingEnabled", checked).apply();
+            updateFloatingPermissionLabel();
+            if (checked && !Settings.canDrawOverlays(this)) requestFloatingPermission();
+            renderFloating();
+        });
+        add(settingsCard, floatingOptIn, 2);
+        autoSendOptIn = new CheckBox(this);
+        autoSendOptIn.setText(R.string.auto_send_enable);
+        autoSendOptIn.setTextColor(INK);
+        autoSendOptIn.setTextSize(14);
+        autoSendOptIn.setMinHeight(dp(48));
+        autoSendOptIn.setChecked(XmsAccessibilityService.isAutoSendOptedIn(this));
+        autoSendOptIn.setOnCheckedChangeListener((view, checked) -> {
+            if (checked) requestAutoSendPermission();
+            else {
+                XmsAccessibilityService.setAutoSendOptIn(this, false);
+                updateAutoSendLabel();
+                renderFloating();
+            }
+        });
+        add(settingsCard, autoSendOptIn, 2);
+        Button settingsUpdate = button(getString(R.string.check_update), false);
+        settingsUpdate.setOnClickListener(v -> updates.onClick());
+        add(settingsCard, settingsUpdate, 10);
+        deleteLocal = button(getString(R.string.delete_local), false);
+        deleteLocal.setOnClickListener(v -> confirmDeleteLocal());
+        add(settingsCard, deleteLocal, 8);
+        add(settingsCard, label(getString(R.string.version_badge), 12, MUTED, true), 4);
+
         setup = column();
         add(page, setup, 18);
 
@@ -422,6 +502,8 @@ public final class MainActivity extends Activity {
         source.setGravity(Gravity.TOP | Gravity.START);
         source.setHorizontallyScrolling(false);
         add(editor, source, 8);
+        messageCount = label("", 12, MUTED, false);
+        add(editor, messageCount, 4);
         ImageButton clear = iconButton(R.drawable.ic_delete, R.string.clear_text);
         LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(dp(48), dp(48));
         clearParams.gravity = Gravity.END;
@@ -449,51 +531,6 @@ public final class MainActivity extends Activity {
         autoDraft.setMinHeight(dp(48));
         add(timing, autoDraft, 6);
         add(timing, label(getString(R.string.auto_draft_description), 14, MUTED, false), 2);
-        floatingOptIn = new CheckBox(this);
-        floatingOptIn.setText(R.string.floating_enable);
-        floatingOptIn.setTextColor(INK);
-        floatingOptIn.setTextSize(14);
-        floatingOptIn.setMinHeight(dp(48));
-        floatingOptIn.setChecked(getPreferences(0).getBoolean("floatingEnabled", false));
-        floatingOptIn.setOnCheckedChangeListener((view, checked) -> {
-            getPreferences(0).edit().putBoolean("floatingEnabled", checked).apply();
-            updateFloatingPermissionLabel();
-            if (checked && !Settings.canDrawOverlays(this)) requestFloatingPermission();
-            renderFloating();
-        });
-        add(timing, floatingOptIn, 6);
-        accessibilityOptIn = new CheckBox(this);
-        accessibilityOptIn.setText(R.string.accessibility_enable);
-        accessibilityOptIn.setTextColor(INK);
-        accessibilityOptIn.setTextSize(14);
-        accessibilityOptIn.setMinHeight(dp(48));
-        accessibilityOptIn.setChecked(XmsAccessibilityService.isOptedIn(this));
-        accessibilityOptIn.setOnCheckedChangeListener((view, checked) -> {
-            if (checked) requestAccessibilityPermission();
-            else {
-                XmsAccessibilityService.setOptIn(this, false);
-                updateAccessibilityLabel();
-                renderFloating();
-            }
-        });
-        add(timing, accessibilityOptIn, 6);
-        add(timing, label(getString(R.string.accessibility_description), 14, MUTED, false), 2);
-        autoSendOptIn = new CheckBox(this);
-        autoSendOptIn.setText(R.string.auto_send_enable);
-        autoSendOptIn.setTextColor(INK);
-        autoSendOptIn.setTextSize(14);
-        autoSendOptIn.setMinHeight(dp(48));
-        autoSendOptIn.setChecked(XmsAccessibilityService.isAutoSendOptedIn(this));
-        autoSendOptIn.setOnCheckedChangeListener((view, checked) -> {
-            if (checked) requestAutoSendPermission();
-            else {
-                XmsAccessibilityService.setAutoSendOptIn(this, false);
-                updateAutoSendLabel();
-                renderFloating();
-            }
-        });
-        add(timing, autoSendOptIn, 6);
-        add(timing, label(getString(R.string.auto_send_description), 14, MUTED, false), 2);
         consent = new CheckBox(this);
         consent.setText(getString(R.string.consent));
         consent.setTextColor(INK);
@@ -505,11 +542,6 @@ public final class MainActivity extends Activity {
         start.setOnClickListener(v -> startQueue());
         add(setup, start, 10);
         addDeveloperFooter();
-        Button delete = button(getString(R.string.delete_local), false);
-        delete.setOnClickListener(v -> new AlertDialog.Builder(this).setMessage(R.string.delete_local)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.end, (dialog, which) -> deleteLocalDraft()).show());
-        add(setup, delete, 8);
 
         session = card(page, getString(R.string.queue), 18);
         destination = label("", 14, MUTED, false);
@@ -535,7 +567,7 @@ public final class MainActivity extends Activity {
         retry.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setMessage(getString(R.string.retry_description))
                 .setNegativeButton(getString(R.string.cancel), null)
-                .setPositiveButton(getString(R.string.reopen), (dialog, which) -> openDraft(true)).show());
+                .setPositiveButton(getString(R.string.reopen), (dialog, which) -> openDraft(true, false)).show());
         add(session, retry, 8);
         pause = button(getString(R.string.pause_queue), false);
         pause.setOnClickListener(v -> {
@@ -565,6 +597,9 @@ public final class MainActivity extends Activity {
             }
         });
         add(session, reset, 8);
+        failedList = button(getString(R.string.failed_messages, 0), false);
+        failedList.setOnClickListener(v -> showFailedMessages());
+        add(session, failedList, 8);
 
         source.addTextChangedListener(watcher(() -> {
             consent.setChecked(false);
@@ -715,6 +750,7 @@ public final class MainActivity extends Activity {
         }
         digits = number;
         queue = new MessageQueue(messages, seconds);
+        log = new DeliveryLog(messages.size());
         queueId = UUID.randomUUID().toString();
         if (!saveDraftNow()) {
             queue = null;
@@ -726,7 +762,7 @@ public final class MainActivity extends Activity {
                 .hideSoftInputFromWindow(source.getWindowToken(), 0);
         render();
         scroll.post(() -> scroll.smoothScrollTo(0, 0));
-        openDraft(false);
+        openDraft(false, false);
     }
 
     private void advance() {
@@ -747,9 +783,10 @@ public final class MainActivity extends Activity {
                 render();
                 break;
             case READY:
-                openDraft(false);
+                openDraft(false, false);
                 break;
             case DRAFT:
+                if (log != null) log.markSent(queue.confirmed());
                 queue.confirm(now, continueAutomatically());
                 if (saveDraftNow() && queue.stage(now) == MessageQueue.Stage.DONE) notifyCompletion(false);
                 render();
@@ -760,13 +797,17 @@ public final class MainActivity extends Activity {
     }
 
     private void openScheduledDraft() {
-        if (foreground && hasWindowFocus() && queue != null && queue.hasAutomaticDraft()) {
-            openDraft(false);
+        if (queue == null || !queue.hasAutomaticDraft()) return;
+        // V1.2.1: draf berikutnya juga terbuka saat pengguna berada di WhatsApp,
+        // selama sesi latar belakang valid (Smart Floating Direct Control).
+        if (foreground ? hasWindowFocus() : sessionValidInBackground()) {
+            openDraft(false, true);
         }
     }
 
-    private void openDraft(boolean reopen) {
-        if (queue == null || !foreground || awaitingDraftReturn || !canUseQueue()) return;
+    private void openDraft(boolean reopen, boolean allowBackground) {
+        if (queue == null || awaitingDraftReturn || !canUseQueue()) return;
+        if (!foreground && !allowBackground) return;
         long now = SystemClock.elapsedRealtime();
         if (queue.stage(now) != (reopen ? MessageQueue.Stage.DRAFT : MessageQueue.Stage.READY)) return;
         Uri uri = new Uri.Builder().scheme("https").authority("wa.me").appendPath(digits)
@@ -780,7 +821,10 @@ public final class MainActivity extends Activity {
         }
         boolean fullAuto = !reopen && autoSendRequested() && autoSendAvailable();
         autoSendArmed = false;
-        if (!reopen) queue.opened(now);
+        if (!reopen) {
+            queue.opened(now);
+            if (log != null) log.markOpened(queue.confirmed());
+        }
         if (!saveDraftNow()) {
             render();
             return;
@@ -790,15 +834,11 @@ public final class MainActivity extends Activity {
         }
         awaitingDraftReturn = true;
         leftForDraft = false;
-        if (floatingRequested()) {
-            floatingHandoffUntil = now + FloatingPolicy.HANDOFF_LIMIT_MS;
-        }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(packageName));
             render();
-        } catch (ActivityNotFoundException | SecurityException e) {
+        } catch (RuntimeException e) {
             cancelAutoSendPending();
-            floatingHandoffUntil = 0;
             awaitingDraftReturn = false;
             leftForDraft = false;
             queue.pause();
@@ -811,7 +851,7 @@ public final class MainActivity extends Activity {
     private void resetQueue() {
         cancelAutoSendPending();
         queue = null;
-        floatingHandoffUntil = 0;
+        log = null;
         digits = null;
         awaitingDraftReturn = false;
         leftForDraft = false;
@@ -837,12 +877,18 @@ public final class MainActivity extends Activity {
         MessageQueue.Stage state = queue.stage(now);
         boolean finished = state == MessageQueue.Stage.DONE || state == MessageQueue.Stage.STOPPED;
         int total = queue.messages.size();
+        int processed = processedCount();
         destination.setText(contactName.isEmpty() ? getString(R.string.destination, digits, clientName())
                 : getString(R.string.destination_contact, contactName, digits, clientName()));
         progress.setMax(total);
-        progress.setProgress(queue.confirmed());
-        progress.setContentDescription(getString(R.string.confirmed_description, queue.confirmed(), total));
-        progressText.setText(getString(R.string.confirmed_count, queue.confirmed(), total));
+        progress.setProgress(processed);
+        progress.setContentDescription(getString(R.string.confirmed_description, processed, total));
+        progressText.setText(getString(R.string.processed_count, processed, total));
+        int sentCount = deliveryCount(DeliveryLog.Status.SENT);
+        int failedCount = deliveryCount(DeliveryLog.Status.FAILED);
+        int uncertainCount = deliveryCount(DeliveryLog.Status.UNCERTAIN);
+        failedList.setVisibility(failedCount + uncertainCount > 0 ? View.VISIBLE : View.GONE);
+        failedList.setText(getString(R.string.failed_messages, failedCount));
         preview.setVisibility(finished ? View.GONE : View.VISIBLE);
         if (!finished) preview.setText(getString(R.string.preview_message, queue.confirmed() + 1, queue.current()));
         next.setVisibility(finished ? View.GONE : View.VISIBLE);
@@ -880,7 +926,9 @@ public final class MainActivity extends Activity {
                 next.setText(getString(R.string.resume));
                 break;
             case DONE:
-                stageText.setText(getString(storageError ? R.string.storage_error : R.string.done));
+                stageText.setText(storageError ? getString(R.string.storage_error)
+                        : getString(R.string.done_summary, sentCount, failedCount, uncertainCount,
+                                Math.max(0, total - sentCount - failedCount - uncertainCount)));
                 break;
             case STOPPED:
                 stageText.setText(getString(queue.hasDraft() ? R.string.stopped_with_draft : R.string.stopped));
@@ -891,10 +939,6 @@ public final class MainActivity extends Activity {
 
     private boolean queueActive() {
         return queue != null && !queue.isStopped() && queue.confirmed() < queue.messages.size();
-    }
-
-    private boolean floatingRequested() {
-        return floatingOptIn != null && floatingOptIn.isChecked() && Settings.canDrawOverlays(this);
     }
 
     private void requestFloatingPermission() {
@@ -1014,6 +1058,7 @@ public final class MainActivity extends Activity {
         if (queue != null && queue.hasDraft() && !queue.isStopped()) {
             long now = SystemClock.elapsedRealtime();
             if (queue.stage(now) == MessageQueue.Stage.DRAFT) queue.pause();
+            if (log != null) log.markUncertain(queue.confirmed(), "uncertain");
             pauseReason = getString(R.string.auto_send_failed_uncertain);
             saveDraftNow();
             render();
@@ -1022,27 +1067,63 @@ public final class MainActivity extends Activity {
 
     private void handleAutoSendResult(Intent intent) {
         if (intent == null || !AutoSendPolicy.ACTION_RESULT.equals(intent.getAction())) return;
-        if (!autoSendArmed || queue == null || !queue.hasDraft()) return;
+        boolean wasArmed = autoSendArmed;
+        if (!wasArmed || queue == null) return;
         String id = intent.getStringExtra(AutoSendPolicy.EXTRA_ITEM_ID);
-        if (id == null || !id.equals(itemId())) return;
+        if (id == null) return;
+        boolean sent = intent.getBooleanExtra(AutoSendPolicy.EXTRA_SENT, false);
+        String reason = intent.getStringExtra(AutoSendPolicy.EXTRA_REASON);
         timer.removeCallbacks(autoSendWatchdog);
         autoSendArmed = false;
+        // Hasil kirim ulang pesan gagal: tidak menyentuh antrean utama.
+        String resendPrefix = queueId + "/resend/";
+        if (id.startsWith(resendPrefix)) {
+            int index;
+            try {
+                index = Integer.parseInt(id.substring(resendPrefix.length()));
+            } catch (NumberFormatException ignored) {
+                return;
+            }
+            if (log == null || index < 0 || index >= log.size()) return;
+            if (sent) log.markSent(index);
+            else applyFailureStatus(index, reason);
+            saveDraftNow();
+            if (foreground) render();
+            else renderFloating();
+            return;
+        }
+        if (!queue.hasDraft() || !id.equals(itemId())) return;
         long now = SystemClock.elapsedRealtime();
-        boolean sent = intent.getBooleanExtra(AutoSendPolicy.EXTRA_SENT, false);
         if (sent) {
+            awaitingDraftReturn = false;
+            leftForDraft = false;
             if (queue.stage(now) == MessageQueue.Stage.PAUSED) queue.resume();
             if (queue.stage(now) == MessageQueue.Stage.DRAFT) {
+                if (log != null) log.markSent(queue.confirmed());
                 queue.confirm(now, autoDraft.isChecked() || autoSendRequested());
                 boolean done = queue.stage(now) == MessageQueue.Stage.DONE;
                 if (saveDraftNow() && done) notifyCompletion(true);
             }
         } else {
             if (queue.stage(now) == MessageQueue.Stage.DRAFT) queue.pause();
-            pauseReason = autoSendFailureMessage(intent.getStringExtra(AutoSendPolicy.EXTRA_REASON));
+            if (log != null) applyFailureStatus(queue.confirmed(), reason);
+            pauseReason = autoSendFailureMessage(reason);
             saveDraftNow();
         }
         if (foreground) render();
         else renderFloating();
+    }
+
+    /** Status gagal terkonfirmasi vs tidak pasti dari alasan Full Auto Send. */
+    private void applyFailureStatus(int index, String reason) {
+        if (log == null) return;
+        boolean uncertain = reason == null || reason.isEmpty()
+                || AutoSendPolicy.REASON_UNCERTAIN.equals(reason)
+                || AutoSendPolicy.REASON_NOT_READY.equals(reason)
+                || AutoSendPolicy.REASON_TIMEOUT.equals(reason);
+        if (uncertain) log.markUncertain(index, reason == null || reason.isEmpty()
+                ? "uncertain" : reason);
+        else log.markFailed(index, reason);
     }
 
     private String autoSendFailureMessage(String reason) {
@@ -1055,9 +1136,6 @@ public final class MainActivity extends Activity {
         return getString(R.string.auto_send_failed_timeout);
     }
 
-    private boolean navigationAvailable() {
-        return XmsAccessibilityService.isOptedIn(this) && XmsAccessibilityService.isEnabled(this);
-    }
 
     static void showProtectedDialog(AlertDialog dialog) {
         if (android.os.Build.VERSION.SDK_INT >= 31 && dialog.getWindow() != null) {
@@ -1073,38 +1151,46 @@ public final class MainActivity extends Activity {
         boolean optedIn = floatingOptIn != null && floatingOptIn.isChecked();
         boolean focused = foreground && hasWindowFocus();
         boolean visible = FloatingPolicy.visible(optedIn, Settings.canDrawOverlays(this),
-                queueActive(), locked, focused, !foreground, now, floatingHandoffUntil);
+                queueActive(), locked, focused, !foreground);
         if (!visible) {
             if (floating != null) floating.hide();
             return;
         }
         if (floating == null) {
-            floating = new FloatingControls(this, getPreferences(0), this::toggleFloating, this::stopQueue,
-                    this::navigateBack);
+            floating = new FloatingControls(this, getPreferences(0), this::toggleFloating,
+                    this::stopQueue);
         }
-        boolean showBack = !foreground && navigationAvailable();
-        if (floating.update(!foreground || queue.isPaused(), queue.confirmed(),
-                queue.messages.size(), showBack)) {
-            if (!foreground) timer.postDelayed(floatingTick, Math.min(1_000, floatingHandoffUntil - now));
+        if (floating.update(!foreground || queue.isPaused(), processedCount(), queue.messages.size())) {
+            if (!foreground) {
+                timer.postDelayed(floatingTick, 1_000);
+                if (queue.hasAutomaticDraft() || queue.stage(now) == MessageQueue.Stage.WAITING) {
+                    timer.removeCallbacks(automaticDraft);
+                    timer.postDelayed(automaticDraft, Math.max(100L, queue.readyAt() - now));
+                }
+            }
         }
     }
 
-    private void navigateBack() {
-        if (!queueActive() || !navigationAvailable()) return;
-        XmsAccessibilityService.requestBack();
+    /** Sesi latar belakang valid: izin overlay, persetujuan, jaringan, layar, dan aplikasi siap. */
+    private boolean sessionValidInBackground() {
+        return canUseQueue() && !storageError && consent.isChecked() && Settings.canDrawOverlays(this)
+                && isInstalled(selectedPackage()) && safeNetworkAndScreen();
+    }
+
+    private int deliveryCount(DeliveryLog.Status status) {
+        return log == null ? 0 : log.count(status);
+    }
+
+    /** Item diproses: berhasil verifikasi UI + gagal terkonfirmasi; bukan hanya berhasil. */
+    private int processedCount() {
+        if (queue == null) return 0;
+        return log == null ? queue.confirmed() : Math.max(queue.confirmed(), log.processed());
     }
 
     private void toggleFloating() {
         if (!queueActive()) return;
         if (!foreground || !hasWindowFocus()) {
-            floatingHandoffUntil = 0;
-            renderFloating();
-            try {
-                startActivity(new Intent(this, MainActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-            } catch (ActivityNotFoundException | SecurityException ignored) {
-                // The paused queue remains available from the launcher.
-            }
+            resumeFromFloating();
         } else if (queue.isPaused()) {
             advance();
         } else {
@@ -1115,11 +1201,177 @@ public final class MainActivity extends Activity {
         }
     }
 
+    /**
+     * V1.2.1 Smart Floating Direct Control: Play melanjutkan antrean dari
+     * checkpoint terakhir tanpa membuka halaman utama. Sesi tidak valid
+     * menghentikan otomatisasi dan menampilkan alasan di panel.
+     */
+    private void resumeFromFloating() {
+        long now = SystemClock.elapsedRealtime();
+        switch (queue.stage(now)) {
+            case PAUSED:
+                if (!sessionValidInBackground()) {
+                    pauseReason = getString(consent.isChecked()
+                            ? R.string.network_or_screen : R.string.need_consent);
+                    renderFloating();
+                    return;
+                }
+                pauseReason = null;
+                queue.resume();
+                saveDraftNow();
+                if (queue.stage(now) == MessageQueue.Stage.READY) {
+                    openDraft(false, true);
+                }
+                break;
+            case READY:
+                if (sessionValidInBackground()) openDraft(false, true);
+                break;
+            default:
+                renderFloating();
+                break;
+        }
+    }
+
     private void stopQueue() {
         cancelAutoSendPending();
         if (!queueActive()) return;
-        floatingHandoffUntil = 0;
+        if (log != null) log.markStopped();
         queue.stop();
+        saveDraftNow();
+        render();
+    }
+
+    private void confirmDeleteLocal() {
+        if (queueActive()) return;
+        new AlertDialog.Builder(this).setMessage(R.string.delete_local)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.end, (dialog, which) -> deleteLocalDraft()).show();
+    }
+
+    /** V1.2.1 Smart Failed Message: daftar pesan gagal dengan urutan, isi, alasan, dan tindakan. */
+    private void showFailedMessages() {
+        if (queue == null || log == null) return;
+        ScrollView holder = new ScrollView(this);
+        LinearLayout list = column();
+        holder.addView(list);
+        boolean any = false;
+        for (int i = 0; i < log.size(); i++) {
+            DeliveryLog.Status status = log.status(i);
+            boolean currentDraft = i == queue.confirmed() && queue.hasDraft();
+            if (status != DeliveryLog.Status.FAILED && status != DeliveryLog.Status.UNCERTAIN
+                    && !(status == DeliveryLog.Status.PROCESSING && !currentDraft)) {
+                continue;
+            }
+            any = true;
+            final int index = i;
+            String content = queue.messages.get(i);
+            String brief = content.length() > 90 ? content.substring(0, 90) + "…" : content;
+            add(list, label("#" + (i + 1), 15, INK, true), 8);
+            add(list, label(brief, 13, MUTED, false), 2);
+            String reason = log.reason(i);
+            add(list, label(statusLabel(status) + (reason == null ? "" : " · " + reason),
+                    12, MUTED, false), 2);
+            if (status == DeliveryLog.Status.FAILED) {
+                Button resend = button(getString(R.string.resend), false);
+                resend.setOnClickListener(v -> confirmResend(index));
+                add(list, resend, 6);
+            } else if (status == DeliveryLog.Status.UNCERTAIN) {
+                Button mark = button(getString(R.string.mark_sent), false);
+                mark.setOnClickListener(v -> confirmMarkSent(index));
+                add(list, mark, 6);
+                Button fail = button(getString(R.string.mark_failed), false);
+                fail.setOnClickListener(v -> confirmMarkFailed(index));
+                add(list, fail, 4);
+            } else {
+                Button done = button(getString(R.string.resend_sent), false);
+                done.setOnClickListener(v -> confirmMarkSent(index));
+                add(list, done, 6);
+            }
+        }
+        if (!any) {
+            showError(getString(R.string.failed_none));
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(getString(R.string.failed_title))
+                .setView(holder)
+                .setPositiveButton(R.string.ok, null).show();
+    }
+
+    private String statusLabel(DeliveryLog.Status status) {
+        switch (status) {
+            case WAITING: return getString(R.string.status_waiting);
+            case PROCESSING: return getString(R.string.status_processing);
+            case SENT: return getString(R.string.status_sent);
+            case FAILED: return getString(R.string.status_failed);
+            case UNCERTAIN: return getString(R.string.status_uncertain);
+            default: return getString(R.string.status_stopped);
+        }
+    }
+
+    private void confirmResend(int index) {
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.resend_confirm, index + 1))
+                .setPositiveButton(R.string.resend, (dialog, which) -> resendMessage(index))
+                .setNegativeButton(R.string.cancel, null).show();
+    }
+
+    private void confirmMarkSent(int index) {
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.mark_sent_confirm, index + 1))
+                .setPositiveButton(R.string.mark_sent, (dialog, which) -> markDeliveredResolved(index))
+                .setNegativeButton(R.string.cancel, null).show();
+    }
+
+    private void confirmMarkFailed(int index) {
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.mark_failed_confirm, index + 1))
+                .setPositiveButton(R.string.mark_failed, (dialog, which) -> markManualFailure(index))
+                .setNegativeButton(R.string.cancel, null).show();
+    }
+
+    private void resendMessage(int index) {
+        if (queue == null || log == null || !log.resend(index)) return;
+        if (!canUseQueue() || !safeNetworkAndScreen() || !isInstalled(selectedPackage())) {
+            showError(getString(R.string.network_or_screen));
+            return;
+        }
+        saveDraftNow();
+        log.markOpened(index);
+        saveDraftNow();
+        boolean fullAuto = autoSendRequested() && autoSendAvailable();
+        if (fullAuto) {
+            autoSendArmed = XmsAccessibilityService.armAutoSend(queueId + "/resend/" + index,
+                    queue.messages.get(index), selectedPackage());
+        }
+        Uri uri = new Uri.Builder().scheme("https").authority("wa.me").appendPath(digits)
+                .appendQueryParameter("text", queue.messages.get(index)).build();
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(selectedPackage()));
+        } catch (RuntimeException error) {
+            autoSendArmed = false;
+            log.markUncertain(index, "open_error");
+            saveDraftNow();
+            showError(getString(R.string.open_error, clientName()));
+        }
+        render();
+    }
+
+    private void markDeliveredResolved(int index) {
+        if (log == null) return;
+        log.markSent(index);
+        long now = SystemClock.elapsedRealtime();
+        if (queue != null && index == queue.confirmed() && queue.hasDraft()
+                && queue.stage(now) == MessageQueue.Stage.DRAFT) {
+            queue.confirm(now, autoDraft.isChecked() || autoSendRequested());
+            if (queue.stage(now) == MessageQueue.Stage.DONE) notifyCompletion(false);
+        }
+        saveDraftNow();
+        render();
+    }
+
+    private void markManualFailure(int index) {
+        if (log == null) return;
+        log.markFailed(index, "manual");
         saveDraftNow();
         render();
     }
@@ -1159,6 +1411,9 @@ public final class MainActivity extends Activity {
                 !Character.isWhitespace(cp) && !Character.isSpaceChar(cp) && cp != 0x85);
         start.setEnabled(canUseQueue() && !storageError && installed && number != null && hasMessage
                 && source.length() <= MAX_SOURCE_CHARS && consent.isChecked());
+        int counted = MessageQueue.split(source.getText()).size();
+        messageCount.setText(counted == 0 ? "" : getString(R.string.message_count, counted));
+        if (deleteLocal != null) deleteLocal.setEnabled(!queueActive());
     }
 
     private void confirmRecoveredConsent() {
@@ -1172,8 +1427,11 @@ public final class MainActivity extends Activity {
     }
 
     private void notifyCompletion(boolean automatic) {
-        notificationCount = queue.confirmed();
+        notificationCount = deliveryCount(DeliveryLog.Status.SENT);
         notificationAutomatic = automatic;
+        notificationSummary = getString(R.string.notification_summary, notificationCount,
+                deliveryCount(DeliveryLog.Status.FAILED), deliveryCount(DeliveryLog.Status.UNCERTAIN),
+                remainingCount());
         if (android.os.Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -1181,6 +1439,12 @@ public final class MainActivity extends Activity {
             return;
         }
         postCompletionNotification();
+    }
+
+    private int remainingCount() {
+        int total = queue == null ? 0 : queue.messages.size();
+        return Math.max(0, total - deliveryCount(DeliveryLog.Status.SENT)
+                - deliveryCount(DeliveryLog.Status.FAILED) - deliveryCount(DeliveryLog.Status.UNCERTAIN));
     }
 
     @Override
@@ -1199,9 +1463,8 @@ public final class MainActivity extends Activity {
         manager.notify(12, new Notification.Builder(this, "queue-confirmed")
                 .setSmallIcon(R.drawable.ic_chat)
                 .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(notificationAutomatic
-                        ? R.string.notification_complete_auto : R.string.notification_complete,
-                        notificationCount))
+                .setContentText(notificationSummary)
+                .setStyle(new Notification.BigTextStyle().bigText(notificationSummary))
                 .setAutoCancel(true).build());
     }
 

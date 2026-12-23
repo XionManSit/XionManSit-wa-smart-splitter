@@ -19,18 +19,22 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+/**
+ * V1.2.1 Smart Floating Direct Control: panel hanya berisi Play/Pause, Move,
+ * Progres, dan X. Panel menempel di area atas agar tidak menutupi kontrol
+ * penting WhatsApp.
+ */
 final class FloatingControls {
     private final Context context;
     private final WindowManager windows;
     private final SharedPreferences preferences;
-    private final Runnable toggle, stop, back;
+    private final Runnable toggle, stop;
     private LinearLayout panel;
     private WindowManager.LayoutParams layout;
-    private ImageButton backButton, playPause;
+    private ImageButton playPause;
     private TextView progress;
 
-    FloatingControls(Context base, SharedPreferences preferences, Runnable toggle, Runnable stop,
-            Runnable back) {
+    FloatingControls(Context base, SharedPreferences preferences, Runnable toggle, Runnable stop) {
         WindowManager manager = base.getSystemService(WindowManager.class);
         context = Build.VERSION.SDK_INT >= 30
                 ? base.createDisplayContext(manager.getDefaultDisplay())
@@ -40,16 +44,14 @@ final class FloatingControls {
         this.preferences = preferences;
         this.toggle = toggle;
         this.stop = stop;
-        this.back = back;
     }
 
-    boolean update(boolean paused, int confirmed, int total, boolean showBack) {
+    boolean update(boolean paused, int processed, int total) {
         if (panel == null && !attach()) return false;
-        backButton.setVisibility(showBack ? View.VISIBLE : View.GONE);
         playPause.setImageResource(paused ? R.drawable.ic_play : R.drawable.ic_pause);
         playPause.setContentDescription(context.getString(paused ? R.string.resume : R.string.pause_queue));
-        progress.setText(context.getString(R.string.floating_progress, confirmed, total));
-        progress.setContentDescription(context.getString(R.string.confirmed_description, confirmed, total));
+        progress.setText(context.getString(R.string.floating_progress, processed, total));
+        progress.setContentDescription(context.getString(R.string.processed_description, processed, total));
         return true;
     }
 
@@ -80,8 +82,6 @@ final class FloatingControls {
         GradientDrawable background = shape(0xff171511, 14);
         background.setStroke(dp(1), 0xffc19349);
         view.setBackground(background);
-        backButton = addButton(view, R.drawable.ic_back, R.string.floating_back);
-        backButton.setOnClickListener(v -> back.run());
         playPause = addButton(view, R.drawable.ic_play, R.string.resume);
         playPause.setOnClickListener(v -> toggle.run());
 
