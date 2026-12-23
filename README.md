@@ -35,7 +35,7 @@ Untuk build resmi, gunakan `-PxmsOfficialCertSha256=<sha256>` dengan fingerprint
 
 ## Pasangan APK uji
 
-Artifact yang sama menyediakan APK dasar versionCode 4 dan kandidat versionCode 6, ditandatangani dengan signer debug yang sama pada satu runner. Pada perangkat uji bersih, pasang dasar, buat draf dan checkpoint sintetis, lalu pasang kandidat di atasnya melalui Android. Verifikasi draf tetap ada dan antrean minta konfirmasi. Jangan gunakan paket pasangan ini untuk menghapus aplikasi pengguna yang sudah memiliki signer lain. Prosedur updater resmi masih memerlukan APK berpin dan signer resmi serta rilis stabil. [Panduan signing](SIGNING.md)
+Artifact yang sama menyediakan APK dasar versionCode 5 dan kandidat versionCode 6, ditandatangani dengan signer debug yang sama pada satu runner. Pada perangkat uji bersih, pasang dasar, buat draf dan checkpoint sintetis, lalu pasang kandidat di atasnya melalui Android. Verifikasi draf tetap ada dan antrean minta konfirmasi. Jangan gunakan paket pasangan ini untuk menghapus aplikasi pengguna yang sudah memiliki signer lain. Prosedur updater resmi masih memerlukan APK berpin dan signer resmi serta rilis stabil. [Panduan signing](SIGNING.md)
 
 
 ## Signing resmi
