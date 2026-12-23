@@ -254,7 +254,7 @@ final class UpdateController {
     }
 
     private void show(AlertDialog dialog) {
-        dialog.show();
+        MainActivity.showProtectedDialog(dialog);
         if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(DeveloperWelcome.GOLD);
         }

@@ -63,7 +63,14 @@ final class FloatingControls {
 
     @SuppressLint("RtlHardcoded")
     private boolean attach() {
-        LinearLayout view = new LinearLayout(context);
+        LinearLayout view = new LinearLayout(context) {
+            @Override public boolean onFilterTouchEventForSecurity(MotionEvent event) {
+                return super.onFilterTouchEventForSecurity(event)
+                        && (Build.VERSION.SDK_INT < 29 || (event.getFlags()
+                        & MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED) == 0);
+            }
+        };
+        view.setFilterTouchesWhenObscured(true);
         view.setOrientation(LinearLayout.HORIZONTAL);
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setPadding(dp(3), dp(2), dp(3), dp(2));

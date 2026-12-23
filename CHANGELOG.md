@@ -9,3 +9,5 @@
 - Kontrol mengambang opt-in dengan Play/Pause, Move, X, progres konfirmasi dan handoff terbatas.
 - Pasangan APK debug versionCode 4 dan 5 dengan signer yang sama per run. Pengujian streaming APK dan blokir signer berbeda.
 - Full Auto Send tetap terblokir. Tidak ada release resmi.
+
+- Kandidat versionCode 6 menambah proteksi overlay saat layar terkunci, penyaring sentuhan tertutup, dialog terlindungi, dan workflow signing manual dengan artifact terenkripsi.

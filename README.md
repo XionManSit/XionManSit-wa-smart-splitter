@@ -1,6 +1,6 @@
 # XMS WA Smart V1.2
 
-Smart Floating Edition · XionManSit. Kandidat pengujian Android native. Package ID `io.github.wasmartsplitter`, versionCode 5, min SDK 26 dan target SDK 36. APK universal tanpa pustaka native per ABI.
+Smart Floating Edition · XionManSit. Kandidat pengujian Android native. Package ID `io.github.wasmartsplitter`, versionCode 6, min SDK 26 dan target SDK 36. APK universal tanpa pustaka native per ABI.
 
 1. Pilih WhatsApp atau WhatsApp Business dan masukkan nomor, atau gunakan pemilih kontak Android. Nomor Indonesia 08123456789, 628123456789, dan +628123456789 dinormalisasi ke format internasional.
 2. Tempel teks sekali. Nomor baris tidak menjadi bagian dari pesan. Baris kosong dilewati dan pesan identik tetap menjadi item terpisah.
@@ -35,4 +35,9 @@ Untuk build resmi, gunakan `-PxmsOfficialCertSha256=<sha256>` dengan fingerprint
 
 ## Pasangan APK uji
 
-Artifact yang sama menyediakan APK dasar versionCode 4 dan kandidat versionCode 5, ditandatangani dengan signer debug yang sama pada satu runner. Pada perangkat uji bersih, pasang dasar, buat draf dan checkpoint sintetis, lalu pasang kandidat di atasnya melalui Android. Verifikasi draf tetap ada dan antrean minta konfirmasi. Jangan gunakan paket pasangan ini untuk menghapus aplikasi pengguna yang sudah memiliki signer lain. Prosedur updater resmi masih memerlukan APK berpin dan signer resmi serta rilis stabil. [Panduan signing](SIGNING.md)
+Artifact yang sama menyediakan APK dasar versionCode 4 dan kandidat versionCode 6, ditandatangani dengan signer debug yang sama pada satu runner. Pada perangkat uji bersih, pasang dasar, buat draf dan checkpoint sintetis, lalu pasang kandidat di atasnya melalui Android. Verifikasi draf tetap ada dan antrean minta konfirmasi. Jangan gunakan paket pasangan ini untuk menghapus aplikasi pengguna yang sudah memiliki signer lain. Prosedur updater resmi masih memerlukan APK berpin dan signer resmi serta rilis stabil. [Panduan signing](SIGNING.md)
+
+
+## Signing resmi
+
+Pemilik telah menyetujui key baru yang dibuat di perangkat privatnya. Workflow manual Owner Signing Validation Pair menerima key melalui Environment Secrets, lalu mengunggah hanya pasangan APK terenkripsi. Debug tetap memakai signer debug dan updater resmi diblokir pada debug. [Prosedur pemilik](SIGNING.md)

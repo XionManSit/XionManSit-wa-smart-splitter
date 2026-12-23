@@ -46,7 +46,7 @@ jobs:
       - name: Build APK dasar dengan signer debug runner yang sama
         run: |
           mkdir -p "$RUNNER_TEMP/xms-wa-baseline"
-          git archive c36e59a464009eb0708731223be531153cd79797 | tar -x -C "$RUNNER_TEMP/xms-wa-baseline"
+          git archive 4c6d46aea3698b311872ce44ea77138a4eaf2ca2 | tar -x -C "$RUNNER_TEMP/xms-wa-baseline"
           cd "$RUNNER_TEMP/xms-wa-baseline"
           ./gradlew --no-daemon :app:assembleDebug
       - name: Verifikasi dan kemas pasangan APK

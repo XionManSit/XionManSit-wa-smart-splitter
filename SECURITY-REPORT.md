@@ -15,4 +15,13 @@ Pemilik perlu menyediakan fingerprint sertifikat publik SHA-256 dan menentukan j
 
 Pemeriksaan pasangan APK menolak signer yang berbeda. Streaming update memeriksa ukuran, SHA-256 dan pembatalan melalui helper yang sama dengan runtime. Uji fixture tidak mengizinkan pemasangan otomatis dan tidak mengganti pin resmi. Pemeriksaan signing resmi belum dapat dilanjutkan sampai pemilik memilih key resmi lama atau menyetujui pembuatan key baru. [Panduan signing](SIGNING.md)
 
-Pasangan APK dari GitHub Actions telah diunduh ulang. Kedua APK cocok dengan SHA256SUMS dan signer debug yang sama. APK dengan signer debug lain ditolak pada validator pasangan lokal. Worktree dan workflow ini tidak menyiapkan keystore resmi. Validasi serta pemasangan melalui updater di perangkat masih NOT RUN.
+Pasangan APK dari GitHub Actions telah diunduh ulang. Kedua APK cocok dengan SHA256SUMS dan signer debug yang sama. APK dengan signer debug lain ditolak pada validator pasangan lokal. Workflow resmi tersedia, tetapi key resmi belum dibuat di perangkat pemilik dan fingerprint belum diterima. Persetujuan pembuatan sudah diberikan. Validasi serta pemasangan melalui updater di perangkat masih NOT RUN.
+
+
+- Overlay dibersihkan segera pada ACTION_SCREEN_OFF. Kontrol menolak sentuhan dari jendela yang tertutup oleh overlay lain. Dialog izin overlay, dialog update, dan dialog keamanan meminta Android 12+ menyembunyikan overlay tambahan. Pengujian sistem pada HP masih diperlukan, khususnya perilaku ROM Android 8–11.
+- Workflow signing hanya manual dari main oleh akun XionManSit. Pengunggahan resmi dari repo publik dibatasi ke pasangan APK dalam ZIP terenkripsi AES-256 melalui GPG. Tidak ada keystore, APK resmi plaintext, password atau private key yang diunggah. Jalur produksi menolak debug dan memverifikasi pin signer.
+- WhatsApp biasa dan aplikasi WhatsApp Business menggunakan Click to Chat yang memerlukan tindakan Kirim dari pengguna. Meta Cloud API memakai akun WhatsApp Business Platform dan tidak mencakup akun pribadi. Pesan layanan dalam jendela dukungan memiliki syarat tertentu, sedangkan pesan template atau penggunaan di luar jendela bisa berbiaya. Belum tersedia jalur yang memenuhi sekaligus kedua aplikasi, otomasi penuh, persetujuan penerima, verifikasi tujuan dan jaminan Rp0. Mode manual tetap aktif.
+
+Validasi lokal dengan key fixture terpisah membuktikan skrip dapat menandatangani kedua release uji yang berpin sama, menolak pin keliru sebelum signing, membaca checksum APK yang dihasilkan, dan mengembalikan byte ZIP identik setelah dekripsi. Key dan APK fixture dibersihkan. Ini tidak memberi bukti signing resmi pemilik.
+
+Koneksi GitHub dapat membaca source dan menyimpan commit, tetapi pembuatan Environment official-signing ditolak dengan HTTP 403. Pemilik perlu membentuk environment dari akun admin. APK developer-contact tetap mengarah ke https://wa.me/6285815190050. Tidak ada perubahan identitas.

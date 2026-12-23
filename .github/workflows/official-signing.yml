@@ -1,0 +1,90 @@
+name: Owner Signing Validation Pair
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xms-official-signing-validation
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.repository == 'XionManSit/XionManSit-wa-smart-splitter' && github.ref == 'refs/heads/main' && github.actor == 'XionManSit' && github.triggering_actor == 'XionManSit'
+    environment: official-signing
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platforms;android-36 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Build validation pair with owner certificate pin
+        env:
+          ORG_GRADLE_PROJECT_xmsOfficialCertSha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$ORG_GRADLE_PROJECT_xmsOfficialCertSha256" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "Configure the public SHA-256 fingerprint in the official-signing environment."
+            exit 1
+          fi
+          ./gradlew --no-daemon :app:lintDebug :app:assembleRelease
+          mkdir -p "$RUNNER_TEMP/xms-wa-release-baseline"
+          git archive 4c6d46aea3698b311872ce44ea77138a4eaf2ca2 | tar -x -C "$RUNNER_TEMP/xms-wa-release-baseline"
+          cd "$RUNNER_TEMP/xms-wa-release-baseline"
+          ./gradlew --no-daemon :app:assembleRelease
+      - name: Sign, verify, and encrypt owner-only APK pair
+        env:
+          XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
+          XMS_RELEASE_STORE_PASSWORD: ${{ secrets.XMS_RELEASE_STORE_PASSWORD }}
+          XMS_RELEASE_KEY_PASSWORD: ${{ secrets.XMS_RELEASE_KEY_PASSWORD }}
+          XMS_RELEASE_CERT_SHA256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
+          XMS_RELEASE_PAIR_PASSPHRASE: ${{ secrets.XMS_RELEASE_PAIR_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${XMS_RELEASE_KEYSTORE_B64:?Missing owner keystore secret}"
+          if [[ ! "${XMS_RELEASE_PAIR_PASSPHRASE:-}" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "Set a separate randomly generated 32-byte hex archive passphrase."
+            exit 1
+          fi
+          private="$(mktemp -d "$RUNNER_TEMP/xms-wa-signing.XXXXXXXX")"
+          trap 'rm -rf -- "$private"' EXIT
+          export XMS_RELEASE_KEYSTORE="$private/owner.p12"
+          printf '%s' "$XMS_RELEASE_KEYSTORE_B64" | base64 --decode > "$XMS_RELEASE_KEYSTORE"
+          unset XMS_RELEASE_KEYSTORE_B64
+          export GNUPGHOME="$private/gnupg"
+          mkdir -m 700 "$GNUPGHOME" "$private/pair" "$RUNNER_TEMP/xms-owner-output"
+          sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
+          bash scripts/sign-release-apk.sh "$sdk_tools" "$RUNNER_TEMP/xms-wa-release-baseline/app/build/outputs/apk/release/app-release-unsigned.apk" "$private/pair/XMS-WA-Smart-baseline.apk"
+          bash scripts/sign-release-apk.sh "$sdk_tools" app/build/outputs/apk/release/app-release-unsigned.apk "$private/pair/XMS-WA-Smart-V1.2.apk"
+          unset XMS_RELEASE_STORE_PASSWORD XMS_RELEASE_KEY_PASSWORD
+          bash scripts/verify-apk-pair.sh "$sdk_tools" "$private/pair/XMS-WA-Smart-baseline.apk" "$private/pair/XMS-WA-Smart-V1.2.apk"
+          git rev-parse HEAD > "$private/pair/SOURCE-COMMIT.txt"
+          cd "$private/pair"
+          sha256sum XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.apk > SHA256SUMS
+          zip -q "$private/pair.zip" XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.apk SHA256SUMS SOURCE-COMMIT.txt
+          printf '%s\n' "$XMS_RELEASE_PAIR_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 \
+            --output "$RUNNER_TEMP/xms-owner-output/xms-wa-owner-test-pair.zip.gpg" "$private/pair.zip"
+          cd "$RUNNER_TEMP/xms-owner-output"
+          sha256sum xms-wa-owner-test-pair.zip.gpg > SHA256SUMS.encrypted
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xms-wa-owner-test-pair-encrypted
+          path: |
+            ${{ runner.temp }}/xms-owner-output/xms-wa-owner-test-pair.zip.gpg
+            ${{ runner.temp }}/xms-owner-output/SHA256SUMS.encrypted
+          if-no-files-found: error
+          retention-days: 7

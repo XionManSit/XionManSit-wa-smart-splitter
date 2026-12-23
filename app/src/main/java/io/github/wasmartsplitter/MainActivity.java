@@ -7,7 +7,10 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
@@ -20,6 +23,7 @@ import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
@@ -102,6 +106,18 @@ public final class MainActivity extends Activity {
     private UpdateController updates;
     private FloatingControls floating;
     private long floatingHandoffUntil;
+    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (!Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) return;
+            floatingHandoffUntil = 0;
+            cancelUnattendedDraft();
+            if (queueActive()) {
+                queue.pause();
+                pauseReason = getString(R.string.floating_review_required);
+            }
+            if (floating != null) floating.hide();
+        }
+    };
 
     @Override
     public void onCreate(Bundle state) {
@@ -118,6 +134,9 @@ public final class MainActivity extends Activity {
                 this::saveDraftNow);
         store = new DraftStore(this);
         restoreDraft();
+        IntentFilter off = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, off, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(screenOff, off);
         render();
     }
 
@@ -230,6 +249,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         foreground = true;
         floatingHandoffUntil = 0;
+        updateFloatingPermissionLabel();
         if (hasWindowFocus()) clearDraftHandoff();
         render();
         if (showWelcome) {
@@ -260,6 +280,7 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         timer.removeCallbacksAndMessages(null);
         if (floating != null) floating.hide();
+        unregisterReceiver(screenOff);
         updates.destroy();
         super.onDestroy();
     }
@@ -406,6 +427,7 @@ public final class MainActivity extends Activity {
         floatingOptIn.setChecked(getPreferences(0).getBoolean("floatingEnabled", false));
         floatingOptIn.setOnCheckedChangeListener((view, checked) -> {
             getPreferences(0).edit().putBoolean("floatingEnabled", checked).apply();
+            updateFloatingPermissionLabel();
             if (checked && !Settings.canDrawOverlays(this)) requestFloatingPermission();
             renderFloating();
         });
@@ -801,22 +823,35 @@ public final class MainActivity extends Activity {
     }
 
     private void requestFloatingPermission() {
-        new AlertDialog.Builder(this).setMessage(R.string.floating_permission_explanation)
+        AlertDialog dialog = new AlertDialog.Builder(this).setMessage(R.string.floating_permission_explanation)
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.floating_settings, (dialog, which) -> {
+                .setPositiveButton(R.string.floating_settings, (prompt, which) -> {
                     try {
                         startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                                 Uri.parse("package:" + getPackageName())));
                     } catch (ActivityNotFoundException e) {
                         showError(getString(R.string.floating_settings_unavailable));
                     }
-                }).show();
+                }).create();
+        showProtectedDialog(dialog);
+    }
+
+    private void updateFloatingPermissionLabel() {
+        floatingOptIn.setText(floatingOptIn.isChecked() && !Settings.canDrawOverlays(this)
+                ? R.string.floating_permission_pending : R.string.floating_enable);
+    }
+
+    static void showProtectedDialog(AlertDialog dialog) {
+        if (android.os.Build.VERSION.SDK_INT >= 31 && dialog.getWindow() != null) {
+            dialog.getWindow().setHideOverlayWindows(true);
+        }
+        dialog.show();
     }
 
     private void renderFloating() {
         timer.removeCallbacks(floatingTick);
         long now = SystemClock.elapsedRealtime();
-        boolean locked = getSystemService(KeyguardManager.class).isKeyguardLocked();
+        boolean locked = screenUnavailable();
         boolean optedIn = floatingOptIn != null && floatingOptIn.isChecked();
         boolean focused = foreground && hasWindowFocus();
         boolean visible = FloatingPolicy.visible(optedIn, Settings.canDrawOverlays(this),
@@ -874,10 +909,15 @@ public final class MainActivity extends Activity {
     }
 
     private boolean safeNetworkAndScreen() {
-        if (getSystemService(KeyguardManager.class).isDeviceLocked()) return false;
+        if (screenUnavailable()) return false;
         ConnectivityManager manager = getSystemService(ConnectivityManager.class);
         NetworkCapabilities capabilities = manager.getNetworkCapabilities(manager.getActiveNetwork());
         return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
+    private boolean screenUnavailable() {
+        return !getSystemService(PowerManager.class).isInteractive()
+                || getSystemService(KeyguardManager.class).isKeyguardLocked();
     }
 
     private void updateSetup() {
@@ -949,7 +989,7 @@ public final class MainActivity extends Activity {
                         showError(OfficialIdentity.RELEASES);
                     }
                 }).create();
-        dialog.show();
+        showProtectedDialog(dialog);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(DeveloperWelcome.GOLD);
     }
 
