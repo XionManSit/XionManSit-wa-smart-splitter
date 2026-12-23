@@ -14,3 +14,5 @@ Pemilik perlu menyediakan fingerprint sertifikat publik SHA-256 dan menentukan j
 
 
 Pemeriksaan pasangan APK menolak signer yang berbeda. Streaming update memeriksa ukuran, SHA-256 dan pembatalan melalui helper yang sama dengan runtime. Uji fixture tidak mengizinkan pemasangan otomatis dan tidak mengganti pin resmi. Pemeriksaan signing resmi belum dapat dilanjutkan sampai pemilik memilih key resmi lama atau menyetujui pembuatan key baru. [Panduan signing](SIGNING.md)
+
+Pasangan APK dari GitHub Actions telah diunduh ulang. Kedua APK cocok dengan SHA256SUMS dan signer debug yang sama. APK dengan signer debug lain ditolak pada validator pasangan lokal. Worktree dan workflow ini tidak menyiapkan keystore resmi. Validasi serta pemasangan melalui updater di perangkat masih NOT RUN.
