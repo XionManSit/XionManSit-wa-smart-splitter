@@ -1,6 +1,6 @@
 # XMS WA Smart V1.2 — pusat mandat pemilik
 
-Baseline mandat 6fc5875. Baca file ini sebelum mengambil pekerjaan. Sinkronkan HEAD, cek checkpoint dan hindari konflik writer. Jangan ulang PASS tanpa alasan regresi.
+Baseline mandat 6fc5875. Instruksi langsung pemilik 24 Des 2026 ("aktifkan full auto send lalu kerjakan sampai selesai") mengubah WA-10 dari BLOCKED menjadi tugas aktif opt-in. Baca file ini sebelum mengambil pekerjaan. Sinkronkan HEAD, cek checkpoint dan hindari konflik writer. Jangan ulang PASS tanpa alasan regresi.
 
 | ID | Mandat | Status |
 |---|---|---|
@@ -13,8 +13,6 @@ Baseline mandat 6fc5875. Baca file ini sebelum mengambil pekerjaan. Sinkronkan H
 | WA-07 | Signing resmi pasangan APK lama | PASS (run 51345984570) |
 | WA-08 | Cloud API dan sandbox | REMOVED |
 | WA-09 | Koneksi ADB wajib | REMOVED |
-| WA-10 | Otomatisasi antrean dengan persetujuan pengguna, konfirmasi setiap pengiriman, pembatasan pengiriman dan Pause/Stop | READY |
+| WA-10 | Full Auto Send opt-in tanpa konfirmasi per pesan (instruksi pemilik 24 Des 2026) | IMPLEMENTED; validasi CI dan uji manual HP NOT RUN |
 
-Aturan: target Rp0; tanpa Cloud API; tanpa kewajiban ADB; pengujian HP manual. Pengguna tetap mengonfirmasi dan melakukan pengiriman. Jangan membaca percakapan, mengambil data sensitif, atau menekan Kirim otomatis. Pertahankan 107 PASS historis, jangan mengklaim tes baru lulus tanpa bukti. Resume unduhan parsial belum didukung dan bukan mandat aktif. Jangan mengubah signing key, menjalankan workflow berbayar atau merilis tanpa persetujuan. Laporkan commit, checkpoint dan status aktual; jangan mengklaim agen aktif tanpa ACK. WA-01 dan WA-02 sudah selesai; agen berikutnya harus memeriksa konflik writer dan mandat sebelum mengambil tugas terbuka.
-
-Keputusan pemilik terbaru: aktifkan WA-10 dalam cakupan otomatisasi aman di atas. Tanpa Cloud API, tanpa kewajiban ADB. Pengiriman massal tanpa konfirmasi tetap di luar cakupan. Jangan menekan Kirim otomatis. Pertahankan PASS sebelumnya dan laporkan checkpoint.
+Aturan: target Rp0; tanpa Cloud API; tanpa kewajiban ADB; pengujian HP manual. Full Auto Send hanya aktif setelah opt-in eksplisit untuk aksesibilitas dan Full Auto Send, memeriksa kolom draf dan tombol Kirim untuk teks yang cocok persis, menekan Kirim satu kali, dan berhenti saat layar terkunci, antrean dijeda atau dihentikan, atau batas waktu habis. Jangan membaca percakapan di luar pemeriksaan draf, mengambil data sensitif, atau menyimpan isi percakapan. Mode manual tetap bawaan. Pertahankan 107 PASS historis, jangan mengklaim tes baru lulus tanpa bukti. Resume unduhan parsial belum didukung dan bukan mandat aktif. Jangan mengubah signing key, menjalankan workflow berbayar atau merilis tanpa persetujuan. Laporkan commit, checkpoint dan status aktual; jangan mengklaim agen aktif tanpa ACK. WA-01 dan WA-02 (navigasi) sudah selesai; agen berikutnya harus memeriksa konflik writer dan mandat sebelum mengambil tugas terbuka.

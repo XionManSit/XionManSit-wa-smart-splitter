@@ -11,7 +11,7 @@
     <string name="app_name">XMS WA Smart</string>
     <string name="open_error">Draf tidak dapat dibuka di %1$s. Antrean dijeda tanpa menambah progres. Periksa aplikasi sebelum melanjutkan.</string>
     <string name="auto_draft">Buka draf berikutnya otomatis</string>
-    <string name="auto_draft_description">Setelah Anda menandai pesan sudah dikirim, draf berikutnya dibuka sehabis jeda selama layar ini aktif. Ketuk Kirim di WhatsApp untuk setiap pesan.</string>
+    <string name="auto_draft_description">Setelah pesan selesai, draf berikutnya dibuka sehabis jeda selama layar ini aktif. Pada mode manual, ketuk Kirim di WhatsApp untuk setiap pesan.</string>
     <string name="auto_draft_opening">Membuka draf berikutnya di %1$s…</string>
     <string name="oversized_message">Pesan %1$d terlalu panjang untuk draf tautan. Pecah menjadi beberapa baris.</string>
     <string name="destination">+%1$s · %2$s</string>
@@ -72,6 +72,7 @@
     <string name="number_normalized">Nomor internasional: +%1$s</string>
     <string name="resume_consent">Periksa chat %1$s di %2$s dan pastikan penerima masih setuju sebelum melanjutkan.</string>
     <string name="notification_complete">Pengiriman selesai. %1$d pesan dikonfirmasi oleh Anda.</string>
+    <string name="notification_complete_auto">Pengiriman otomatis selesai. %1$d pesan tercatat terkirim.</string>
     <string name="update_progress">%1$d%% diunduh</string>
     <string name="update_verifying">Memverifikasi APK…</string>
     <string name="security_title">XMS Security Guard</string>
@@ -90,10 +91,25 @@
     <string name="accessibility_enable">Navigasi aksesibilitas (opsional)</string>
     <string name="accessibility_permission_pending">Navigasi aksesibilitas · izin belum aktif</string>
     <string name="accessibility_enabled">Navigasi aksesibilitas · aktif</string>
-    <string name="accessibility_description">Opsional. Setelah Anda mengirim pesan sendiri di WhatsApp, tombol Kembali di panel mengembalikan ke XMS WA Smart. Layanan tidak membaca percakapan dan tidak pernah menekan Kirim.</string>
-    <string name="accessibility_permission_explanation">Aktifkan layanan XMS WA Smart Navigation di pengaturan Android agar tombol Kembali tersedia di panel. Layanan hanya melakukan navigasi Kembali setelah Anda menekan tombol dan tidak membaca percakapan atau mengirim pesan. Anda dapat mematikannya kapan saja.</string>
+    <string name="accessibility_description">Opsional. Setelah Anda mengirim pesan di WhatsApp, tombol Kembali di panel mengembalikan ke XMS WA Smart. Layanan tidak menekan Kirim kecuali Anda juga mengaktifkan Full Auto Send.</string>
+    <string name="accessibility_permission_explanation">Aktifkan layanan XMS WA Smart Accessibility di pengaturan Android agar tombol Kembali dan, bila dipilih, Full Auto Send tersedia. Navigasi hanya melakukan aksi Kembali setelah Anda menekan tombol. Anda dapat mematikannya kapan saja.</string>
     <string name="accessibility_settings">Buka pengaturan</string>
     <string name="accessibility_settings_unavailable">Pengaturan aksesibilitas tidak tersedia. Navigasi dapat dilakukan dengan tombol Kembali Android.</string>
-    <string name="accessibility_service_label">XMS WA Smart Navigation</string>
-    <string name="accessibility_service_description">Opsional. Hanya tombol Kembali setelah pengguna mengirim pesan secara manual di WhatsApp. Tidak membaca percakapan, tidak mengambil data sensitif, dan tidak pernah menekan Kirim otomatis.</string>
+    <string name="accessibility_service_label">XMS WA Smart Accessibility</string>
+    <string name="accessibility_service_description">Opsional. Tombol Kembali panel saat pengguna menekannya, dan penekanan Kirim hanya bila pengguna mengaktifkan Full Auto Send untuk draf dengan teks yang sama persis. Layanan tidak menyimpan atau mengirim isi percakapan.</string>
+    <string name="auto_send_enable">Kirim otomatis (Full Auto Send)</string>
+    <string name="auto_send_permission_pending">Full Auto Send · izin belum aktif</string>
+    <string name="auto_send_enabled">Full Auto Send · aktif</string>
+    <string name="auto_send_description">Opsional. Bila diaktifkan bersama layanan aksesibilitas, XMS WA Smart menekan Kirim di WhatsApp hanya jika teks draf sama persis dengan pesan antrean, lalu membuka draf berikutnya setelah jeda. Periksa chat sebelum mengandalkan mode ini.</string>
+    <string name="auto_send_permission_explanation">Full Auto Send memakai layanan aksesibilitas untuk memeriksa kolom draf dan tombol Kirim di jendela WhatsApp yang aktif. Layanan hanya menekan Kirim satu kali bila teks draf sama persis dengan pesan antrean, lalu menunggu kolom draf berubah. Layanan tidak menyimpan atau mengirim percakapan, berhenti saat layar terkunci, antrean dijeda atau dihentikan, atau batas waktu habis. Anda dapat mematikannya kapan saja. Setujui?</string>
+    <string name="auto_send_agree">Aktifkan</string>
+    <string name="auto_send_unavailable">Full Auto Send membutuhkan layanan aksesibilitas yang aktif dan layar tidak terkunci.</string>
+    <string name="auto_send_settings_unavailable">Pengaturan aksesibilitas tidak tersedia. Full Auto Send dinonaktifkan.</string>
+    <string name="auto_send_working">Menunggu verifikasi Full Auto Send…</string>
+    <string name="auto_send_failed_locked">Full Auto Send dijeda: layar terkunci.</string>
+    <string name="auto_send_failed_not_ready">Full Auto Send dijeda: draf tidak terdeteksi di WhatsApp. Periksa chat sebelum melanjutkan.</string>
+    <string name="auto_send_failed_mismatch">Full Auto Send dijeda: teks di WhatsApp tidak sama dengan draf. Periksa chat sebelum melanjutkan.</string>
+    <string name="auto_send_failed_send">Full Auto Send dijeda: tombol Kirim tidak tersedia. Periksa chat dan kirim manual bila perlu.</string>
+    <string name="auto_send_failed_timeout">Full Auto Send dijeda: batas waktu habis. Periksa chat sebelum melanjutkan.</string>
+    <string name="auto_send_failed_uncertain">Full Auto Send dijeda: status pengiriman belum pasti. Periksa chat sebelum menandai atau membuka ulang.</string>
 </resources>

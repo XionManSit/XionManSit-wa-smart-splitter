@@ -82,7 +82,7 @@ public final class MainActivity extends Activity {
     private Spinner delay;
     private ImageButton updateButton;
     private RadioGroup client;
-    private CheckBox consent, autoDraft, floatingOptIn, accessibilityOptIn;
+    private CheckBox consent, autoDraft, floatingOptIn, accessibilityOptIn, autoSendOptIn;
     private ProgressBar progress;
     private TextView normalized, destination, progressText, stageText, preview;
     private Button next, retry, pause, stop, start;
@@ -93,7 +93,15 @@ public final class MainActivity extends Activity {
     private boolean draftDirty;
     private String queueId;
     private int notificationCount;
+    private boolean notificationAutomatic;
     private String pauseReason;
+    private boolean autoSendArmed;
+    private final Runnable autoSendWatchdog = this::checkAutoSendOnResume;
+    private final BroadcastReceiver autoSendResult = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            handleAutoSendResult(intent);
+        }
+    };
 
     private MessageQueue queue;
     private String digits, contactName = "";
@@ -110,6 +118,7 @@ public final class MainActivity extends Activity {
         @Override public void onReceive(Context context, Intent intent) {
             if (!Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) return;
             floatingHandoffUntil = 0;
+            cancelAutoSendPending();
             cancelUnattendedDraft();
             if (queueActive()) {
                 queue.pause();
@@ -137,6 +146,9 @@ public final class MainActivity extends Activity {
         IntentFilter off = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, off, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(screenOff, off);
+        IntentFilter auto = new IntentFilter(AutoSendPolicy.ACTION_RESULT);
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(autoSendResult, auto, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(autoSendResult, auto);
         render();
     }
 
@@ -228,6 +240,7 @@ public final class MainActivity extends Activity {
 
     private void deleteLocalDraft() {
         timer.removeCallbacks(saveDraft);
+        cancelAutoSendPending();
         store.delete();
         draftDirty = false;
         restoring = true;
@@ -251,8 +264,10 @@ public final class MainActivity extends Activity {
         floatingHandoffUntil = 0;
         updateFloatingPermissionLabel();
         updateAccessibilityLabel();
+        updateAutoSendLabel();
         if (hasWindowFocus()) clearDraftHandoff();
         render();
+        if (autoSendArmed) timer.postDelayed(autoSendWatchdog, 750);
         if (showWelcome) {
             showWelcome = false;
             if (canUseQueue()) {
@@ -279,9 +294,12 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (autoSendArmed) XmsAccessibilityService.cancelAutoSend();
+        autoSendArmed = false;
         timer.removeCallbacksAndMessages(null);
         if (floating != null) floating.hide();
         unregisterReceiver(screenOff);
+        unregisterReceiver(autoSendResult);
         updates.destroy();
         super.onDestroy();
     }
@@ -290,8 +308,10 @@ public final class MainActivity extends Activity {
     protected void onPause() {
         foreground = false;
         timer.removeCallbacks(tick);
+        timer.removeCallbacks(autoSendWatchdog);
         cancelUnattendedDraft();
-        if (queueActive()) {
+        boolean autoHandoff = awaitingDraftReturn && autoSendArmed;
+        if (queueActive() && !autoHandoff) {
             queue.pause();
             pauseReason = getString(R.string.floating_review_required);
         }
@@ -449,6 +469,22 @@ public final class MainActivity extends Activity {
         });
         add(timing, accessibilityOptIn, 6);
         add(timing, label(getString(R.string.accessibility_description), 14, MUTED, false), 2);
+        autoSendOptIn = new CheckBox(this);
+        autoSendOptIn.setText(R.string.auto_send_enable);
+        autoSendOptIn.setTextColor(INK);
+        autoSendOptIn.setTextSize(14);
+        autoSendOptIn.setMinHeight(dp(48));
+        autoSendOptIn.setChecked(XmsAccessibilityService.isAutoSendOptedIn(this));
+        autoSendOptIn.setOnCheckedChangeListener((view, checked) -> {
+            if (checked) requestAutoSendPermission();
+            else {
+                XmsAccessibilityService.setAutoSendOptIn(this, false);
+                updateAutoSendLabel();
+                renderFloating();
+            }
+        });
+        add(timing, autoSendOptIn, 6);
+        add(timing, label(getString(R.string.auto_send_description), 14, MUTED, false), 2);
         consent = new CheckBox(this);
         consent.setText(getString(R.string.consent));
         consent.setTextColor(INK);
@@ -494,6 +530,7 @@ public final class MainActivity extends Activity {
         add(session, retry, 8);
         pause = button(getString(R.string.pause_queue), false);
         pause.setOnClickListener(v -> {
+            cancelAutoSendPending();
             queue.pause();
             saveDraftNow();
             render();
@@ -663,6 +700,10 @@ public final class MainActivity extends Activity {
             showError(getString(R.string.need_consent));
             return;
         }
+        if (autoSendRequested() && !autoSendAvailable()) {
+            showError(getString(R.string.auto_send_unavailable));
+            return;
+        }
         digits = number;
         queue = new MessageQueue(messages, seconds);
         queueId = UUID.randomUUID().toString();
@@ -680,7 +721,7 @@ public final class MainActivity extends Activity {
     }
 
     private void advance() {
-        if (queue == null || awaitingDraftReturn) return;
+        if (queue == null || awaitingDraftReturn || autoSendArmed) return;
         long now = SystemClock.elapsedRealtime();
         switch (queue.stage(now)) {
             case PAUSED:
@@ -700,8 +741,8 @@ public final class MainActivity extends Activity {
                 openDraft(false);
                 break;
             case DRAFT:
-                queue.confirm(now, autoDraft.isChecked());
-                if (saveDraftNow() && queue.stage(now) == MessageQueue.Stage.DONE) notifyCompletion();
+                queue.confirm(now, continueAutomatically());
+                if (saveDraftNow() && queue.stage(now) == MessageQueue.Stage.DONE) notifyCompletion(false);
                 render();
                 break;
             default:
@@ -728,10 +769,15 @@ public final class MainActivity extends Activity {
             render();
             return;
         }
+        boolean fullAuto = !reopen && autoSendRequested() && autoSendAvailable();
+        autoSendArmed = false;
         if (!reopen) queue.opened(now);
         if (!saveDraftNow()) {
             render();
             return;
+        }
+        if (fullAuto && XmsAccessibilityService.armAutoSend(itemId(), queue.current(), packageName)) {
+            autoSendArmed = true;
         }
         awaitingDraftReturn = true;
         leftForDraft = false;
@@ -742,6 +788,7 @@ public final class MainActivity extends Activity {
             startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(packageName));
             render();
         } catch (ActivityNotFoundException | SecurityException e) {
+            cancelAutoSendPending();
             floatingHandoffUntil = 0;
             awaitingDraftReturn = false;
             leftForDraft = false;
@@ -753,6 +800,7 @@ public final class MainActivity extends Activity {
     }
 
     private void resetQueue() {
+        cancelAutoSendPending();
         queue = null;
         floatingHandoffUntil = 0;
         digits = null;
@@ -790,9 +838,9 @@ public final class MainActivity extends Activity {
         if (!finished) preview.setText(getString(R.string.preview_message, queue.confirmed() + 1, queue.current()));
         next.setVisibility(finished ? View.GONE : View.VISIBLE);
         next.setEnabled(state != MessageQueue.Stage.WAITING && !awaitingDraftReturn
-                && !queue.hasAutomaticDraft());
+                && !queue.hasAutomaticDraft() && !autoSendArmed);
         retry.setVisibility(state == MessageQueue.Stage.DRAFT ? View.VISIBLE : View.GONE);
-        retry.setEnabled(!awaitingDraftReturn);
+        retry.setEnabled(!awaitingDraftReturn && !autoSendArmed);
         pause.setVisibility(!finished && state != MessageQueue.Stage.PAUSED ? View.VISIBLE : View.GONE);
         stop.setVisibility(!finished ? View.VISIBLE : View.GONE);
         switch (state) {
@@ -806,7 +854,8 @@ public final class MainActivity extends Activity {
                 next.setText(getString(R.string.open_message));
                 break;
             case DRAFT:
-                stageText.setText(getString(R.string.draft_message, clientName()));
+                stageText.setText(autoSendArmed ? getString(R.string.auto_send_working)
+                        : getString(R.string.draft_message, clientName()));
                 next.setText(getString(R.string.confirm));
                 break;
             case WAITING:
@@ -818,7 +867,7 @@ public final class MainActivity extends Activity {
             case PAUSED:
                 stageText.setText(storageError ? getString(R.string.storage_error) :
                         pauseReason == null ? getString(R.string.paused_message, clientName()) : pauseReason);
-                next.setEnabled(!storageError && !awaitingDraftReturn);
+                next.setEnabled(!storageError && !awaitingDraftReturn && !autoSendArmed);
                 next.setText(getString(R.string.resume));
                 break;
             case DONE:
@@ -893,6 +942,110 @@ public final class MainActivity extends Activity {
                 : enabled ? R.string.accessibility_enabled : R.string.accessibility_permission_pending);
     }
 
+    private void requestAutoSendPermission() {
+        if (XmsAccessibilityService.isAutoSendOptedIn(this)) {
+            updateAutoSendLabel();
+            return;
+        }
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.auto_send_enable)
+                .setMessage(R.string.auto_send_permission_explanation)
+                .setNegativeButton(R.string.cancel, (prompt, which) -> autoSendOptIn.setChecked(false))
+                .setPositiveButton(R.string.auto_send_agree, (prompt, which) -> {
+                    XmsAccessibilityService.setAutoSendOptIn(this, true);
+                    updateAutoSendLabel();
+                    renderFloating();
+                    if (XmsAccessibilityService.isEnabled(this)) return;
+                    try {
+                        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                    } catch (ActivityNotFoundException e) {
+                        XmsAccessibilityService.setAutoSendOptIn(this, false);
+                        autoSendOptIn.setChecked(false);
+                        updateAutoSendLabel();
+                        renderFloating();
+                        showError(getString(R.string.auto_send_settings_unavailable));
+                    }
+                }).create();
+        showProtectedDialog(dialog);
+    }
+
+    private void updateAutoSendLabel() {
+        if (autoSendOptIn == null) return;
+        boolean optedIn = autoSendOptIn.isChecked();
+        boolean enabled = XmsAccessibilityService.isEnabled(this);
+        autoSendOptIn.setText(!optedIn ? R.string.auto_send_enable
+                : enabled ? R.string.auto_send_enabled : R.string.auto_send_permission_pending);
+    }
+
+    private boolean autoSendRequested() {
+        return autoSendOptIn != null && autoSendOptIn.isChecked();
+    }
+
+    private boolean autoSendAvailable() {
+        return autoSendRequested() && XmsAccessibilityService.isAutoSendOptedIn(this)
+                && XmsAccessibilityService.isEnabled(this) && !screenUnavailable();
+    }
+
+    private boolean continueAutomatically() {
+        return autoDraft.isChecked() || (autoSendRequested() && autoSendAvailable());
+    }
+
+    private boolean cancelAutoSendPending() {
+        timer.removeCallbacks(autoSendWatchdog);
+        boolean wasArmed = autoSendArmed;
+        autoSendArmed = false;
+        if (wasArmed) XmsAccessibilityService.cancelAutoSend();
+        return wasArmed;
+    }
+
+    private void checkAutoSendOnResume() {
+        if (!autoSendArmed) return;
+        autoSendArmed = false;
+        XmsAccessibilityService.cancelAutoSend();
+        if (queue != null && queue.hasDraft() && !queue.isStopped()) {
+            long now = SystemClock.elapsedRealtime();
+            if (queue.stage(now) == MessageQueue.Stage.DRAFT) queue.pause();
+            pauseReason = getString(R.string.auto_send_failed_uncertain);
+            saveDraftNow();
+            render();
+        }
+    }
+
+    private void handleAutoSendResult(Intent intent) {
+        if (intent == null || !AutoSendPolicy.ACTION_RESULT.equals(intent.getAction())) return;
+        if (!autoSendArmed || queue == null || !queue.hasDraft()) return;
+        String id = intent.getStringExtra(AutoSendPolicy.EXTRA_ITEM_ID);
+        if (id == null || !id.equals(itemId())) return;
+        timer.removeCallbacks(autoSendWatchdog);
+        autoSendArmed = false;
+        long now = SystemClock.elapsedRealtime();
+        boolean sent = intent.getBooleanExtra(AutoSendPolicy.EXTRA_SENT, false);
+        if (sent) {
+            if (queue.stage(now) == MessageQueue.Stage.PAUSED) queue.resume();
+            if (queue.stage(now) == MessageQueue.Stage.DRAFT) {
+                queue.confirm(now, autoDraft.isChecked() || autoSendRequested());
+                boolean done = queue.stage(now) == MessageQueue.Stage.DONE;
+                if (saveDraftNow() && done) notifyCompletion(true);
+            }
+        } else {
+            if (queue.stage(now) == MessageQueue.Stage.DRAFT) queue.pause();
+            pauseReason = autoSendFailureMessage(intent.getStringExtra(AutoSendPolicy.EXTRA_REASON));
+            saveDraftNow();
+        }
+        if (foreground) render();
+        else renderFloating();
+    }
+
+    private String autoSendFailureMessage(String reason) {
+        if (AutoSendPolicy.REASON_LOCKED.equals(reason)) return getString(R.string.auto_send_failed_locked);
+        if (AutoSendPolicy.REASON_DRAFT_MISMATCH.equals(reason)) return getString(R.string.auto_send_failed_mismatch);
+        if (AutoSendPolicy.REASON_SEND_UNAVAILABLE.equals(reason)) return getString(R.string.auto_send_failed_send);
+        if (AutoSendPolicy.REASON_UNCERTAIN.equals(reason)) return getString(R.string.auto_send_failed_uncertain);
+        if (AutoSendPolicy.REASON_DISABLED.equals(reason)) return getString(R.string.auto_send_unavailable);
+        if (AutoSendPolicy.REASON_NOT_READY.equals(reason)) return getString(R.string.auto_send_failed_not_ready);
+        return getString(R.string.auto_send_failed_timeout);
+    }
+
     private boolean navigationAvailable() {
         return XmsAccessibilityService.isOptedIn(this) && XmsAccessibilityService.isEnabled(this);
     }
@@ -946,6 +1099,7 @@ public final class MainActivity extends Activity {
         } else if (queue.isPaused()) {
             advance();
         } else {
+            cancelAutoSendPending();
             queue.pause();
             saveDraftNow();
             render();
@@ -953,6 +1107,7 @@ public final class MainActivity extends Activity {
     }
 
     private void stopQueue() {
+        cancelAutoSendPending();
         if (!queueActive()) return;
         floatingHandoffUntil = 0;
         queue.stop();
@@ -1007,8 +1162,9 @@ public final class MainActivity extends Activity {
                 }).show();
     }
 
-    private void notifyCompletion() {
+    private void notifyCompletion(boolean automatic) {
         notificationCount = queue.confirmed();
+        notificationAutomatic = automatic;
         if (android.os.Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -1034,7 +1190,9 @@ public final class MainActivity extends Activity {
         manager.notify(12, new Notification.Builder(this, "queue-confirmed")
                 .setSmallIcon(R.drawable.ic_chat)
                 .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(R.string.notification_complete, notificationCount))
+                .setContentText(getString(notificationAutomatic
+                        ? R.string.notification_complete_auto : R.string.notification_complete,
+                        notificationCount))
                 .setAutoCancel(true).build());
     }
 

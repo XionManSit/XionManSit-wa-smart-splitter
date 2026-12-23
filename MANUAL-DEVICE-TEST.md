@@ -42,7 +42,7 @@ Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 - [ ] Tombol Pause menjeda dan membatalkan pembukaan draf berikutnya.
 - [ ] Tombol X/Stop mengakhiri antrean dan menyembunyikan panel.
 - [ ] Seret Move memindahkan panel hanya di area yang diizinkan; posisi tetap setelah rotasi.
-- [ ] Progres yang ditampilkan sesuai konfirmasi pengguna, bukan klaim pengiriman otomatis.
+- [ ] Progres yang ditampilkan sesuai konfirmasi manual atau verifikasi kolom draf Full Auto Send, bukan receipt resmi.
 
 Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 
@@ -50,7 +50,7 @@ Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 
 - [ ] Handoff ke `com.whatsapp` membuka draf dengan nomor dan isi yang benar.
 - [ ] Handoff ke `com.whatsapp.w4b` membuka draf dengan nomor dan isi yang benar.
-- [ ] Selama handoff antrean dijeda; panel tersedia maksimal 45 detik lalu kedaluwarsa.
+- [ ] Pada mode manual, selama handoff antrean dijeda; panel tersedia maksimal 45 detik lalu kedaluwarsa.
 - [ ] Kembali ke Splitter tanpa mengirim: tidak ada progres yang salah.
 - [ ] Kirim manual satu pesan ke penerima uji, kembali, lalu konfirmasi progres; hanya item itu yang ditandai.
 
@@ -69,12 +69,28 @@ Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 ## G. Accessibility Service opsional (WA-01)
 
 - [ ] Tanpa mengaktifkan layanan: aplikasi tetap berfungsi penuh.
-- [ ] Centang opsi **Navigasi aksesibilitas (opsional)** lalu aktifkan `XMS WA Smart Navigation` di pengaturan Android.
+- [ ] Centang opsi **Navigasi aksesibilitas (opsional)** lalu aktifkan `XMS WA Smart Accessibility` di pengaturan Android.
 - [ ] Di WhatsApp, tombol **Kembali** pada panel memanggil aksi Kembali Android dan mengembalikan ke Splitter setelah pengguna menekan **Kirim** sendiri.
 - [ ] Di luar WhatsApp atau saat layar terkunci, tombol tidak melakukan aksi.
 - [ ] Cooldown 750 ms mencegah aksi berulang.
 - [ ] Cabut/matikan layanan di pengaturan Android: tombol tidak berfungsi, aplikasi tidak crash.
-- [ ] Pastikan layanan tidak membaca percakapan, tidak mengambil data sensitif, dan tidak menekan **Kirim** otomatis.
+- [ ] Dengan **Full Auto Send tidak dicentang**, pastikan layanan tidak menekan **Kirim**, tidak menyimpan percakapan, dan hanya melakukan aksi Kembali saat tombol panel ditekan.
+
+Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
+
+## G2. Full Auto Send opt-in (WA-10)
+
+- [ ] Default mati; mencentang opsi menampilkan dialog persetujuan eksplisit dan dapat dibatalkan.
+- [ ] Tanpa layanan aksesibilitas aktif, Mulai ditolak dengan pesan jelas saat Full Auto Send dicentang.
+- [ ] Satu pesan antrean dikirim otomatis di WhatsApp ketika teks draf sama persis; progres bertambah dan draf berikutnya dibuka setelah jeda.
+- [ ] Di WhatsApp Business, perilaku yang sama terverifikasi.
+- [ ] Teks draf berbeda atau tidak terdeteksi: tidak ada klik Kirim, antrean dijeda dengan pesan untuk memeriksa chat.
+- [ ] Tombol Kirim tidak tersedia atau batas waktu habis: tidak ada klik ganda, antrean dijeda.
+- [ ] Layar mati atau terkunci saat menunggu: permintaan otomatis dibatalkan dan antrean dijeda.
+- [ ] Pause/Stop dari panel saat menunggu: tidak ada klik Kirim lanjutan.
+- [ ] Kembali manual ke Splitter saat otomatis berjalan: status tak pasti dijeda dan pengguna diminta memeriksa chat.
+- [ ] Layanan dimatikan di pengaturan Android saat antrean: tidak crash dan tidak ada pengiriman berikutnya tanpa izin.
+- [ ] Verifikasi tidak ada pengiriman ganda pada item yang sama dan tidak ada isi percakapan tersimpan di luar draf terenkripsi.
 
 Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 

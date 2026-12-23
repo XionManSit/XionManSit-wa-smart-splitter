@@ -8,9 +8,10 @@
 - Pemeriksa GitHub Releases, metadata dan SHA-256, validasi signer, installer Android interaktif, serta R8 release.
 - Kontrol mengambang opt-in dengan Play/Pause, Move, X, progres konfirmasi dan handoff terbatas.
 - Pasangan APK debug dengan signer yang sama per run: versionCode 4 → 5, lalu 5 → 6 untuk kandidat terkini. Pengujian streaming APK dan blokir signer berbeda.
-- Full Auto Send tetap terblokir. Tidak ada release resmi.
+- Full Auto Send sebelumnya terblokir; kemudian diaktifkan sebagai opt-in eksplisit (lihat butir di bawah). Tidak ada release resmi.
 
 - Kandidat versionCode 6 menambah proteksi overlay saat layar terkunci, penyaring sentuhan tertutup, dialog terlindungi, dan workflow signing manual dengan artifact terenkripsi.
 
 - Cloud API sandbox dihapus atas keputusan pemilik; riwayat commit dipertahankan.
-- Accessibility Service opsional untuk tombol Kembali di floating panel setelah pengguna mengirim manual di WhatsApp; tanpa pembacaan percakapan, tanpa Kirim otomatis, dan uji manual HP belum dilakukan. PASS CI pada commit `36ac81b`, run `51440984268` (22 tes aksesibilitas, 87 queue, 20 blocker, build dan lintDebug).
+- Accessibility Service opsional untuk tombol Kembali di floating panel setelah pengguna mengirim manual di WhatsApp; PASS CI pada commit `36ac81b`, run `51440984268` (22 tes aksesibilitas, 87 queue, 20 blocker, build dan lintDebug). Uji manual HP belum dilakukan.
+- Full Auto Send opt-in eksplisit atas instruksi pemilik 24 Des 2026: layanan memeriksa view ID draf dan tombol Kirim pada jendela WhatsApp atau WhatsApp Business yang aktif, membandingkan teks draf persis dengan pesan antrean, menekan Kirim satu kali, menunggu kolom draf berubah, lalu membuka draf berikutnya setelah jeda. Berhenti aman saat layar terkunci, mismatch, timeout, dijeda, atau dihentikan; tidak menyimpan percakapan dan tetap tanpa Cloud API. Validasi CI baru dan uji manual HP belum diklaim selesai.
