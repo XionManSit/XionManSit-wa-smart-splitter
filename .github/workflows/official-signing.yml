@@ -41,7 +41,7 @@ jobs:
           fi
           ./gradlew --no-daemon :app:lintDebug :app:assembleRelease
           mkdir -p "$RUNNER_TEMP/xms-wa-release-baseline"
-          git archive 4c6d46aea3698b311872ce44ea77138a4eaf2ca2 | tar -x -C "$RUNNER_TEMP/xms-wa-release-baseline"
+          git archive v1.2.0 | tar -x -C "$RUNNER_TEMP/xms-wa-release-baseline"
           cd "$RUNNER_TEMP/xms-wa-release-baseline"
           ./gradlew --no-daemon :app:assembleRelease
       - name: Sign, verify, and encrypt owner-only APK pair
@@ -68,13 +68,13 @@ jobs:
           mkdir -m 700 "$GNUPGHOME" "$private/pair" "$RUNNER_TEMP/xms-owner-output"
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
           bash scripts/sign-release-apk.sh "$sdk_tools" "$RUNNER_TEMP/xms-wa-release-baseline/app/build/outputs/apk/release/app-release-unsigned.apk" "$private/pair/XMS-WA-Smart-baseline.apk"
-          bash scripts/sign-release-apk.sh "$sdk_tools" app/build/outputs/apk/release/app-release-unsigned.apk "$private/pair/XMS-WA-Smart-V1.2.apk"
+          bash scripts/sign-release-apk.sh "$sdk_tools" app/build/outputs/apk/release/app-release-unsigned.apk "$private/pair/XMS-WA-Smart-V1.2.1.apk"
           unset XMS_RELEASE_STORE_PASSWORD XMS_RELEASE_KEY_PASSWORD
-          bash scripts/verify-apk-pair.sh "$sdk_tools" "$private/pair/XMS-WA-Smart-baseline.apk" "$private/pair/XMS-WA-Smart-V1.2.apk"
+          bash scripts/verify-apk-pair.sh "$sdk_tools" "$private/pair/XMS-WA-Smart-baseline.apk" "$private/pair/XMS-WA-Smart-V1.2.1.apk"
           git rev-parse HEAD > "$private/pair/SOURCE-COMMIT.txt"
           cd "$private/pair"
-          sha256sum XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.apk > SHA256SUMS
-          zip -q "$private/pair.zip" XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.apk SHA256SUMS SOURCE-COMMIT.txt
+          sha256sum XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.1.apk > SHA256SUMS
+          zip -q "$private/pair.zip" XMS-WA-Smart-baseline.apk XMS-WA-Smart-V1.2.1.apk SHA256SUMS SOURCE-COMMIT.txt
           printf '%s\n' "$XMS_RELEASE_PAIR_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
             --passphrase-fd 0 --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 \
             --output "$RUNNER_TEMP/xms-owner-output/xms-wa-owner-test-pair.zip.gpg" "$private/pair.zip"
