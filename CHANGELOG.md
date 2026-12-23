@@ -9,5 +9,6 @@
 - Kontrol mengambang opt-in dengan Play/Pause, Move, X, progres konfirmasi dan handoff terbatas.
 - Pasangan APK debug dengan signer yang sama per run: versionCode 4 → 5, lalu 5 → 6 untuk kandidat terkini. Pengujian streaming APK dan blokir signer berbeda.
 - Full Auto Send tetap terblokir. Tidak ada release resmi.
+- Prototipe sandbox WhatsApp Business Cloud API untuk nomor uji Meta tersedia terpisah di `sandbox/whatsapp-business/` (bukan bagian APK).
 
 - Kandidat versionCode 6 menambah proteksi overlay saat layar terkunci, penyaring sentuhan tertutup, dialog terlindungi, dan workflow signing manual dengan artifact terenkripsi.

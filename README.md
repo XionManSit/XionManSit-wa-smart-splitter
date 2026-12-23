@@ -10,6 +10,8 @@ Smart Floating Edition · XionManSit. Kandidat pengujian Android native. Package
 
 Full Auto Send melalui aplikasi WhatsApp pada HP tetap **BLOCKED**. [Click to Chat](https://faq.whatsapp.com/591339899867293) membuka draf. [WhatsApp Business Platform](https://developers.facebook.com/docs/whatsapp/cloud-api/overview) memakai akun bisnis, titik integrasi tepercaya, dan [tarif Meta](https://business.whatsapp.com/products/platform-pricing). Pengiriman otomatis umum tidak memiliki jaminan biaya Rp0. Progres menggunakan konfirmasi pengguna. Kontrol mengambang opsional memakai izin Android untuk tampil di atas aplikasi lain. Jika izin ditolak, kontrol utama tetap tersedia.
 
+Prototipe eksperimental Cloud API untuk nomor uji Meta tersedia terpisah di [sandbox/whatsapp-business](sandbox/whatsapp-business/PANDUAN.md). Modul ini tidak termasuk APK dan tidak mengotomasi aplikasi WhatsApp pribadi.
+
 ## Kontrol mengambang
 
 Aktifkan **Kontrol mengambang** dan pilih izinkan pada pengaturan Android. Panel kecil di bagian atas memiliki Play/Pause, Move, X dan progres yang dikonfirmasi. Seret Move untuk menggeser panel di area atas. Saat berpindah ke WhatsApp, antrean dijeda dan panel tersedia untuk handoff singkat. Play membuka kembali Splitter untuk meninjau draf. Panel tidak membaca percakapan aktif, tidak menyentuh WhatsApp, dan tidak mengisi atau mengirim pesan sendiri.
