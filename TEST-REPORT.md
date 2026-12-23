@@ -10,7 +10,7 @@ Checkpoint awal 4c6d46a. Kandidat versionName 1.2 dan versionCode 6 dengan packa
 | Key fixture | **PASS** dibersihkan setelah validasi. Tidak ada key fixture atau APK release fixture yang diunggah |
 | Artifact pasangan debug | Bukti pada run commit kandidat. Keduanya memakai signer debug yang sama dalam satu runner |
 | Instalasi APK, Smart APK Update dan retensi draf di HP | **NOT RUN**. ADB tidak menemukan perangkat Android; tidak ada rilis stabil bertanda tangan resmi |
-| Signing resmi dan lingkungan GitHub | **BLOCKED** sampai pemilik membuat key di perangkat privat dan menyimpan Secrets. GitHub API menolak administrasi environment dengan HTTP 403 untuk koneksi ini |
+| Signing resmi dan lingkungan GitHub | **PASS** pada workflow manual Owner Signing Validation Pair run `51345984570`. Dua APK release ditandatangani dan diverifikasi terhadap fingerprint publik pemilik. Isi arsip terenkripsi belum diverifikasi pada sesi ini |
 | Full Auto Send | **BLOCKED** pada syarat kedua aplikasi, integrasi resmi, dan Rp0. Fallback manual tetap aktif |
 
 ## Pengujian langsung yang masih diperlukan
@@ -28,3 +28,14 @@ GitHub Actions berhasil pada commit 31bf46d. Kedua APK debug diunduh ulang dan l
 - Signing pemilik, installer aktual, dan retensi data di HP tetap belum terverifikasi.
 
 [Run GitHub Actions](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51338776242) · [ZIP pasangan debug dan SHA256SUMS](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51338776242/artifacts/17665855124)
+
+## Bukti signing pemilik
+
+Workflow manual **Owner Signing Validation Pair** berhasil pada commit 9d6ab56. Log langkah build, sign, verify, dan encrypt menunjukkan `PASS: package io.github.wasmartsplitter, versionCode 5 -> 6, signer SHA-256 766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd` untuk kedua APK release.
+
+- Fingerprint publik pemilik: `766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd`
+- Artifact terenkripsi `xms-wa-owner-test-pair-encrypted` ID `17669480869` (kedaluwarsa 2026-12-30). Isinya hanya `xms-wa-owner-test-pair.zip.gpg` dan `SHA256SUMS.encrypted`
+- SHA-256 ciphertext: `adba485636f95f4c9f43d19ab9b6d8e05c5848372399819250df3db9c11b015c` — cocok dengan `SHA256SUMS.encrypted` setelah diunduh ulang
+- Paket GPG memakai AES-256 dengan passphrase; dekripsi dan verifikasi APK plaintext tetap menjadi tugas pemilik. Pemasangan dan upgrade pasangan resmi di HP **NOT RUN**.
+
+[Run workflow](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51345984570) · [Artifact terenkripsi](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51345984570/artifacts/17669480869)

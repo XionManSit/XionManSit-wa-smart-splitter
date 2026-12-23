@@ -1,6 +1,6 @@
 # Laporan keamanan V1.2
 
-**Status release BLOCKED.** Fingerprint release resmi belum tersedia pada sesi ini. Sertifikat debug hanya berlaku sebagai tanda tangan artifact pengujian.
+**Status release BLOCKED.** Fingerprint publik signing resmi sudah tersedia dari environment `official-signing` dan workflow signing pemilik telah sukses, tetapi isi arsip resmi belum diverifikasi dan uji perangkat belum dijalankan. Sertifikat debug hanya berlaku sebagai tanda tangan artifact pengujian.
 
 - Identitas dan tujuan chat berasal dari OfficialIdentity.java. URL kontak tanpa parameter teks. Metadata update tidak dapat mengubah identitas.
 - Kunci AES-GCM dibuat per pemasangan di Android Keystore. Draf tersimpan di file privat yang diganti secara atomik dan tidak ikut backup. Uji Keystore dan pemulihan paksa pada HP masih diperlukan.
@@ -10,12 +10,14 @@
 - Release unsigned lolos build R8 dan resource shrinking. Mapping tetap di direktori build. Workflow debug tidak meminta atau memublikasikan keystore release.
 - Overlay memakai SYSTEM_ALERT_WINDOW dengan persetujuan Android serta pilihan pengguna. Tidak ada Accessibility Service, pemantauan aplikasi lain, atau injeksi input. Selama handoff, antrean dijeda karena percakapan tidak bisa diverifikasi. Play mengembalikan pengguna ke Splitter. Panel di area atas, tidak tampil pada layar terkunci saat pemeriksaan, dan kedaluwarsa setelah maksimal 45 detik. Tanpa izin, kontrol dalam aplikasi tetap tersedia. Verifikasi peletakan terhadap UI WhatsApp dan perilaku dialog sistem masih menunggu perangkat fisik.
 
-Pemilik perlu menyediakan fingerprint sertifikat publik SHA-256 dan menentukan jalur signing resmi. Jangan kirim private key, password, atau token melalui chat, repo, laporan atau ZIP. Generator metadata memerlukan APK yang sudah ditandatangani. Uji update serta retensi data memakai dua APK resmi yang kompatibel.
+Fingerprint sertifikat publik SHA-256 dan jalur signing resmi sudah ditetapkan pemilik melalui environment `official-signing`. Jangan kirim private key, password, atau token melalui chat, repo, laporan atau ZIP. Generator metadata memerlukan APK yang sudah ditandatangani. Uji update serta retensi data memakai dua APK resmi yang kompatibel.
 
 
-Pemeriksaan pasangan APK menolak signer yang berbeda. Streaming update memeriksa ukuran, SHA-256 dan pembatalan melalui helper yang sama dengan runtime. Uji fixture tidak mengizinkan pemasangan otomatis dan tidak mengganti pin resmi. Pemeriksaan signing resmi belum dapat dilanjutkan sampai pemilik memilih key resmi lama atau menyetujui pembuatan key baru. [Panduan signing](SIGNING.md)
+Pemeriksaan pasangan APK menolak signer yang berbeda. Streaming update memeriksa ukuran, SHA-256 dan pembatalan melalui helper yang sama dengan runtime. Uji fixture tidak mengizinkan pemasangan otomatis dan tidak mengganti pin resmi. Pemeriksaan signing resmi dilanjutkan setelah pemilik menyetujui pembuatan key baru dan menyimpan Secrets di environment `official-signing`. [Panduan signing](SIGNING.md)
 
-Pasangan APK dari GitHub Actions telah diunduh ulang. Kedua APK cocok dengan SHA256SUMS dan signer debug yang sama. APK dengan signer debug lain ditolak pada validator pasangan lokal. Workflow resmi tersedia, tetapi key resmi belum dibuat di perangkat pemilik dan fingerprint belum diterima. Persetujuan pembuatan sudah diberikan. Validasi serta pemasangan melalui updater di perangkat masih NOT RUN.
+Pasangan APK debug dari GitHub Actions telah diunduh ulang. Kedua APK cocok dengan SHA256SUMS dan signer debug yang sama. APK dengan signer debug lain ditolak pada validator pasangan lokal. Validasi serta pemasangan melalui updater di perangkat masih NOT RUN.
+
+Workflow manual **Owner Signing Validation Pair** run `51345984570` selesai sukses dan memverifikasi kedua APK release terhadap fingerprint publik pemilik `766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd` untuk package `io.github.wasmartsplitter` versionCode 5 → 6. Artifact publik hanya berisi arsip GPG AES-256 `xms-wa-owner-test-pair.zip.gpg` beserta `SHA256SUMS.encrypted`. Checksum ciphertext setelah unduhan ulang cocok: `adba485636f95f4c9f43d19ab9b6d8e05c5848372399819250df3db9c11b015c`. Isi arsip belum didekripsi atau diverifikasi pada sesi ini; passphrase dipegang pemilik. Pemasangan, Signature Guard, dan updater di HP tetap NOT RUN. Belum ada GitHub Release atau metadata update live.
 
 
 - Overlay dibersihkan segera pada ACTION_SCREEN_OFF. Kontrol menolak sentuhan dari jendela yang tertutup oleh overlay lain. Dialog izin overlay, dialog update, dan dialog keamanan meminta Android 12+ menyembunyikan overlay tambahan. Pengujian sistem pada HP masih diperlukan, khususnya perilaku ROM Android 8–11.

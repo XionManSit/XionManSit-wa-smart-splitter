@@ -2,6 +2,8 @@
 
 Pemilik mengonfirmasi belum ada signing key resmi dan menyetujui key baru di bawah kendalinya. Buat key di terminal privat milik pemilik. Workspace pengembangan bersama tidak dipakai untuk menyimpan private key resmi. Jangan kirim file keystore, password, atau private key melalui chat, source, log, atau artifact.
 
+Status: key resmi sudah dibuat pemilik dan environment `official-signing` sudah terisi. Workflow **Owner Signing Validation Pair** run `51345984570` selesai sukses dan memverifikasi kedua APK uji terhadap fingerprint publik `766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd`. Panduan di bawah tetap berlaku untuk pencadangan, rotasi key, dan validasi ulang. Isi arsip terenkripsi belum diverifikasi pada sesi ini.
+
 ## 1. Buat key dan cadangan di perangkat pemilik
 
 Dari Linux dengan JDK, OpenSSL, Git dan Bash, jalankan skrip secara interaktif. Gunakan direktori baru dan privat di luar semua repo.
