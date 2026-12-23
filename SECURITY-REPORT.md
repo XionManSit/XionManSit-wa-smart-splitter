@@ -29,3 +29,16 @@ Validasi lokal dengan key fixture terpisah membuktikan skrip dapat menandatangan
 Koneksi GitHub kini dapat membaca source, menyimpan commit, dan environment `official-signing` sudah dipakai untuk workflow validasi signing yang berhasil (run `51345984570`). Jangan pernah menaruh private key, password, atau token di chat, repo, laporan, maupun ZIP. APK developer-contact tetap mengarah ke https://wa.me/6285815190050. Tidak ada perubahan identitas.
 
 Verifikasi ulang artifact kandidat versionCode 6 membuktikan SHA-256 dan tanda tangan kedua APK debug. Satu byte DEX diubah pada salinan pengujian, lalu apksigner menolak salinan tersebut karena digest mismatch. APK asli tetap valid. Ini adalah bukti host; perilaku Signature Guard dan installer pada HP masih NOT RUN.
+
+## Arsip kandidat V1.2.1: lokasi secret, dekripsi, dan penggantian passphrase (24 Des 2026)
+
+`XMS_RELEASE_PAIR_PASSPHRASE` berada di **environment** `official-signing` (Settings → Environments → official-signing → Secrets), bukan di Settings → Secrets repo; scope repo hanya punya `XMS_RELEASE_CERT_SHA256` (variabel `vars.XMS_RELEASE_CERT_SHA256` untuk pin signer). Workflow membaca secret environment saat runtime, memvalidasi 64 karakter hex, lalu mengenkripsi AES-256/SHA-512 dengan `printf '%s\n'`. Artifact run `51457034290` (ciphertext `71fd320f74b8b69554652a8e0f8980087cf5d85d0e1408a94a5ef6f4a085dbb5`) lulus; error "Bad session key" berarti passphrase yang dipakai dekripsi **tidak sama** dengan nilai secret sekarang (bukan korupsi — SHA256 ciphertext PASS), dan GitHub tidak dapat menampilkan nilai secret.
+
+Perintah dekripsi tanpa trailing newline (hindari kegagalan `echo`):
+
+    printf '%s' 'PASSPHRASE' | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 -d xms-wa-owner-test-pair.zip.gpg > pair.zip
+    sha256sum -c SHA256SUMS.encrypted
+    unzip -q pair.zip -d pair
+    bash scripts/verify-apk-pair.sh "$ANDROID_HOME/build-tools/35.0.0" pair/XMS-WA-Smart-baseline.apk pair/XMS-WA-Smart-V1.2.1.apk
+
+Jika tetap "Bad session key": Settings → Environments → official-signing → ubah secret `XMS_RELEASE_PAIR_PASSPHRASE` menjadi passphrase baru 64 hex (mis. `openssl rand -hex 32`) → Save → jalankan ulang workflow Owner Signing Validation Pair. Run berikut mengenkripsi ulang pasangan v6 → v7 dengan secret baru; verifikasi ulang artifact baru (fingerprint `766938cd…c3bd`, versionCode 6 → 7, package `io.github.wasmartsplitter`) sebelum uji perangkat. Keystore, password store/key, dan package ID tidak berubah; rilis resmi tetap ditunggu persetujuan pemilik.
