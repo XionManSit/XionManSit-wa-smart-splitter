@@ -18,3 +18,13 @@ Checkpoint awal 4c6d46a. Kandidat versionName 1.2 dan versionCode 6 dengan packa
 Pada HP uji, pasang dua APK dari ZIP yang sama menurut urutan versionCode. Buat draf dan checkpoint sintetis pada APK dasar sebelum memasang kandidat. Bandingkan isi, nomor, progres dan jeda setelah upgrade. Pada kandidat, uji izin overlay ditolak/dicabut, handoff ke WhatsApp dan WhatsApp Business, Play/Pause/Move/X, progres terkonfirmasi, layar mati saat handoff, serta dialog keamanan. Gunakan chat yang penerimanya setuju. Uji updater resmi lagi lewat APK yang bersigner pemilik setelah sumber rilis stabil tersedia. Jangan hapus aplikasi lama untuk melewati signer mismatch.
 
 [Riwayat build GitHub Actions](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/workflows/android-debug.yml)
+
+## Bukti build kandidat
+
+GitHub Actions berhasil pada commit 31bf46d. Kedua APK debug diunduh ulang dan lolos SHA256SUMS, package ID, versionCode 5 → 6, dan pemeriksaan signer yang sama. Android Build Tools menolak APK fixture yang satu byte DEX-nya diubah dengan SHA-256 digest mismatch. APK kandidat berisi izin overlay, izin perlindungan dialog, dan URL kontak developer yang disetujui.
+
+- SHA-256 kandidat: `4cfdd7688984a6bba6ea0c1a120adbb3a9907784eb38730d35e8794df2cd0221`
+- Fingerprint signer **debug** pasangan ini: `777806f7058bb947317c213faba8eb4c2239434a0f14b28aef916dfba8270020`
+- Signing pemilik, installer aktual, dan retensi data di HP tetap belum terverifikasi.
+
+[Run GitHub Actions](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51338776242) · [ZIP pasangan debug dan SHA256SUMS](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51338776242/artifacts/17665855124)
