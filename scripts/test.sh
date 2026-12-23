@@ -7,6 +7,8 @@ src=app/src/main/java/io/github/wasmartsplitter
 javac --release 17 -encoding UTF-8 -d "$scratch" \
   "$src/MessageQueue.java" "$src/PhoneNumber.java" \
   "$src/OfficialIdentity.java" "$src/UpdatePolicy.java" "$src/UpdatePayload.java" \
-  "$src/FloatingPolicy.java" tests/QueueChecks.java tests/BlockerChecks.java
+  "$src/FloatingPolicy.java" "$src/AccessibilityPolicy.java" \
+  tests/QueueChecks.java tests/BlockerChecks.java tests/AccessibilityChecks.java
 java -cp "$scratch" io.github.wasmartsplitter.QueueChecks
 java -cp "$scratch" io.github.wasmartsplitter.BlockerChecks "$@"
+java -cp "$scratch" io.github.wasmartsplitter.AccessibilityChecks

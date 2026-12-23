@@ -15,11 +15,15 @@ Full Auto Send melalui aplikasi WhatsApp pada HP tetap **BLOCKED**. [Click to Ch
 
 ## Kontrol mengambang
 
-Aktifkan **Kontrol mengambang** dan pilih izinkan pada pengaturan Android. Panel kecil di bagian atas memiliki Play/Pause, Move, X dan progres yang dikonfirmasi. Seret Move untuk menggeser panel di area atas. Saat berpindah ke WhatsApp, antrean dijeda dan panel tersedia untuk handoff singkat. Play membuka kembali Splitter untuk meninjau draf. Panel tidak membaca percakapan aktif, tidak menyentuh WhatsApp, dan tidak mengisi atau mengirim pesan sendiri.
+Aktifkan **Kontrol mengambang** dan pilih izinkan pada pengaturan Android. Panel kecil di bagian atas memiliki Play/Pause, Move, X dan progres yang dikonfirmasi. Seret Move untuk menggeser panel di area atas. Saat berpindah ke WhatsApp, antrean dijeda dan panel tersedia untuk handoff singkat. Play membuka kembali Splitter untuk meninjau draf. Panel tidak membaca percakapan aktif, tidak mengisi atau mengirim pesan sendiri.
+
+## Navigasi aksesibilitas opsional
+
+Centang **Navigasi aksesibilitas (opsional)** lalu aktifkan layanan `XMS WA Smart Navigation` di pengaturan Android. Saat panel berada di atas WhatsApp, tombol **Kembali** memanggil aksi navigasi Kembali Android agar Anda kembali ke XMS WA Smart setelah menekan **Kirim** sendiri. Layanan hanya menerima nama paket jendela aktif untuk `com.whatsapp`, `com.whatsapp.w4b`, dan aplikasi ini; `canRetrieveWindowContent` dimatikan sehingga tidak ada pembacaan percakapan, tidak ada pengambilan data sensitif, dan tidak ada penekanan Kirim otomatis. Tombol Play/Pause/Stop tetap dikontrol pengguna. Uji manual layanan ini di HP masih **NOT RUN** dan bukan syarat untuk memakai aplikasi tanpa aksesibilitas.
 
 ## Penyimpanan dan izin
 
-Draf dan checkpoint memakai penyimpanan privat tanpa backup. Android Keystore memegang kunci AES-GCM. Hapus pesan lewat ikon tempat sampah atau hapus draf melalui **Hapus data lokal**. Pemilih kontak Android membatasi akses ke nomor terpilih. Tidak ada iklan, pelacakan, server draf, atau aksesibilitas untuk menekan Kirim.
+Draf dan checkpoint memakai penyimpanan privat tanpa backup. Android Keystore memegang kunci AES-GCM. Hapus pesan lewat ikon tempat sampah atau hapus draf melalui **Hapus data lokal**. Pemilih kontak Android membatasi akses ke nomor terpilih. Tidak ada iklan, pelacakan, server draf, atau aksesibilitas untuk membaca percakapan maupun menekan Kirim.
 
 Internet digunakan oleh pemeriksa rilis. Status jaringan digunakan saat membuka draf. Android 13+ dapat meminta izin notifikasi saat antrean pertama selesai. Getaran mengikuti kanal Android. Izin pemasangan dari sumber ini hanya digunakan setelah verifikasi APK resmi dan tindakan pengguna.
 
@@ -48,3 +52,5 @@ Pemilik telah menyetujui key baru yang dibuat di perangkat privatnya. Workflow m
 ## Mandat pengembangan aksesibilitas — disetujui pemilik
 
 Implementasikan Accessibility Service opsional untuk navigasi dan kontrol XMS WA Smart dengan persetujuan pengguna, terintegrasi dengan floating panel Play/Pause/Stop. Pengguna tetap mengonfirmasi dan melakukan pengiriman pesan. Jangan membaca percakapan, mengambil data sensitif, atau menekan Kirim otomatis. Tanpa Cloud API dan tanpa kewajiban ADB. Uji manual di HP, pertahankan bukti PASS sebelumnya. Status: READY untuk implementasi; belum dinyatakan selesai. Jangan merilis APK sebelum validasi dan persetujuan pemilik.
+
+Status implementasi: `XmsAccessibilityService` opsional, konfigurasi `canRetrieveWindowContent=false`, hanya event `TYPE_WINDOW_STATE_CHANGED` untuk paket yang diizinkan, dan tombol Kembali di panel. Tes kebijakan lokal dan build CI akan dilaporkan terpisah; uji manual layanan di HP tetap **NOT RUN**.

@@ -86,4 +86,14 @@
     <string name="floating_permission_explanation">Izinkan tampil di atas aplikasi lain untuk menampilkan kontrol antrean. Anda tetap bisa mengatur antrean di layar utama jika izin ini ditolak.</string>
     <string name="floating_settings">Buka pengaturan</string>
     <string name="floating_settings_unavailable">Pengaturan mengambang tidak tersedia. Gunakan kontrol di layar utama.</string>
+    <string name="floating_back">Kembali ke XMS WA Smart</string>
+    <string name="accessibility_enable">Navigasi aksesibilitas (opsional)</string>
+    <string name="accessibility_permission_pending">Navigasi aksesibilitas · izin belum aktif</string>
+    <string name="accessibility_enabled">Navigasi aksesibilitas · aktif</string>
+    <string name="accessibility_description">Opsional. Setelah Anda mengirim pesan sendiri di WhatsApp, tombol Kembali di panel mengembalikan ke XMS WA Smart. Layanan tidak membaca percakapan dan tidak pernah menekan Kirim.</string>
+    <string name="accessibility_permission_explanation">Aktifkan layanan XMS WA Smart Navigation di pengaturan Android agar tombol Kembali tersedia di panel. Layanan hanya melakukan navigasi Kembali setelah Anda menekan tombol dan tidak membaca percakapan atau mengirim pesan. Anda dapat mematikannya kapan saja.</string>
+    <string name="accessibility_settings">Buka pengaturan</string>
+    <string name="accessibility_settings_unavailable">Pengaturan aksesibilitas tidak tersedia. Navigasi dapat dilakukan dengan tombol Kembali Android.</string>
+    <string name="accessibility_service_label">XMS WA Smart Navigation</string>
+    <string name="accessibility_service_description">Opsional. Hanya tombol Kembali setelah pengguna mengirim pesan secara manual di WhatsApp. Tidak membaca percakapan, tidak mengambil data sensitif, dan tidak pernah menekan Kirim otomatis.</string>
 </resources>

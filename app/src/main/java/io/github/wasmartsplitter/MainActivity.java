@@ -82,7 +82,7 @@ public final class MainActivity extends Activity {
     private Spinner delay;
     private ImageButton updateButton;
     private RadioGroup client;
-    private CheckBox consent, autoDraft, floatingOptIn;
+    private CheckBox consent, autoDraft, floatingOptIn, accessibilityOptIn;
     private ProgressBar progress;
     private TextView normalized, destination, progressText, stageText, preview;
     private Button next, retry, pause, stop, start;
@@ -250,6 +250,7 @@ public final class MainActivity extends Activity {
         foreground = true;
         floatingHandoffUntil = 0;
         updateFloatingPermissionLabel();
+        updateAccessibilityLabel();
         if (hasWindowFocus()) clearDraftHandoff();
         render();
         if (showWelcome) {
@@ -432,6 +433,22 @@ public final class MainActivity extends Activity {
             renderFloating();
         });
         add(timing, floatingOptIn, 6);
+        accessibilityOptIn = new CheckBox(this);
+        accessibilityOptIn.setText(R.string.accessibility_enable);
+        accessibilityOptIn.setTextColor(INK);
+        accessibilityOptIn.setTextSize(14);
+        accessibilityOptIn.setMinHeight(dp(48));
+        accessibilityOptIn.setChecked(XmsAccessibilityService.isOptedIn(this));
+        accessibilityOptIn.setOnCheckedChangeListener((view, checked) -> {
+            if (checked) requestAccessibilityPermission();
+            else {
+                XmsAccessibilityService.setOptIn(this, false);
+                updateAccessibilityLabel();
+                renderFloating();
+            }
+        });
+        add(timing, accessibilityOptIn, 6);
+        add(timing, label(getString(R.string.accessibility_description), 14, MUTED, false), 2);
         consent = new CheckBox(this);
         consent.setText(getString(R.string.consent));
         consent.setTextColor(INK);
@@ -841,6 +858,45 @@ public final class MainActivity extends Activity {
                 ? R.string.floating_permission_pending : R.string.floating_enable);
     }
 
+    private void requestAccessibilityPermission() {
+        if (!XmsAccessibilityService.isEnabled(this)) {
+            AlertDialog dialog = new AlertDialog.Builder(this)
+                    .setMessage(R.string.accessibility_permission_explanation)
+                    .setNegativeButton(R.string.cancel, (prompt, which) -> accessibilityOptIn.setChecked(false))
+                    .setPositiveButton(R.string.accessibility_settings, (prompt, which) -> {
+                        XmsAccessibilityService.setOptIn(this, true);
+                        updateAccessibilityLabel();
+                        renderFloating();
+                        try {
+                            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                        } catch (ActivityNotFoundException e) {
+                            XmsAccessibilityService.setOptIn(this, false);
+                            accessibilityOptIn.setChecked(false);
+                            updateAccessibilityLabel();
+                            renderFloating();
+                            showError(getString(R.string.accessibility_settings_unavailable));
+                        }
+                    }).create();
+            showProtectedDialog(dialog);
+            return;
+        }
+        XmsAccessibilityService.setOptIn(this, true);
+        updateAccessibilityLabel();
+        renderFloating();
+    }
+
+    private void updateAccessibilityLabel() {
+        if (accessibilityOptIn == null) return;
+        boolean optedIn = accessibilityOptIn.isChecked();
+        boolean enabled = XmsAccessibilityService.isEnabled(this);
+        accessibilityOptIn.setText(!optedIn ? R.string.accessibility_enable
+                : enabled ? R.string.accessibility_enabled : R.string.accessibility_permission_pending);
+    }
+
+    private boolean navigationAvailable() {
+        return XmsAccessibilityService.isOptedIn(this) && XmsAccessibilityService.isEnabled(this);
+    }
+
     static void showProtectedDialog(AlertDialog dialog) {
         if (android.os.Build.VERSION.SDK_INT >= 31 && dialog.getWindow() != null) {
             dialog.getWindow().setHideOverlayWindows(true);
@@ -861,11 +917,19 @@ public final class MainActivity extends Activity {
             return;
         }
         if (floating == null) {
-            floating = new FloatingControls(this, getPreferences(0), this::toggleFloating, this::stopQueue);
+            floating = new FloatingControls(this, getPreferences(0), this::toggleFloating, this::stopQueue,
+                    this::navigateBack);
         }
-        if (floating.update(!foreground || queue.isPaused(), queue.confirmed(), queue.messages.size())) {
+        boolean showBack = !foreground && navigationAvailable();
+        if (floating.update(!foreground || queue.isPaused(), queue.confirmed(),
+                queue.messages.size(), showBack)) {
             if (!foreground) timer.postDelayed(floatingTick, Math.min(1_000, floatingHandoffUntil - now));
         }
+    }
+
+    private void navigateBack() {
+        if (!queueActive() || !navigationAvailable()) return;
+        XmsAccessibilityService.requestBack();
     }
 
     private void toggleFloating() {

@@ -13,3 +13,4 @@
 - Kandidat versionCode 6 menambah proteksi overlay saat layar terkunci, penyaring sentuhan tertutup, dialog terlindungi, dan workflow signing manual dengan artifact terenkripsi.
 
 - Cloud API sandbox dihapus atas keputusan pemilik; riwayat commit dipertahankan.
+- Accessibility Service opsional untuk tombol Kembali di floating panel setelah pengguna mengirim manual di WhatsApp; tanpa pembacaan percakapan, tanpa Kirim otomatis, dan uji manual HP belum dilakukan.

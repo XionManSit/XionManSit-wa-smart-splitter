@@ -12,6 +12,7 @@ Checkpoint awal 4c6d46a. Kandidat versionName 1.2 dan versionCode 6 dengan packa
 | Instalasi APK, Smart APK Update dan retensi draf di HP | **NOT RUN**. Pengujian manual HP belum dilakukan; tidak ada rilis stabil bertanda tangan resmi |
 | Signing resmi dan lingkungan GitHub | **PASS** pada workflow manual Owner Signing Validation Pair run `51345984570`. Dua APK release ditandatangani dan diverifikasi terhadap fingerprint publik pemilik. Isi arsip terenkripsi belum diverifikasi pada sesi ini |
 | Full Auto Send | **BLOCKED** pada syarat kedua aplikasi, integrasi resmi, dan Rp0. Fallback manual tetap aktif |
+| Accessibility Service opsional | **NOT RUN di HP**. Implementasi dan tes kebijakan lokal tersedia; build dan lint CI dicatat pada run commit terkait. Tidak membaca percakapan dan tidak menekan Kirim otomatis |
 
 ## Pengujian langsung yang masih diperlukan
 

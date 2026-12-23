@@ -23,13 +23,14 @@ final class FloatingControls {
     private final Context context;
     private final WindowManager windows;
     private final SharedPreferences preferences;
-    private final Runnable toggle, stop;
+    private final Runnable toggle, stop, back;
     private LinearLayout panel;
     private WindowManager.LayoutParams layout;
-    private ImageButton playPause;
+    private ImageButton backButton, playPause;
     private TextView progress;
 
-    FloatingControls(Context base, SharedPreferences preferences, Runnable toggle, Runnable stop) {
+    FloatingControls(Context base, SharedPreferences preferences, Runnable toggle, Runnable stop,
+            Runnable back) {
         WindowManager manager = base.getSystemService(WindowManager.class);
         context = Build.VERSION.SDK_INT >= 30
                 ? base.createDisplayContext(manager.getDefaultDisplay())
@@ -39,10 +40,12 @@ final class FloatingControls {
         this.preferences = preferences;
         this.toggle = toggle;
         this.stop = stop;
+        this.back = back;
     }
 
-    boolean update(boolean paused, int confirmed, int total) {
+    boolean update(boolean paused, int confirmed, int total, boolean showBack) {
         if (panel == null && !attach()) return false;
+        backButton.setVisibility(showBack ? View.VISIBLE : View.GONE);
         playPause.setImageResource(paused ? R.drawable.ic_play : R.drawable.ic_pause);
         playPause.setContentDescription(context.getString(paused ? R.string.resume : R.string.pause_queue));
         progress.setText(context.getString(R.string.floating_progress, confirmed, total));
@@ -77,6 +80,8 @@ final class FloatingControls {
         GradientDrawable background = shape(0xff171511, 14);
         background.setStroke(dp(1), 0xffc19349);
         view.setBackground(background);
+        backButton = addButton(view, R.drawable.ic_back, R.string.floating_back);
+        backButton.setOnClickListener(v -> back.run());
         playPause = addButton(view, R.drawable.ic_play, R.string.resume);
         playPause.setOnClickListener(v -> toggle.run());
 
@@ -178,7 +183,7 @@ final class FloatingControls {
             windows.getDefaultDisplay().getSize(size);
             width = size.x;
         }
-        return width - Math.max(panel == null ? 0 : panel.getWidth(), dp(218));
+        return width - Math.max(panel == null ? 0 : panel.getWidth(), dp(266));
     }
 
     // Keep the panel in the top rail so it stays away from the conversation composer.
