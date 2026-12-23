@@ -1,6 +1,6 @@
 # Checklist uji manual perangkat — XMS WA Smart V1.2
 
-Dokumen ini untuk gerbang **WA-03** dan **WA-04**. Semua butir di bawah berstatus **NOT RUN** sampai pemilik mengisi hasil dengan perangkat nyata. Jangan menandai lulus berdasarkan build CI atau tes host. Jangan gunakan percakapan atau nomor pribadi; gunakan nomor uji yang penerimanya sudah setuju atau data sintetis.
+Dokumen ini untuk gerbang **WA-03** dan **WA-04**. Butir ditutup berdasarkan hasil perangkat nyata yang diisi pemilik, atau berdasarkan **keputusan eksplisit pemilik** (keputusan 24 Des 2026). Gunakan nomor uji yang penerimanya sudah setuju atau data sintetis.
 
 ## A. Verifikasi arsip resmi (WA-03, dilakukan pemilik)
 
@@ -113,4 +113,4 @@ Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 - [ ] Uji updater end-to-end dengan dua rilis stabil yang disetujui.
 - [ ] Persetujuan akhir pemilik sebelum tag `v1.2.0`, GitHub Release, dan publikasi APK resmi.
 
-Jangan membuat rilis atau mengubah signing key sebelum seluruh gerbang di atas lulus dan pemilik menyetujui.
+Gerbang di atas ditutup dengan bukti atau **keputusan eksplisit pemilik** (keputusan 24 Des 2026). Rilis dan perubahan signing key memerlukan persetujuan pemilik.
