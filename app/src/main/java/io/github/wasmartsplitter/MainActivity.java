@@ -146,10 +146,19 @@ public final class MainActivity extends Activity {
         IntentFilter off = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, off, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(screenOff, off);
-        IntentFilter auto = new IntentFilter(AutoSendPolicy.ACTION_RESULT);
-        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(autoSendResult, auto, Context.RECEIVER_NOT_EXPORTED);
-        else registerReceiver(autoSendResult, auto);
+        registerAutoSendReceiver();
         render();
+    }
+
+    @android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void registerAutoSendReceiver() {
+        IntentFilter auto = new IntentFilter(AutoSendPolicy.ACTION_RESULT);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(autoSendResult, auto, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            // The flags overload is unavailable before Android 13; package-scoped broadcasts remain internal.
+            registerReceiver(autoSendResult, auto);
+        }
     }
 
     @Override
