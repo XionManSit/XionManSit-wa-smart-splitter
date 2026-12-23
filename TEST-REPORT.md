@@ -41,3 +41,5 @@ Workflow manual **Owner Signing Validation Pair** berhasil pada commit 9d6ab56. 
 - Paket GPG memakai AES-256 dengan passphrase; dekripsi dan verifikasi APK plaintext tetap menjadi tugas pemilik. Pemasangan dan upgrade pasangan resmi di HP **NOT RUN**.
 
 [Run workflow](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51345984570) · [Artifact terenkripsi](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51345984570/artifacts/17669480869)
+
+Keputusan pemilik: pengembangan Cloud API/sandbox dihentikan dan dikeluarkan dari cakupan. Full Auto Send tetap BLOCKED; pengiriman manual dipertahankan.
