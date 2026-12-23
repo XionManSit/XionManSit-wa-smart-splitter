@@ -16,3 +16,22 @@ Baseline mandat 6fc5875. Instruksi langsung pemilik 24 Des 2026 ("aktifkan full 
 | WA-10 | Full Auto Send opt-in tanpa konfirmasi per pesan (instruksi pemilik 24 Des 2026) | PASS CI (commit `7681eb3`, run `51443774212`: 74 Full Auto Send, 22 aksesibilitas, 87 queue, 20 blocker, lintDebug, assembleDebug, pasangan APK debug v5→v6; uji manual HP NOT RUN) |
 
 Keputusan pemilik 24 Des 2026 (sesi chat): blok **Aturan** yang sebelumnya tercatat di sini **ditarik**. Teks aturan lama tetap tersedia pada riwayat git (commit sebelum `penarikan ini`). Instruksi langsung pemilik terkini berlaku sebagai mandat. Perilaku aplikasi tidak berubah karena penarikan ini.
+
+## Mandat V1.2.1 — Smart Minimalist Edition (24 Des 2026, sesi chat)
+
+**Deklarasi pemilik 24 Des 2026:** Full Auto Send V1.2 telah diuji pemilik di HP dan pengiriman otomatis bekerja (deklarasi pemilik; output perangkat tidak direkam dalam sesi).
+
+Mandat: lanjutkan dari source terbaru; V1.2.1 versionCode 7; package ID dan signing resmi dipertahankan; UI minimalis hijau gelap + aksen emas; Smart Floating Direct Control (Mulai/Play tanpa membuka halaman utama); Smart Failed Message dengan status internal (menunggu/diproses/berhasil-UI/gagal terkonfirmasi/tidak pasti/dihentikan); Smart Completion; Smart Settings; Hapus Data Lokal dengan pengaman antrean aktif; mesin Full Auto Send, updater, dan identitas developer dipertahankan; optimasi RAM/CPU/baterai/APK; pengujian wajib terhadap perubahan; larangan rilis/mengubah stabil V1.2 tanpa persetujuan pemilik; kandidat metadata tidak menggantikan metadata stabil.
+
+| ID | Mandat V1.2.1 | Status |
+|---|---|---|
+| WA-11 | Naik versi 1.2.1, versionCode 7, kompatibilitas package + signing resmi | PENDING |
+| WA-12 | Smart Minimalist UI: hijau gelap + aksen emas, ikon profesional, teks ringkas, footer UN dev · XionManSit kecil kiri bawah | PENDING |
+| WA-13 | Smart Floating Direct Control: Mulai sembunyikan halaman utama dan buka WhatsApp; Play lanjut dari checkpoint tanpa membuka halaman utama; floating hanya Play/Pause, Move, Progres, X | PENDING |
+| WA-14 | Smart Failed Message: tombol Pesan Gagal (n) di halaman utama, daftar pesan gagal (urutan, isi, alasan), kirim ulang dengan konfirmasi, tanpa mengulang yang berhasil/tidak pasti | PENDING |
+| WA-15 | Smart Completion: ringkasan berhasil/gagal/tidak pasti/tersisa + notifikasi sesuai izin, tanpa memaksa membuka halaman utama | PENDING |
+| WA-16 | Smart Settings: halaman pengaturan minimalis (status aksesibilitas, FAS, floating, Smart Update, Hapus Data Lokal, versi, identitas) | PENDING |
+| WA-17 | Smart Local Data Clear: hapus nomor/draf/antrean/gagal/checkpoint dengan konfirmasi dan nonaktif saat antrean aktif | PENDING |
+| WA-18 | Kandidat: APK resmi terenkripsi pasangan v6→v7, metadata kandidat, SHA256SUMS, dokumen (CHANGELOG/TEST-REPORT/SECURITY-REPORT/laporan kompatibilitas/laporan sisa) | PENDING |
+
+Uji perangkat fisik tetap hanya oleh pemilik; agen mencatat hasil yang dilaporkan dan tidak mengisi PASS tanpa bukti.
