@@ -106,6 +106,24 @@ Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 
 Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
 
+## Lampiran — uji perangkat V1.2.1 Smart Minimalist Edition (24 Des 2026, dari mandat chat)
+
+Ditemukan oleh pemilik: Full Auto Send V1.2 bekerja di HP (deklarasi pemilik; output tidak direkam). Butir buta untuk V1.2.1:
+
+- [ ] Instal V1.2.1 di atas V1.2 (versionCode 6 → 7) tanpa uninstall; verifikasi draf, nomor, jeda, checkpoint, daftar, dan checkpoint pengiriman tetap ada.
+- [ ] Tampilan halaman utama: judul, versi V1.2.1, ikon Smart Update, gear pengaturan, pilihan WA/WA Business, nomor, pemilih kontak, kolom tempel, penghitung pesan, tombol hapus, jeda 1/2/3/5, Full Auto Send, kontrol mengambang, Mulai, Pesan Gagal, footer UN dev · XionManSit kecil kiri bawah.
+- [ ] Mulai langsung menuju WhatsApp; halaman utama tidak tampil; panel floating di atas WhatsApp hanya Play/Pause, Move, Progres, X.
+- [ ] Play lanjut dari checkpoint terakhir tanpa membuka halaman utama; Pause menjeda tanpa pindah aplikasi; Move menggeser tanpa menutupi kontrol WhatsApp; Progres menampilkan diproses/total; X menghentikan + menyimpan checkpoint + menutup panel.
+- [ ] Sesi tidak valid (layar terkunci/persetujuan dicabut) → otomatisasi berhenti dengan konfirmasi yang diperlukan.
+- [ ] Kirim ulang pesan gagal (konfirmasi) membuka draf; pesan tidak pasti tidak diulang otomatis; pesan yang berhasil tidak diulang.
+- [ ] Smart Completion: ringkasan berhasil/gagal/tidak pasti/tersisa, notifikasi sesuai izin, tanpa memaksa membuka halaman utama saat pengguna di WhatsApp.
+- [ ] Hapus Data Lokal: konfirmasi, dinonaktifkan saat antrean aktif, tidak menghapus akun WhatsApp/kontak/percakapan atau data aplikasi lain; penanganan signing identitas tetap.
+- [ ] Smart Update: deteksi rilis berikutnya, verifikasi SHA-256/ukuran/package/versionCode/sertifikat, tidak memasang saat antrean aktif, data pengguna dipertahankan pada update kompatibel.
+- [ ] Android Lint lulus, build APK kandidat, dan keamanan signing (passphrase keystore tidak pernah keluar).
+- [ ] Metrik prestasi (RAM/CPU/baterai/APK size) bila diinginkan pemilik.
+
+Hasil: `NOT RUN` / `PASS` / `FAIL` — catatan:
+
 ## I. Gerbang rilis
 
 - [x] WA-03 **PASS** (deklarasi pemilik 24 Des 2026 + verifikasi checksum ciphertext independen oleh agen); WA-04 ditutup dengan **keputusan eksplisit pemilik** 24 Des 2026 tanpa uji manual HP — butir checklist tetap NOT RUN, risiko ditanggung pemilik.
