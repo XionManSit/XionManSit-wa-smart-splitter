@@ -1,0 +1,108 @@
+name: Upload V1.2.1 to private repo
+
+# One-off delivery: manual dispatch only. Builds and signs the V1.2.1 candidate
+# with the owner keystore, verifies the v6 -> v7 pair, then uploads ONLY the
+# signed APK and SHA256SUMS (unencrypted) to XionManSit/xms-v121-private.
+# No release, tag, or Smart Update changes.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xms-private-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.repository == 'XionManSit/XionManSit-wa-smart-splitter' && github.ref == 'refs/heads/main' && github.actor == 'XionManSit' && github.triggering_actor == 'XionManSit'
+    environment: official-signing
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platforms;android-36 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Build, sign, and verify pair
+        env:
+          ORG_GRADLE_PROJECT_xmsOfficialCertSha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
+          XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
+          XMS_RELEASE_STORE_PASSWORD: ${{ secrets.XMS_RELEASE_STORE_PASSWORD }}
+          XMS_RELEASE_KEY_PASSWORD: ${{ secrets.XMS_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ./gradlew --no-daemon :app:lintDebug :app:assembleRelease
+          upload="$RUNNER_TEMP/xms-wa-upload"
+          mkdir -p "$upload"
+          export XMS_RELEASE_KEYSTORE="$upload/owner.p12"
+          printf '%s' "$XMS_RELEASE_KEYSTORE_B64" | base64 --decode > "$XMS_RELEASE_KEYSTORE"
+          unset XMS_RELEASE_KEYSTORE_B64 XMS_RELEASE_STORE_PASSWORD XMS_RELEASE_KEY_PASSWORD
+          sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
+          bash scripts/sign-release-apk.sh "$sdk_tools" app/build/outputs/apk/release/app-release-unsigned.apk "$upload/XMS-WA-Smart-V1.2.1.apk"
+          mkdir -p "$RUNNER_TEMP/xms-wa-baseline"
+          git archive v1.2.0 | tar -x -C "$RUNNER_TEMP/xms-wa-baseline"
+          cd "$RUNNER_TEMP/xms-wa-baseline"
+          ./gradlew --no-daemon :app:assembleRelease
+          bash scripts/sign-release-apk.sh "$sdk_tools" app/build/outputs/apk/release/app-release-unsigned.apk "$upload/XMS-WA-Smart-baseline.apk"
+          bash scripts/verify-apk-pair.sh "$sdk_tools" "$upload/XMS-WA-Smart-baseline.apk" "$upload/XMS-WA-Smart-V1.2.1.apk"
+          cd "$upload"
+          sha256sum XMS-WA-Smart-V1.2.1.apk > SHA256SUMS
+          echo "--- SHA256SUMS ---"
+          cat SHA256SUMS
+      - name: Push APK and SHA256SUMS to private repo
+        env:
+          XMS_PRIVATE_PUSH_TOKEN: ${{ secrets.XMS_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/xms-wa-push.XXXXXXXX")"
+          trap 'rm -rf -- "$work"' EXIT
+          printf 'protocol=https\nhost=github.com\nusername=x-access-token\npassword=%s\n' "$XMS_PRIVATE_PUSH_TOKEN" > "$work/creds"
+          chmod 600 "$work/creds"
+          git -c credential.helper="store --file=$work/creds" clone https://github.com/XionManSit/xms-v121-private.git "$work/repo"
+          cd "$work/repo"
+          git checkout -B main
+          cp "$RUNNER_TEMP/xms-wa-upload/XMS-WA-Smart-V1.2.1.apk" .
+          cp "$RUNNER_TEMP/xms-wa-upload/SHA256SUMS" .
+          git config user.name "XMS WA Smart"
+          git config user.email "xms-wa-smart@users.noreply.github.com"
+          git add XMS-WA-Smart-V1.2.1.apk SHA256SUMS
+          git commit -m "Add XMS WA Smart V1.2.1 signed candidate and SHA256SUMS" || true
+          git push origin main
+      - name: Verify uploaded files in private repo
+        env:
+          XMS_PRIVATE_PUSH_TOKEN: ${{ secrets.XMS_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/xms-wa-verify.XXXXXXXX")"
+          trap 'rm -rf -- "$work"' EXIT
+          printf 'protocol=https\nhost=github.com\nusername=x-access-token\npassword=%s\n' "$XMS_PRIVATE_PUSH_TOKEN" > "$work/creds"
+          chmod 600 "$work/creds"
+          git -c credential.helper="store --file=$work/creds" clone https://github.com/XionManSit/xms-v121-private.git "$work/repo"
+          cd "$work/repo"
+          sha256sum -c SHA256SUMS
+          sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$sdk_tools/apksigner" verify --print-certs XMS-WA-Smart-V1.2.1.apk | grep -E "Signer #1|certificate SHA-256"
+          "$sdk_tools/aapt2" dump badging XMS-WA-Smart-V1.2.1.apk | grep -E "^package:"
+          echo "PASS: uploaded APK matches SHA256SUMS and carries the official V1.2.1 signature"
+          {
+            echo "### Private upload complete"
+            echo ""
+            echo "- APK: \`XMS-WA-Smart-V1.2.1.apk\`"
+            echo "- SHA256: \`$(cut -d' ' -f1 SHA256SUMS)\`"
+            echo "- Download: https://github.com/XionManSit/xms-v121-private/blob/main/XMS-WA-Smart-V1.2.1.apk"
+          } >> "$GITHUB_STEP_SUMMARY"
