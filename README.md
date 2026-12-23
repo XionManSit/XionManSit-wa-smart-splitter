@@ -44,3 +44,7 @@ Artifact yang sama menyediakan APK dasar versionCode 5 dan kandidat versionCode 
 ## Signing resmi
 
 Pemilik telah menyetujui key baru yang dibuat di perangkat privatnya. Workflow manual Owner Signing Validation Pair menerima key melalui Environment Secrets, lalu mengunggah hanya pasangan APK terenkripsi. Debug tetap memakai signer debug dan updater resmi diblokir pada debug. [Prosedur pemilik](SIGNING.md)
+
+## Mandat pengembangan aksesibilitas — disetujui pemilik
+
+Implementasikan Accessibility Service opsional untuk navigasi dan kontrol XMS WA Smart dengan persetujuan pengguna, terintegrasi dengan floating panel Play/Pause/Stop. Pengguna tetap mengonfirmasi dan melakukan pengiriman pesan. Jangan membaca percakapan, mengambil data sensitif, atau menekan Kirim otomatis. Tanpa Cloud API dan tanpa kewajiban ADB. Uji manual di HP, pertahankan bukti PASS sebelumnya. Status: READY untuk implementasi; belum dinyatakan selesai. Jangan merilis APK sebelum validasi dan persetujuan pemilik.
