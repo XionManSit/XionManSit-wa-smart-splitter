@@ -1,4 +1,0 @@
-XMS: pesan uji pertama.
-
-XMS: pesan uji kedua.
-XMS: pesan uji kedua.
