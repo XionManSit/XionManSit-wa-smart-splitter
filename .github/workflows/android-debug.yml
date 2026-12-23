@@ -33,7 +33,10 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Siapkan Android SDK
-        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platforms;android-36 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: 'false'
       - name: Uji logika
         run: bash scripts/test.sh
       - name: Build APK debug

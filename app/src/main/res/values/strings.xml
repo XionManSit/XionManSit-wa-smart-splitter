@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="id">
     <string name="app_name">WA Smart Splitter</string>
     <string name="open_error">Draf tidak dapat dibuka di %1$s. Periksa pemasangan aplikasi dan coba lagi.</string>
     <string name="oversized_message">Pesan %1$d terlalu panjang untuk draf tautan. Pecah menjadi beberapa baris.</string>
