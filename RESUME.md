@@ -1,9 +1,8 @@
-# RESUME — XMS Smart V1.2.3
+# RESUME — Smart Universal Update System V1
 
-Checkpoint terakhir: commit `cda7204` di branch `candidate/v1.2.3` (basis spec `6566792`, main `5f57798` tidak diubah).
+Checkpoint: `main` `a9afb97` (workflow universal + orchestrator, private-upload-v123 dihapus), kandidat `4854bb8` (V1.2.3 app/docs).
 
-- Kode: label/ikon/indikator/bubble/jeda versi 1.2.3 selesai; uji host 363 PASS (`bash scripts/test.sh`, JDK 17); CI debug+protection PASS run `51563050688` (`d8daf73`).
-- File kunci: `BubbleView.java`, `BubbleMath.java`, `FloatingControls.java` (baru), `MainActivity.java` (DELAYS, styleClientChoice, clamp draf), `ic_launcher.xml`, `ic_check.xml`, `strings.xml`, `app/build.gradle` (9/1.2.3), `tests/BubbleChecks.java`, `scripts/test.sh`, `.github/workflows/private-upload-v123.yml`.
-- BLOCKED: upload kandidat bertanda pemilik (workflow harus ada di branch default; main dilarang diubah mandat).
-- Berikutnya: lihat NEXT.md — unblock upload, uji HP pemilik, keputusan rilis.
-- Jangan merge ke main tanpa persetujuan; jangan rilis tanpa persetujuan.
+- Sistem: `universal-upload.yml` (reusable: build tanpa secrets → sign/upload di environment official-signing) + `upload-candidate.yml` (orchestrator dispatch dari main). Run penuh `51580191777` SUCCESS; SHA256 `f747dac7adaddeb17e218a2059c23a5f6b996073b5a80ba378f10155f7ea9fb7`; diunggah/terverifikasi di repo privat `v1.2.3/`.
+- Config: repo variable publik `XMS_RELEASE_CERT_SHA256` (pin untuk build), secrets keystore/token hanya di job terlindungi, environment `official-signing` (policy: main only) tidak diubah.
+- Berikutnya: lihat NEXT.md (pakai sistem ini untuk versi berikutnya; uji HP; keputusan rilis terpisah).
+- Jangan merge source kandidat ke main; jangan ubah Smart Update produksi; jangan rilis tanpa persetujuan.

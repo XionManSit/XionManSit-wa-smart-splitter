@@ -1,4 +1,19 @@
 
+# PROGRESS — Smart Universal Update System V1
+
+## Selesai (24 Des 2026)
+- [x] Workflow reusable `universal-upload.yml` + orchestrator `upload-candidate.yml` di `main`; menggantikan workflow per-versi (V1.2.3 dihapus dari `main`).
+- [x] Build tanpa secrets → sign/upload terlindungi (environment `official-signing`), artefak saja, kode kandidat tidak berjalan di job ber-secret.
+- [x] Deteksi versi otomatis, nama APK `XMS-Smart-V{versionName}.apk`, pasangan baseline+1, pin cert, mapping protection, SHA256, upload ke folder versi repo privat, verifikasi ulang.
+- [x] Run penuh `51580191777` SUCCESS (V1.2.3/9, SHA256 `f747dac7…b7`); dry run `51574588490` SUCCESS.
+- [x] Repo variable publik `XMS_RELEASE_CERT_SHA256` untuk penanaman pin saat build; environment signing tidak diubah.
+- [x] Dokumen diperbarui; checkpoint dibuat.
+
+## Catatan
+- Run per-versi lama (`private-upload-v123.yml`, SHA `57556754…`) tidak dipakai lagi; diganti sistem universal.
+- Uji HP fisik tetap NOT RUN; tidak ada rilis resmi; Smart Update produksi tidak diubah.
+
+
 # PROGRESS — XMS Smart V1.2.3 (Ultra Minimalist Edition)
 
 ## Status mandat

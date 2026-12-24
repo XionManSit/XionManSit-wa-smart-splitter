@@ -1,4 +1,16 @@
 
+## Smart Universal Update System V1 (24 Des 2026, `main` `a9afb97`+`2d00330`+`a2efacc`, kandidat `4854bb8`)
+
+- Sistem permanen: `universal-upload.yml` (reusable, `workflow_call`) + `upload-candidate.yml` (orchestrator `workflow_dispatch` dari `main`). Workflow per-versi `private-upload-v123.yml` dihapus dari `main`; V1.2.2 historis tetap.
+- Model keamanan: job `build` (tanpa secrets; hanya pin sertifikat publik sebagai repo variable `XMS_RELEASE_CERT_SHA256` untuk menanam `OFFICIAL_CERT_SHA256` di dex) → job `sign-upload` (`environment: official-signing`, pemilik/main, least privilege `contents: read`) yang hanya memproses artefak (zipalign/apksigner/git push), TIDAK menjalankan kode kandidat dengan kunci/token. Baseline di-build tanpa secrets, ditandatangani di job terlindungi.
+- Validasi permanen: deteksi versionName/versionCode dari `app/build.gradle`, nama APK `XMS-Smart-V{versionName}.apk`, folder `v{versionName}` di repo privat, pasangan baseline+1, pin sertifikat, mapping tidak dibundel, sha256sum -c, verifikasi ulang setelah upload.
+- Run penuh pertama `51580191777` SUCCESS: build tanpa secrets → sign/upload terlindungi; PASS pair V1.2.2 (v8) -> V1.2.3 (v9); PASS tanda tangan dengan fingerprint pemilik `766938cd…c3bd`; PASS mapping tidak dibundel; upload ke `v1.2.3/`; PASS verifikasi di repo (`sha256sum -c` + `apksigner` + `aapt2`). SHA256 kandidat: `f747dac7adaddeb17e218a2059c23a5f6b996073b5a80ba378f10155f7ea9fb7` (menggantikan upload per-versi `57556754…` yang tidak dipakai lagi).
+- Dry run `51574588490` SUCCESS (build-only, tanpa signing/upload).
+- Yang diperbaiki saat implementasi (bukti iterasi): duplikasi `concurrency` antara pemanggil dan reusable (menyebabkan 0 job), `inputs` di job-level `if` reusable (dipindah ke output job build), deklarasi `secrets` di `workflow_call`, pin cert dari environment variable (bukan repo variable), penanaman pin cert saat build (gradle `xmsOfficialCertSha256`), dan ekstraksi fingerprint `apksigner` (`$NF` bukan `$3`).
+- Repo variable publik ditambahkan: `XMS_RELEASE_CERT_SHA256` (fingerprint publik, bukan rahasia) untuk job build. Environment `official-signing` tidak diubah; secret keystore/token tetap hanya di job terlindungi.
+- Tidak ada perubahan source aplikasi, tidak ada merge kandidat ke `main`, tidak ada perubahan Smart Update produksi, tidak ada rilis resmi.
+
+
 ## V1.2.3 Ultra Minimalist (24 Des 2026, `candidate/v1.2.3`, commit `d8daf73` + `cda7204`)
 
 - Label `XMS Smart` (app_name/welcome_title/floating_panel), deskripsi `Ultra Minimalist Edition`, `version_badge` V1.2.3; `app/build.gradle` versionCode 9 (urutan valid: 6 resmi → 7 → 8 resmi → 9), versionName 1.2.3; package `io.github.wasmartsplitter` dan signing tidak berubah.

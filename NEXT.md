@@ -1,13 +1,13 @@
-# NEXT — XMS Smart V1.2.3
+# NEXT — Smart Universal Update System V1
 
 ## Selesai (24 Des 2026)
-Mandat V1.2.3 selesai di `candidate/v1.2.3`: label XMS Smart, ikon X emas, indikator aktif centang, bubble 48 dp dengan drag bebas, jeda 1/2/3, versi 9/1.2.3. Uji host 363 PASS; CI PASS run `51563050688` (`d8daf73`). Main tidak diubah; V1.2.2 resmi utuh.
+Sistem universal permanen aktif di `main` (`universal-upload.yml` reusable + `upload-candidate.yml` orchestrator). Run penuh V1.2.3 SUCCESS (`51580191777`), SHA256 `f747dac7adaddeb17e218a2059c23a5f6b996073b5a80ba378f10155f7ea9fb7`, diunggah dan terverifikasi di repo privat `v1.2.3/`. Dry run SUCCESS. Dokumen dan checkpoint diperbarui.
 
-## Tersisa (pemilik)
-1. **Unblock kandidat bertanda pemilik**: `private-upload-v123.yml` (pair v8→v9, nama `XMS-Smart-V1.2.3.apk`) hanya bisa dispatch dari branch default. Setujui penambahan workflow ke `main` (satu file workflow, tanpa sentuhan kode), atau dispatch sendiri setelah menambahkannya.
-2. Uji HP fisik: pasang APK kandidat, cek tampilan Ultra Minimalist, indikator aktif, drag/tap bubble + posisi tersimpan, pause/resume/X nyata, auto-hide setelah selesai, upgrade V1.2.2 → 1.2.3 tanpa hilang data.
-3. Keputusan rilis resmi v1.2.3 (butuh persetujuan terpisah).
+## Cara pakai untuk versi berikutnya (sekali konfigurasi)
+1. Buat branch kandidat baru dengan source + versionCode/versionName di `app/build.gradle`.
+2. Dispatch "Upload XMS Smart candidate (universal)" di `main` dengan `candidate_ref` = commit kandidat yang ditinjau/disetujui, `baseline_ref` = tag resmi terakhir (mis. `v1.2.2`), `dry_run=false`.
+3. Workflow otomatis build (tanpa secrets) → sign/upload (terlindungi) → verifikasi → upload ke `v{versionName}/` repo privat.
 
-## Kendala terbuka
-- Dispatch upload dari branch kandidat ditolak (workflow tidak terdaftar di branch default; environment `official-signing` membatasi ke main — riwayat `51484946015`).
-- Uji perangkat NOT RUN di lingkungan agen.
+## Kendala / catatan
+- Uji HP fisik NOT RUN (tanpa perangkat). Tidak ada rilis resmi; Smart Update produksi tidak diubah; main tidak menerima source kandidat.
+- Environment `official-signing` hanya izinkan `main` (policy existing) — dispatch selalu dari `main`.

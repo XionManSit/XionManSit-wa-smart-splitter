@@ -64,3 +64,15 @@ Build/lint: CI PASS run `51504852885` (`14e99fe`) — `lintDebug`/`lintRelease`,
 | V123-06 | APK kandidat bertanda pemilik `XMS-Smart-V1.2.3.apk` + SHA256 | **BLOCKED** — workflow hanya bisa dispatch dari branch default; mandat melarang mengubah main (butuh persetujuan pemilik) |
 | V123-07 | Tanpa rilis resmi, main utuh, tanpa layanan berbayar | PASS (tidak ada rilis; biaya Rp0) |
 
+## Mandat — Smart Universal Update System V1 (24 Des 2026, `V123-UNIVERSAL-UPDATE.md`)
+
+| ID | Mandat | Status |
+|---|---|---|
+| U-01 | Workflow universal reusable untuk semua versi; ganti workflow per-versi | PASS (main `a9afb97`, diuji run `51580191777` + dry run `51574588490`) |
+| U-02 | Deteksi versionName/versionCode, nama APK `XMS-Smart-V{versionName}.apk`, upload ke folder versi repo privat | PASS (deteksi V1.2.3/9; upload `v1.2.3/`) |
+| U-03 | Build tanpa secrets terpisah dari sign/upload terlindungi (environment, least privilege, kandidat tidak berjalan di job ber-secret) | PASS (struktur + run) |
+| U-04 | Verifikasi package, cert pin, kenaikan versionCode, SHA256, kompatibilitas upgrade | PASS (pair 8→9, pin `766938cd…`, sha256sum -c) |
+| U-05 | Konfigurasi sekali; penambahan workflow ke main diizinkan tanpa ubah source V1.2.2; tidak merge kandidat; Smart Update produksi tidak diubah | PASS (workflow saja di main; source V1.2.2 utuh) |
+| U-06 | Checkpoint, laporan, bukti CI, APK + SHA256; tanpa rilis otomatis; tanpa biaya | PASS (checkpoint, laporan; run sukses; Rp0) |
+| U-07 | Bloker V1.2.3 diselesaikan dengan sistem universal (bukan workflow baru tiap versi) | PASS (upload V1.2.3 lewat universal; SHA `f747dac7…b7`) |
+
