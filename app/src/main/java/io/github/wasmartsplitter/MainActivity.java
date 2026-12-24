@@ -665,6 +665,7 @@ public final class MainActivity extends Activity {
                 v -> openNotificationSettings());
 
         PopupWindow popup = new PopupWindow(root, width, -2, true);
+        popup.setFocusable(true);
         popup.setOutsideTouchable(true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setTouchable(true);
