@@ -610,19 +610,23 @@ public final class MainActivity extends Activity {
 
         floatingStatus = popupStatus(root, getString(R.string.floating_enable), floatingOptIn,
                 v -> openFloatingSettings());
-        accessibilityStatus = popupStatus(root, getString(R.string.accessibility_enable),
+        LinearLayout a11yRoot = new LinearLayout(this);
+        a11yRoot.setOrientation(LinearLayout.VERTICAL);
+        a11yRoot.setPadding(dp(0), 0, dp(0), 0);
+        accessibilityStatus = popupStatus(a11yRoot, getString(R.string.accessibility_enable),
                 accessibilityOptIn, v -> openAccessibilitySettings());
         LinearLayout autoRow = new LinearLayout(this);
         autoRow.setOrientation(LinearLayout.HORIZONTAL);
         autoRow.setGravity(Gravity.CENTER_VERTICAL);
-        autoRow.setPadding(dp(28), dp(2), dp(4), dp(6));
+        autoRow.setPadding(dp(30), dp(0), dp(4), dp(6));
         autoRow.addView(autoSendOptIn, new LinearLayout.LayoutParams(dp(0), dp(44), 0));
         autoSendStatus = new TextView(this);
         autoSendStatus.setTextSize(11);
         autoSendStatus.setMinimumWidth(dp(74));
         autoSendStatus.setTextColor(MUTED);
         autoRow.addView(autoSendStatus, new LinearLayout.LayoutParams(dp(0), dp(44), 1));
-        root.addView(autoRow, new LinearLayout.LayoutParams(-1, -2));
+        a11yRoot.addView(autoRow, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(a11yRoot, new LinearLayout.LayoutParams(-1, -2));
 
         jedaValue = popupValue(root, getString(R.string.settings_delay), v -> showJedeDialog());
         notificationStatus = popupValue(root, getString(R.string.settings_notifications),
