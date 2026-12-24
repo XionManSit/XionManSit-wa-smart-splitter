@@ -9,6 +9,7 @@
 - Yang diperbaiki saat implementasi (bukti iterasi): duplikasi `concurrency` antara pemanggil dan reusable (menyebabkan 0 job), `inputs` di job-level `if` reusable (dipindah ke output job build), deklarasi `secrets` di `workflow_call`, pin cert dari environment variable (bukan repo variable), penanaman pin cert saat build (gradle `xmsOfficialCertSha256`), dan ekstraksi fingerprint `apksigner` (`$NF` bukan `$3`).
 - Repo variable publik ditambahkan: `XMS_RELEASE_CERT_SHA256` (fingerprint publik, bukan rahasia) untuk job build. Environment `official-signing` tidak diubah; secret keystore/token tetap hanya di job terlindungi.
 - Tidak ada perubahan source aplikasi, tidak ada merge kandidat ke `main`, tidak ada perubahan Smart Update produksi, tidak ada rilis resmi.
+- Checkpoint ZIP `xms-v123-universal-checkpoint.zip` (89 berkas, 186.598 byte) SHA-256 `9f236e2ccdf4f7f57954a4bee1aeeaeb0cb10ed1c869f7b2a46ae51817074d0c` di `/opt/data/` (tree candidate `eadf073` + workflow universal dari `main`, tanpa keystore/token/data pribadi).
 
 
 ## V1.2.3 Ultra Minimalist (24 Des 2026, `candidate/v1.2.3`, commit `d8daf73` + `cda7204`)
