@@ -51,7 +51,14 @@ jobs:
     name: Build (no secrets)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      sign_enabled: ${{ steps.gate.outputs.value }}
     steps:
+      - name: Gate signing for dry run
+        id: gate
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.dry_run }}" = "true" ]; then echo "value=false" >> "$GITHUB_OUTPUT"; else echo "value=true" >> "$GITHUB_OUTPUT"; fi
       - name: Checkout candidate
         uses: actions/checkout@v4
         with:
@@ -153,7 +160,7 @@ jobs:
     name: Sign and upload (protected)
     needs: build
     if: >-
-      ${{ inputs.dry_run != true &&
+      ${{ needs.build.outputs.sign_enabled != 'false' &&
           github.repository == 'XionManSit/XionManSit-wa-smart-splitter' &&
           github.ref == 'refs/heads/main' &&
           github.actor == 'XionManSit' &&
