@@ -35,6 +35,23 @@ jobs:
         with:
           packages: 'platforms;android-36 build-tools;35.0.0'
           log-accepted-android-sdk-licenses: 'false'
+      - name: Verify private repo token
+        env:
+          XMS_PRIVATE_PUSH_TOKEN: ${{ secrets.XMS_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${XMS_PRIVATE_PUSH_TOKEN:-}" ]; then
+            echo "ERROR: XMS_PRIVATE_PUSH_TOKEN is empty or missing."; exit 1
+          fi
+          echo "Token length: $(printf '%s' "$XMS_PRIVATE_PUSH_TOKEN" | wc -c)"
+          git config --global credential.helper '!f() { echo "username=XionManSit"; echo "password=${XMS_PRIVATE_PUSH_TOKEN}"; }; f'
+          if ! git ls-remote https://github.com/XionManSit/xms-v121-private.git >/dev/null 2>&1; then
+            echo "ERROR: token cannot access XionManSit/xms-v121-private (invalid, expired, or no access)."
+            echo "Fix: fine-grained PAT -> Repository access XionManSit/xms-v121-private + Contents: Read and write;"
+            echo "or classic PAT with 'repo' scope. Re-set the secret without trailing newline."
+            exit 1
+          fi
+          echo "PASS: token can access the private repo"
       - name: Build, sign, and verify pair
         env:
           ORG_GRADLE_PROJECT_xmsOfficialCertSha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
