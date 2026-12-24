@@ -1147,7 +1147,7 @@ public final class MainActivity extends Activity {
         }
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.floating_pause_title)
-                .setMessage(getString(R.string.floating_pause_message, currentDraftPreview(), contactName()))
+                .setMessage(getString(R.string.floating_pause_message, currentDraftPreview(), contactName))
                 .setNegativeButton(R.string.pause, (d, which) -> {
                     queue.pause();
                     saveDraftNow();
