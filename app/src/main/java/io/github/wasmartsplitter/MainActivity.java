@@ -275,6 +275,41 @@ public final class MainActivity extends Activity {
         updateSetup();
     }
 
+    /**
+     * INTERNAL — tanpa tombol di antarmuka (UI-122-02 menghapus "Hapus Data
+     * Lokal"). Kosongkan draf/log/antrean; penyimpanan lokal dan checkpoint
+     * tetap berfungsi.
+     */
+    private void deleteLocalDataInternal() {
+        timer.removeCallbacks(saveDraft);
+        cancelAutoSendPending();
+        timer.removeCallbacks(automaticDraft);
+        if (queue != null) queue.stop();
+        queue = null;
+        log = null;
+        awaitingDraftReturn = false;
+        leftForDraft = false;
+        pauseReason = null;
+        store.delete();
+        draftDirty = false;
+        restoring = true;
+        storageError = false;
+        queueId = null;
+        source.setText("");
+        phone.setText("");
+        businessSelected = false;
+        if (whatsappButton != null) {
+            styleClientChoice(whatsappButton, true);
+            styleClientChoice(businessButton, false);
+        }
+        delay.setSelection(1);
+        autoDraft.setChecked(false);
+        consent.setChecked(false);
+        contactName = "";
+        restoring = false;
+        updateSetup();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
