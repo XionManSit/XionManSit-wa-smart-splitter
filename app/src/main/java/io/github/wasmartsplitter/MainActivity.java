@@ -486,15 +486,8 @@ public final class MainActivity extends Activity {
         });
 
         LinearLayout timing = card(setup, getString(R.string.delay_heading), 12);
-        delay = new Spinner(this);
-        String[] choices = new String[DELAYS.length];
-        for (int i = 0; i < DELAYS.length; i++) choices[i] = getString(R.string.delay_seconds, DELAYS[i]);
-        ArrayAdapter<String> options = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
-        options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        delay.setAdapter(options);
-        delay.setSelection(1);
-        delay.setMinimumHeight(dp(48));
-        add(timing, delay, 4);
+        delayInfo = label("", 12, MUTED, false);
+        add(timing, delayInfo, 4);
         autoDraft = new CheckBox(this);
         autoDraft.setText(R.string.auto_draft);
         autoDraft.setTextColor(INK);
