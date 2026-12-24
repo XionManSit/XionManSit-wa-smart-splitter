@@ -204,8 +204,8 @@ public final class MainActivity extends Activity {
                     throw new IllegalArgumentException();
                 }
                 if (saved.optBoolean("stopped")) queue.stop();
-                sessionFinished = saved.getBoolean("sessionFinished", false)
-                        || saved.getBoolean("stopped", false)
+                sessionFinished = saved.optBoolean("sessionFinished", false)
+                        || saved.optBoolean("stopped", false)
                         || queue.confirmed() == queue.messages.size();
                 if (queue.hasDraft() && !queue.isStopped()) {
                     pauseReason = getString(R.string.draft_status_unknown);
@@ -1224,7 +1224,7 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_SHORT).show();
             return;
         }
-        CharSequence text = data.getDataItemAt(0).coerceToText(this);
+        CharSequence text = data.getItemAt(0).coerceToText(this);
         if (text == null) return;
         String current = source.getText().toString();
         String merged = current.isEmpty() ? text.toString()
