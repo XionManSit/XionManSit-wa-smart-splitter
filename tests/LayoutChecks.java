@@ -27,33 +27,34 @@ public final class LayoutChecks {
         check(LineNumbers.numberFor(LineNumbers.lineStarts(longLine), 201) == 2);
 
         // --- BUG-122-01: halaman tidak boleh kosong ---
-        MessageQueue q = new MessageQueue(List.of("satu", "dua"), 2);
-        check(PageVisibility.showSetup(false, false, false, q, 0L)); // tanpa antrean
-        check(PageVisibility.showSetup(true, false, true, q, 0L)); // tanpa overlay -> tampil
-        check(PageVisibility.showSetup(true, false, false, q, 0L)); // tanpa overlay, background
-        check(PageVisibility.showSetup(true, true, false, q, 0L)); // background -> tampil
-        check(PageVisibility.showSetup(true, true, true, q, 0L)); // manual READY -> tampil
-
-        // Auto handoff (sentuh otomatis) -> halaman disembunyikan, floating yang menayani.
+        MessageQueue q = new MessageQueue(List.of("satu", "dua"), 2); // manual, READY
         MessageQueue auto = new MessageQueue(List.of("satu", "dua"), 2);
         auto.opened(0);
-        auto.confirm(0, true);
-        check(!PageVisibility.showSetup(true, true, true, auto, 5000L)); // READY + auto -> sembunyikan
-        check(!PageVisibility.showSetup(true, true, true, auto, 1000L)); // WAITING + auto -> sembunyikan
-        auto.pause();
-        check(PageVisibility.showSetup(true, true, true, auto, 5000L)); // PAUSED -> tampil
-        auto.resume();
-        auto.opened(5000);
-        check(PageVisibility.showSetup(true, true, true, auto, 5000L)); // DRAFT -> tampil
-
-        // Queue terminal tidak aktif -> tampil.
-        MessageQueue done = new MessageQueue(List.of("satu"), 2);
-        done.stop();
-        check(PageVisibility.showSetup(true, true, true, done, 0L));
+        auto.confirm(0, true); // READY + auto draft pending (auto handoff)
+        MessageQueue paused = new MessageQueue(List.of("satu", "dua"), 2);
+        paused.opened(0);
+        paused.confirm(0, true);
+        paused.pause();
+        MessageQueue stopped = new MessageQueue(List.of("satu"), 2);
+        stopped.stop();
         MessageQueue finished = new MessageQueue(List.of("satu"), 2);
         finished.opened(0);
         finished.confirm(0, false);
+
+        // Foreground: halaman selalu tampil, termasuk antrean aktif, auto
+        // handoff, dijeda, dan checkpoint yang sudah selesai.
+        check(PageVisibility.showSetup(false, false, true, q, 0L));
+        check(PageVisibility.showSetup(true, false, true, q, 0L));
+        check(PageVisibility.showSetup(true, false, true, auto, 5000L));
+        check(PageVisibility.showSetup(true, true, true, auto, 5000L));
+        check(PageVisibility.showSetup(true, true, true, auto, 1000L));
+        check(PageVisibility.showSetup(true, true, true, paused, 5000L));
+        check(PageVisibility.showSetup(true, true, true, stopped, 0L));
         check(PageVisibility.showSetup(true, true, true, finished, 0L));
+        // Background: halaman tidak tampil (aplikasi tidak terlihat); saat
+        // kembali ke foreground, onResume memaksa halaman tampil lagi.
+        check(!PageVisibility.showSetup(true, true, false, auto, 5000L));
+        check(!PageVisibility.showSetup(false, false, false, q, 0L));
 
         System.out.println(passed + " pemeriksaan tata letak PASS");
     }

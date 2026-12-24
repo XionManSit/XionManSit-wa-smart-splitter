@@ -1568,7 +1568,7 @@ public final class MainActivity extends Activity {
         LinearLayout card = column();
         card.setPadding(dp(16), dp(13), dp(16), dp(16));
         card.setBackground(surface(0xff172720, 18, true));
-        add(card, label(title, 18, INK, true), 0);
+        if (!title.isEmpty()) add(card, label(title, 18, INK, true), 0);
         add(parent, card, margin);
         return card;
     }
