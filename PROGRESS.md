@@ -28,3 +28,4 @@ Mandat V1.2.2 diterima 23 Des 2026 dari pemilik. Target: versionCode 8, versionN
 - Signing key tetap; tidak diganti. Rilis publik menunggu persetujuan pemilik.
 
 ## Status: READY FOR OWNER TEST (kandidat). Rilis resmi belum.
+- [x] Revisi V1.2.2 (BUG-122-01, UI-122-02/03/05, UI-122-06/07): halaman utama selalu tampil di foreground, pop-up pengaturan 4 item, segmented selector tanpa judul, statistik/status di halaman, LineNumbers dinilai host. CI PASS run `51504852885` (`14e99fe`); 349 pemeriksaan host PASS. Uji fisik HP NOT RUN (tanpa emulator/ADB).
