@@ -9,8 +9,10 @@ javac --release 17 -encoding UTF-8 -d "$scratch" \
   "$src/OfficialIdentity.java" "$src/UpdatePolicy.java" "$src/UpdatePayload.java" \
   "$src/FloatingPolicy.java" "$src/AccessibilityPolicy.java" "$src/AutoSendPolicy.java" \
   "$src/DeliveryLog.java" "$src/FailureRecovery.java" "$src/SecureStore.java" \
+  "$src/PageVisibility.java" "$src/LineNumbers.java" \
   tests/QueueChecks.java tests/BlockerChecks.java tests/AccessibilityChecks.java tests/AutoSendChecks.java \
-  tests/DeliveryChecks.java tests/FailureChecks.java tests/StoreChecks.java
+  tests/DeliveryChecks.java tests/FailureChecks.java tests/StoreChecks.java \
+  tests/LayoutChecks.java
 java -cp "$scratch" io.github.wasmartsplitter.QueueChecks
 java -cp "$scratch" io.github.wasmartsplitter.BlockerChecks "$@"
 java -cp "$scratch" io.github.wasmartsplitter.AccessibilityChecks
@@ -18,3 +20,4 @@ java -cp "$scratch" io.github.wasmartsplitter.AutoSendChecks
 java -cp "$scratch" io.github.wasmartsplitter.DeliveryChecks
 java -cp "$scratch" io.github.wasmartsplitter.FailureChecks
 java -cp "$scratch" io.github.wasmartsplitter.StoreChecks
+java -cp "$scratch" io.github.wasmartsplitter.LayoutChecks

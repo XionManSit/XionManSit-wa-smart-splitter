@@ -7,11 +7,8 @@ import android.text.Layout;
 import android.util.TypedValue;
 import android.widget.EditText;
 import java.util.Arrays;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 final class NumberedEditor extends EditText {
-    private static final Pattern LINE_BREAK = Pattern.compile("\\R");
     private final Paint number = new Paint(Paint.ANTI_ALIAS_FLAG);
     private int[] offsets = {0};
 
@@ -26,14 +23,7 @@ final class NumberedEditor extends EditText {
     @Override
     protected void onTextChanged(CharSequence text, int start, int before, int after) {
         super.onTextChanged(text, start, before, after);
-        int[] positions = new int[32];
-        int size = 1;
-        Matcher matches = LINE_BREAK.matcher(text);
-        while (matches.find()) {
-            if (size == positions.length) positions = Arrays.copyOf(positions, size * 2);
-            positions[size++] = matches.end();
-        }
-        offsets = Arrays.copyOf(positions, size);
+        offsets = LineNumbers.lineStarts(text == null ? "" : text.toString());
         invalidate();
     }
 

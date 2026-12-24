@@ -43,6 +43,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -81,13 +82,15 @@ public final class MainActivity extends Activity {
     private LinearLayout setup;
     private EditText source, phone;
     private Spinner delay;
-    private ImageButton updateButton, contactPick;
-    private LinearLayout settingsCard;
-    private Button whatsappButton, businessButton, start, deleteLocal;
+    private ImageButton updateButton, contactPick, settingsButton;
+    private Button whatsappButton, businessButton, start;
     private CheckBox consent, autoDraft, floatingOptIn, accessibilityOptIn, autoSendOptIn;
-    private TextView normalized, messageCount, prefix, minimizedNote;
+    private TextView normalized, messageCount, prefix, minimizedNote, delayInfo, stats, statusLine;
     private Button minimizeExpand, paste;
+    private PopupWindow settingsPopup;
+    private TextView floatingStatus, accessibilityStatus, autoSendStatus, notificationStatus, jedaValue;
     private boolean businessSelected, editorExpanded, finishedRecovered, sessionFinished;
+    private boolean forcePage, resumedOnce, backgrounded;
     private String originalSource;
     private final Runnable saveDraft = this::saveDraftSilently;
     private DraftStore store;
@@ -99,7 +102,6 @@ public final class MainActivity extends Activity {
     private boolean notificationAutomatic;
     private String notificationSummary;
     private String pauseReason;
-    private CheckBox pausePopupOptIn;
     private boolean autoSendArmed;
     private final Runnable autoSendWatchdog = this::checkAutoSendOnResume;
     private final BroadcastReceiver autoSendResult = new BroadcastReceiver() {
@@ -271,43 +273,18 @@ public final class MainActivity extends Activity {
         updateSetup();
     }
 
-    private void deleteLocalDraft() {
-        timer.removeCallbacks(saveDraft);
-        cancelAutoSendPending();
-        timer.removeCallbacks(automaticDraft);
-        if (queue != null) queue.stop();
-        queue = null;
-        log = null;
-        awaitingDraftReturn = false;
-        leftForDraft = false;
-        pauseReason = null;
-        store.delete();
-        draftDirty = false;
-        restoring = true;
-        storageError = false;
-        queueId = null;
-        source.setText("");
-        phone.setText("");
-        businessSelected = false;
-        if (whatsappButton != null) {
-            styleClientChoice(whatsappButton, true);
-            styleClientChoice(businessButton, false);
-        }
-        delay.setSelection(1);
-        autoDraft.setChecked(false);
-        consent.setChecked(false);
-        contactName = "";
-        restoring = false;
-        updateSetup();
-    }
-
     @Override
     protected void onResume() {
         super.onResume();
         foreground = true;
+        boolean returning = backgrounded;
+        backgrounded = false;
+        if (!resumedOnce || returning) forcePage = true;
+        resumedOnce = true;
         updateFloatingPermissionLabel();
         updateAccessibilityLabel();
         updateAutoSendLabel();
+        if (settingsPopup != null && settingsPopup.isShowing()) refreshSettingsPopup();
         if (hasWindowFocus()) clearDraftHandoff();
         render();
         if (autoSendArmed) timer.postDelayed(autoSendWatchdog, 750);
@@ -328,6 +305,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
+        backgrounded = true;
         if (welcome != null) {
             welcome.dismissImmediately();
             welcome = null;
@@ -425,97 +403,34 @@ public final class MainActivity extends Activity {
         updateButton.setImageTintList(ColorStateList.valueOf(MUTED));
         updateButton.setOnClickListener(v -> updates.onClick());
         header.addView(updateButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        ImageButton settingsButton = iconButton(R.drawable.ic_settings, R.string.settings);
+        settingsButton = iconButton(R.drawable.ic_settings, R.string.settings);
         settingsButton.setImageTintList(ColorStateList.valueOf(MUTED));
-        settingsButton.setOnClickListener(v -> {
-            boolean open = settingsCard.getVisibility() != View.VISIBLE;
-            settingsCard.setVisibility(open ? View.VISIBLE : View.GONE);
-            getPreferences(0).edit().putBoolean("settingsOpen", open).apply();
-        });
+        settingsButton.setOnClickListener(v -> showSettingsPopup());
         header.addView(settingsButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
         add(page, header, 0);
 
-        // Smart Settings V1.2.1: halaman pengaturan minimalis.
-        settingsCard = card(page, getString(R.string.settings), 18);
-        settingsCard.setVisibility(getPreferences(0).getBoolean("settingsOpen", false)
-                ? View.VISIBLE : View.GONE);
-        accessibilityOptIn = new CheckBox(this);
-        accessibilityOptIn.setText(R.string.accessibility_enable);
-        accessibilityOptIn.setTextColor(INK);
-        accessibilityOptIn.setTextSize(14);
-        accessibilityOptIn.setMinHeight(dp(48));
-        accessibilityOptIn.setChecked(XmsAccessibilityService.isOptedIn(this));
-        accessibilityOptIn.setOnCheckedChangeListener((view, checked) -> {
-            if (checked) requestAccessibilityPermission();
-            else {
-                XmsAccessibilityService.setOptIn(this, false);
-                updateAccessibilityLabel();
-                renderFloating();
-            }
-        });
-        add(settingsCard, accessibilityOptIn, 2);
-        floatingOptIn = new CheckBox(this);
-        floatingOptIn.setText(R.string.floating_enable);
-        floatingOptIn.setTextColor(INK);
-        floatingOptIn.setTextSize(14);
-        floatingOptIn.setMinHeight(dp(48));
-        floatingOptIn.setChecked(getPreferences(0).getBoolean("floatingEnabled", false));
-        floatingOptIn.setOnCheckedChangeListener((view, checked) -> {
-            getPreferences(0).edit().putBoolean("floatingEnabled", checked).apply();
-            updateFloatingPermissionLabel();
-            if (checked && !Settings.canDrawOverlays(this)) requestFloatingPermission();
-            renderFloating();
-        });
-        add(settingsCard, floatingOptIn, 2);
-        autoSendOptIn = new CheckBox(this);
-        autoSendOptIn.setText(R.string.auto_send_enable);
-        autoSendOptIn.setTextColor(INK);
-        autoSendOptIn.setTextSize(14);
-        autoSendOptIn.setMinHeight(dp(48));
-        autoSendOptIn.setChecked(XmsAccessibilityService.isAutoSendOptedIn(this));
-        autoSendOptIn.setOnCheckedChangeListener((view, checked) -> {
-            if (checked) requestAutoSendPermission();
-            else {
-                XmsAccessibilityService.setAutoSendOptIn(this, false);
-                updateAutoSendLabel();
-                renderFloating();
-            }
-        });
-        add(settingsCard, autoSendOptIn, 2);
-        Button settingsUpdate = button(getString(R.string.check_update), false);
-        settingsUpdate.setOnClickListener(v -> updates.onClick());
-        add(settingsCard, settingsUpdate, 10);
-        deleteLocal = button(getString(R.string.delete_local), false);
-        deleteLocal.setOnClickListener(v -> confirmDeleteLocal());
-        add(settingsCard, deleteLocal, 8);
-
-        // Pop-up kontrol antrean (pause/lanjut) — default nyala, pengaturan
-        // pemilik untuk menonaktifkan.
-        pausePopupOptIn = new CheckBox(this);
-        pausePopupOptIn.setText(R.string.pause_popup_enable);
-        pausePopupOptIn.setTextColor(INK);
-        pausePopupOptIn.setTextSize(14);
-        pausePopupOptIn.setMinHeight(dp(48));
-        pausePopupOptIn.setChecked(getPreferences(0).getBoolean("pausePopup", true));
-        pausePopupOptIn.setOnCheckedChangeListener((view, checked) -> {
-            getPreferences(0).edit().putBoolean("pausePopup", checked).apply();
-            renderFloating();
-        });
-        add(settingsCard, pausePopupOptIn, 2);
-        add(settingsCard, label(getString(R.string.pause_popup_description), 12, MUTED, false), 0);
-        add(settingsCard, label(getString(R.string.version_badge), 12, MUTED, true), 4);
+        // UI-122-02: roda gigi membuka Pop-Up kecil (bukan halaman).
+        buildSettingsPopup();
+        // UI-122-02: checkbox izin dan kontrol hidup di dalam pop-up
+        // (buildSettingsPopup), bukan halaman pengaturan.
 
         setup = column();
         add(page, setup, 18);
 
-        LinearLayout recipient = card(setup, getString(R.string.recipient_heading), 0);
-        LinearLayout clientRow = new LinearLayout(this);
-        clientRow.setOrientation(LinearLayout.HORIZONTAL);
+        // UI-122-05: satu baris segmented WhatsApp | WA Business, tanpa judul.
+        LinearLayout recipient = card(setup, "", 0);
+        LinearLayout segmented = new LinearLayout(this);
+        segmented.setOrientation(LinearLayout.HORIZONTAL);
+        segmented.setPadding(dp(3), dp(3), dp(3), dp(3));
+        segmented.setBackground(surface(0xff111c17, 14, true));
         whatsappButton = clientChoice(getString(R.string.whatsapp), true);
         businessButton = clientChoice(getString(R.string.business), false);
-        clientRow.addView(whatsappButton, new LinearLayout.LayoutParams(dp(0), dp(44), 1));
-        clientRow.addView(businessButton, new LinearLayout.LayoutParams(dp(0), dp(44), 1));
-        add(recipient, clientRow, 4);
+        LinearLayout.LayoutParams segW = new LinearLayout.LayoutParams(dp(0), dp(44), 1);
+        segW.setMarginEnd(dp(3));
+        segmented.addView(whatsappButton, segW);
+        LinearLayout.LayoutParams segW2 = new LinearLayout.LayoutParams(dp(0), dp(44), 1);
+        segmented.addView(businessButton, segW2);
+        add(recipient, segmented, 0);
         LinearLayout numberRow = new LinearLayout(this);
         numberRow.setOrientation(LinearLayout.HORIZONTAL);
         numberRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -616,6 +531,236 @@ public final class MainActivity extends Activity {
             @Override public void onNothingSelected(AdapterView<?> parent) {}
         });
         updateSetup();
+    }
+
+    /**
+     * UI-122-02: Pop-Up kecil pengaturan (190-220 dp, menyesuaikan layar,
+     * tepat di bawah ikon roda gigi). Isi hanya: Izin Floating,
+     * Izin Aksesibilitas (+ Full Auto Send opt-in), Jeda pesan, Notifikasi.
+     * X dan ketuk luar menutup; tidak membuka halaman baru.
+     */
+    private void buildSettingsPopup() {
+        delay = new Spinner(this);
+        String[] choices = new String[DELAYS.length];
+        for (int i = 0; i < DELAYS.length; i++) choices[i] = getString(R.string.delay_seconds, DELAYS[i]);
+        ArrayAdapter<String> options = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
+        options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        delay.setAdapter(options);
+        delay.setSelection(1);
+
+        floatingOptIn = new CheckBox(this);
+        floatingOptIn.setText(R.string.floating_enable);
+        floatingOptIn.setTextColor(INK);
+        floatingOptIn.setTextSize(14);
+        floatingOptIn.setMinHeight(dp(44));
+        floatingOptIn.setChecked(getPreferences(0).getBoolean("floatingEnabled", false));
+        floatingOptIn.setOnCheckedChangeListener((view, checked) -> {
+            getPreferences(0).edit().putBoolean("floatingEnabled", checked).apply();
+            updateFloatingPermissionLabel();
+            if (checked && !Settings.canDrawOverlays(this)) requestFloatingPermission();
+            renderFloating();
+        });
+
+        accessibilityOptIn = new CheckBox(this);
+        accessibilityOptIn.setText(R.string.accessibility_enable);
+        accessibilityOptIn.setTextColor(INK);
+        accessibilityOptIn.setTextSize(14);
+        accessibilityOptIn.setMinHeight(dp(44));
+        accessibilityOptIn.setChecked(XmsAccessibilityService.isOptedIn(this));
+        accessibilityOptIn.setOnCheckedChangeListener((view, checked) -> {
+            if (checked) requestAccessibilityPermission();
+            else {
+                XmsAccessibilityService.setOptIn(this, false);
+                updateAccessibilityLabel();
+                renderFloating();
+            }
+        });
+
+        autoSendOptIn = new CheckBox(this);
+        autoSendOptIn.setText(R.string.auto_send_enable);
+        autoSendOptIn.setTextColor(INK);
+        autoSendOptIn.setTextSize(13);
+        autoSendOptIn.setMinHeight(dp(44));
+        autoSendOptIn.setChecked(XmsAccessibilityService.isAutoSendOptedIn(this));
+        autoSendOptIn.setOnCheckedChangeListener((view, checked) -> {
+            if (checked) requestAutoSendPermission();
+            else {
+                XmsAccessibilityService.setAutoSendOptIn(this, false);
+                updateAutoSendLabel();
+                renderFloating();
+            }
+        });
+
+        int width = Math.min(dp(220), getResources().getDisplayMetrics().widthPixels - dp(32));
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(14), dp(12), dp(14), dp(12));
+        root.setBackground(surface(0xff172720, 18, true));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(label(getString(R.string.settings), 16, INK, true),
+                new LinearLayout.LayoutParams(0, -2, 1));
+        ImageButton close = iconButton(R.drawable.ic_close, R.string.cancel);
+        close.setOnClickListener(v -> settingsPopup.dismiss());
+        header.addView(close, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        root.addView(header, new LinearLayout.LayoutParams(-1, -2));
+
+        floatingStatus = popupStatus(root, getString(R.string.floating_enable), floatingOptIn,
+                this::openFloatingSettings);
+        accessibilityStatus = popupStatus(root, getString(R.string.accessibility_enable),
+                accessibilityOptIn, this::openAccessibilitySettings);
+        LinearLayout autoRow = new LinearLayout(this);
+        autoRow.setOrientation(LinearLayout.HORIZONTAL);
+        autoRow.setGravity(Gravity.CENTER_VERTICAL);
+        autoRow.setPadding(dp(28), dp(2), dp(4), dp(6));
+        autoRow.addView(autoSendOptIn, new LinearLayout.LayoutParams(dp(0), dp(44), 0));
+        autoSendStatus = new TextView(this);
+        autoSendStatus.setTextSize(11);
+        autoSendStatus.setMinimumWidth(dp(74));
+        autoSendStatus.setTextColor(MUTED);
+        autoRow.addView(autoSendStatus, new LinearLayout.LayoutParams(dp(0), dp(44), 1));
+        root.addView(autoRow, new LinearLayout.LayoutParams(-1, -2));
+
+        jedaValue = popupValue(root, getString(R.string.settings_delay), this::showJedeDialog);
+        notificationStatus = popupValue(root, getString(R.string.settings_notifications),
+                this::openNotificationSettings);
+
+        PopupWindow popup = new PopupWindow(root, width, -2, true);
+        popup.setOutsideTouchable(true);
+        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popup.setTouchable(true);
+        settingsPopup = popup;
+    }
+
+    private TextView popupStatus(LinearLayout root, String text, CheckBox check, View.OnClickListener tap) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4), dp(6), dp(4), dp(6));
+        row.addView(check, new LinearLayout.LayoutParams(dp(0), dp(44), 0));
+        row.addView(label(text, 13, INK, false), new LinearLayout.LayoutParams(dp(0), -2, 1));
+        TextView status = new TextView(this);
+        status.setTextSize(11);
+        status.setMinimumWidth(dp(74));
+        status.setTextColor(MUTED);
+        row.addView(status, new LinearLayout.LayoutParams(dp(0), dp(44), 0));
+        row.setOnClickListener(tap);
+        root.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        return status;
+    }
+
+    private TextView popupValue(LinearLayout root, String text, View.OnClickListener tap) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4), dp(6), dp(4), dp(6));
+        row.addView(label(text, 13, INK, false), new LinearLayout.LayoutParams(dp(0), -2, 1));
+        TextView value = new TextView(this);
+        value.setTextSize(13);
+        value.setTextColor(GOLD);
+        row.addView(value, new LinearLayout.LayoutParams(dp(0), dp(44), 0));
+        row.setOnClickListener(tap);
+        root.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        return value;
+    }
+
+    private void showSettingsPopup() {
+        if (settingsPopup == null) return;
+        if (settingsPopup.isShowing()) {
+            settingsPopup.dismiss();
+            return;
+        }
+        settingsPopup.showAsDropDown(settingsButton, 0, dp(8), Gravity.START);
+        refreshSettingsPopup();
+    }
+
+    private void refreshSettingsPopup() {
+        if (settingsPopup == null || !settingsPopup.isShowing()) return;
+        paintStatus(floatingStatus, Settings.canDrawOverlays(this) && floatingOptIn.isChecked());
+        paintStatus(accessibilityStatus,
+                XmsAccessibilityService.isEnabled(this) && accessibilityOptIn.isChecked());
+        paintStatus(autoSendStatus,
+                XmsAccessibilityService.isAutoSendOptedIn(this) && XmsAccessibilityService.isEnabled(this));
+        paintStatus(notificationStatus, notificationGranted());
+        jedaValue.setText(getString(R.string.delay_info, DELAYS[delay.getSelectedItemPosition()]));
+    }
+
+    private static void paintStatus(TextView status, boolean ok) {
+        status.setText(ok ? R.string.permission_on : R.string.permission_off);
+        status.setTextColor(ok ? GREEN : 0xffe07a7a);
+    }
+
+    private boolean notificationGranted() {
+        if (Build.VERSION.SDK_INT < 33) return true;
+        return checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void openFloatingSettings() {
+        if (!floatingOptIn.isChecked()) {
+            floatingOptIn.setChecked(true);
+            return;
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            requestFloatingPermission();
+            return;
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (ActivityNotFoundException e) {
+            showError(getString(R.string.floating_settings_unavailable));
+        }
+    }
+
+    private void openAccessibilitySettings() {
+        if (!accessibilityOptIn.isChecked()) {
+            accessibilityOptIn.setChecked(true);
+            return;
+        }
+        if (!XmsAccessibilityService.isEnabled(this)) {
+            requestAccessibilityPermission();
+            return;
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        } catch (ActivityNotFoundException e) {
+            showError(getString(R.string.accessibility_settings_unavailable));
+        }
+    }
+
+    private void openNotificationSettings() {
+        if (notificationGranted()) {
+            try {
+                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            } catch (ActivityNotFoundException ignored) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (ActivityNotFoundException ignored2) { showError(getString(R.string.error_generic)); }
+            }
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 11);
+        }
+    }
+
+    private void showJedeDialog() {
+        String[] choices = new String[DELAYS.length];
+        for (int i = 0; i < DELAYS.length; i++) choices[i] = getString(R.string.delay_seconds, DELAYS[i]);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_delay)
+                .setSingleChoiceItems(choices, delay.getSelectedItemPosition(), (dialog, which) -> {
+                    delay.setSelection(which);
+                    getPreferences(0).edit().putInt("delay", which).apply();
+                    draftChanged();
+                    updateSetup();
+                    refreshSettingsPopup();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void addDeveloperFooter() {
@@ -872,13 +1017,18 @@ public final class MainActivity extends Activity {
         timer.removeCallbacks(tick);
         timer.removeCallbacks(automaticDraft);
         if (queue != null && !finishedRecovered && isTerminal()) recoverFinishedIfNeeded();
-        if (queue == null) {
+        boolean floatingUsable = floatingOptIn != null && floatingOptIn.isChecked()
+                && Settings.canDrawOverlays(this);
+        boolean showSetup = forcePage
+                || PageVisibility.showSetup(queue != null, floatingUsable, foreground,
+                        queue, SystemClock.elapsedRealtime());
+        forcePage = false;
+        if (showSetup) {
             setup.setVisibility(View.VISIBLE);
             updateSetup();
-            renderFloating();
-            return;
+        } else {
+            setup.setVisibility(View.GONE);
         }
-        setup.setVisibility(View.GONE);
         renderFloating();
     }
 
@@ -1120,49 +1270,15 @@ public final class MainActivity extends Activity {
         if (!foreground || !hasWindowFocus()) {
             resumeFromFloating();
         } else if (queue.isPaused()) {
-            if (!confirmPause()) return;
             queue.resume();
             saveDraftNow();
             render();
         } else {
-            if (!confirmPause()) return;
             cancelAutoSendPending();
             queue.pause();
             saveDraftNow();
             render();
         }
-    }
-
-    /**
-     * Pop-up pause: menanyakan apakah meninjau draf sebelum menjeda atau
-     * melanjutkan. Kebijakan yang disetujui tetap dijalankan setelah pemilik
-     * mengonfirmasi; X tidak pernah menambah progres saat dijeda.
-     */
-    private boolean confirmPause() {
-        if (!pausePopupOptIn.isChecked()) {
-            queue.pause();
-            saveDraftNow();
-            render();
-            return true;
-        }
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.floating_pause_title)
-                .setMessage(getString(R.string.floating_pause_message, currentDraftPreview(), contactName))
-                .setNegativeButton(R.string.pause, (d, which) -> {
-                    queue.pause();
-                    saveDraftNow();
-                    render();
-                })
-                .setPositiveButton(R.string.continue_queue, (d, which) -> {
-                    cancelAutoSendPending();
-                    queue.resume();
-                    saveDraftNow();
-                    render();
-                })
-                .setNeutralButton(R.string.cancel, null)
-                .create();
-        showProtectedDialog(dialog);
-        return true;
     }
 
     /**
@@ -1206,23 +1322,9 @@ public final class MainActivity extends Activity {
         render();
     }
 
-    private void confirmDeleteLocal() {
-        if (queueActive()) return;
-        new AlertDialog.Builder(this).setMessage(R.string.delete_local)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.end, (dialog, which) -> deleteLocalDraft()).show();
-    }
-
     private boolean isBusiness() { return businessSelected; }
     private String clientName() { return isBusiness() ? getString(R.string.business) : getString(R.string.whatsapp); }
     private String selectedPackage() { return isBusiness() ? WHATSAPP_BUSINESS : WHATSAPP; }
-
-    /** Pratinjau singkat draf untuk pop-up pause (maks ~120 karakter). */
-    private String currentDraftPreview() {
-        String text = source.getText().toString();
-        if (text.length() > 120) text = text.substring(0, 117) + "...";
-        return text;
-    }
 
     private boolean isInstalled(String packageName) {
         try {
@@ -1261,6 +1363,14 @@ public final class MainActivity extends Activity {
     }
 
     private void selectClient(boolean business) {
+        if (queueActive() && !queue.isStopped()) {
+            toast(getString(R.string.queue_locked_client));
+            return;
+        }
+        if (!isInstalled(business ? WHATSAPP_BUSINESS : WHATSAPP)) {
+            toast(getString(R.string.package_unavailable, business ? getString(R.string.business) : getString(R.string.whatsapp)));
+            return;
+        }
         businessSelected = business;
         styleClientChoice(whatsappButton, !business);
         styleClientChoice(businessButton, business);
@@ -1348,7 +1458,36 @@ public final class MainActivity extends Activity {
                 && source.length() <= MAX_SOURCE_CHARS && consent.isChecked());
         int counted = MessageQueue.split(source.getText()).size();
         messageCount.setText(counted == 0 ? "" : getString(R.string.message_count, counted));
-        if (deleteLocal != null) deleteLocal.setEnabled(!queueActive());
+        if (delayInfo != null) delayInfo.setText(getString(R.string.delay_info,
+                DELAYS[delay.getSelectedItemPosition()]));
+        if (stats != null) {
+            int total = queue == null ? 0 : queue.messages.size();
+            stats.setText(getString(R.string.stats_line, total,
+                    deliveryCount(DeliveryLog.Status.SENT), deliveryCount(DeliveryLog.Status.FAILED)));
+        }
+        if (statusLine != null) statusLine.setText(statusText());
+    }
+
+    private String statusText() {
+        if (storageError) return getString(R.string.storage_error);
+        if (queue != null && queue.isPaused()) return getString(R.string.status_paused);
+        if (queue != null && queue.hasDraft()) return getString(R.string.status_draft);
+        if (queue != null) return getString(R.string.status_running);
+        if (!isInstalled(selectedPackage())) return getString(R.string.package_unavailable, clientName());
+        if (PhoneNumber.internationalDigits(phone.getText().toString()) == null)
+            return getString(R.string.status_check_number);
+        if (!hasMessageText()) return getString(R.string.status_type_message);
+        if (!consent.isChecked()) return getString(R.string.status_check_consent);
+        return getString(R.string.status_ready);
+    }
+
+    private boolean hasMessageText() {
+        return source.getText().codePoints().anyMatch(cp ->
+                !Character.isWhitespace(cp) && !Character.isSpaceChar(cp) && cp != 0x85);
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
     private void confirmRecoveredConsent() {

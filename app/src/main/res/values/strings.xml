@@ -148,4 +148,18 @@
     <string name="uncertain_check">Periksa WhatsApp untuk status belum pasti; tidak ada yang dikirim ulang otomatis.</string>
     <string name="clipboard_empty">Clipboard kosong</string>
     <string name="minimized_note">Teks disembunyikan · isi tetap tersimpan</string>
+    <string name="stats_line">Total %1$d · Berhasil %2$d · Gagal %3$d</string>
+    <string name="delay_info">Jeda: %1$d detik</string>
+    <string name="status_ready">Siap mengirim</string>
+    <string name="status_paused">Antrean dijeda — periksa draf sebelum melanjutkan</string>
+    <string name="status_draft">Antrean aktif — ada draf yang perlu diperiksa</string>
+    <string name="status_running">Antrean berjalan</string>
+    <string name="status_check_number">Periksa nomor penerima</string>
+    <string name="status_type_message">Tulis pesan terlebih dahulu</string>
+    <string name="status_check_consent">Centang persetujuan penerima</string>
+    <string name="queue_locked_client">Antrean aktif. Pilihan tujuan tidak diubah selama antrean berjalan.</string>
+    <string name="settings_delay">Jeda pesan</string>
+    <string name="settings_notifications">Notifikasi</string>
+    <string name="permission_on">Aktif</string>
+    <string name="permission_off">Perlu izin</string>
 </resources>
