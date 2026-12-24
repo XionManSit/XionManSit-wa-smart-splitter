@@ -87,7 +87,7 @@ public final class MainActivity extends Activity {
     private CheckBox consent, autoDraft, floatingOptIn, accessibilityOptIn, autoSendOptIn;
     private TextView normalized, messageCount, prefix, minimizedNote;
     private Button minimizeExpand, paste;
-    private boolean businessSelected, editorExpanded, finishedRecovered;
+    private boolean businessSelected, editorExpanded, finishedRecovered, sessionFinished;
     private String originalSource;
     private final Runnable saveDraft = this::saveDraftSilently;
     private DraftStore store;
@@ -204,6 +204,9 @@ public final class MainActivity extends Activity {
                     throw new IllegalArgumentException();
                 }
                 if (saved.optBoolean("stopped")) queue.stop();
+                sessionFinished = saved.getBoolean("sessionFinished", false)
+                        || saved.getBoolean("stopped", false)
+                        || queue.confirmed() == queue.messages.size();
                 if (queue.hasDraft() && !queue.isStopped()) {
                     pauseReason = getString(R.string.draft_status_unknown);
                 }
@@ -235,6 +238,7 @@ public final class MainActivity extends Activity {
                 snapshot.put("confirmed", queue.confirmed());
                 snapshot.put("hasDraft", queue.hasDraft());
                 snapshot.put("stopped", queue.isStopped());
+                snapshot.put("sessionFinished", sessionFinished);
                 if (queue.hasDraft()) snapshot.put("pendingItem", itemId());
                 if (log != null) {
                     snapshot.put("log", log.encode());
@@ -724,6 +728,7 @@ public final class MainActivity extends Activity {
         digits = number;
         originalSource = source.getText().toString();
         finishedRecovered = false;
+        sessionFinished = false;
         queue = new MessageQueue(messages, seconds);
         log = new DeliveryLog(messages.size());
         queueId = UUID.randomUUID().toString();
@@ -763,6 +768,7 @@ public final class MainActivity extends Activity {
             case DRAFT:
                 if (log != null) log.markSent(queue.confirmed());
                 queue.confirm(now, continueAutomatically());
+                if (queue.confirmed() == queue.messages.size()) sessionFinished = true;
                 if (saveDraftNow() && queue.stage(now) == MessageQueue.Stage.DONE) notifyCompletion(false);
                 render();
                 break;
@@ -840,7 +846,7 @@ public final class MainActivity extends Activity {
     private boolean isTerminal() {
         if (queue == null) return false;
         long now = SystemClock.elapsedRealtime();
-        return queueStatus.equals("STOPPED") || queueStatus.equals("DONE")
+        return sessionFinished
                 || queue.stage(now) == MessageQueue.Stage.DONE
                 || queue.stage(now) == MessageQueue.Stage.STOPPED;
     }
@@ -1143,6 +1149,7 @@ public final class MainActivity extends Activity {
         if (!queueActive()) return;
         if (log != null) log.markStopped();
         queue.stop();
+        sessionFinished = true;
         saveDraftNow();
         render();
     }
@@ -1217,7 +1224,7 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_SHORT).show();
             return;
         }
-        CharSequence text = data.getItem(0).coerceToText(this);
+        CharSequence text = data.getDataItemAt(0).coerceToText(this);
         if (text == null) return;
         String current = source.getText().toString();
         String merged = current.isEmpty() ? text.toString()
@@ -1236,6 +1243,7 @@ public final class MainActivity extends Activity {
             queue = null;
             log = null;
             queueId = null;
+            sessionFinished = false;
             saveDraftNow();
             Toast.makeText(this, R.string.draft_preserved, Toast.LENGTH_LONG).show();
             return;
@@ -1252,6 +1260,7 @@ public final class MainActivity extends Activity {
         queue = null;
         log = null;
         queueId = null;
+        sessionFinished = false;
         awaitingDraftReturn = false;
         leftForDraft = false;
         pauseReason = null;
