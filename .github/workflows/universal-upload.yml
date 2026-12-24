@@ -198,6 +198,9 @@ jobs:
       - name: Prepare version metadata
         run: |
           set -euo pipefail
+          echo "--- candidate versions.txt ---"; cat artifacts/candidate-build/versions.txt 2>&1 || true
+          echo "--- baseline versions.txt ---"; cat artifacts/baseline-build/versions.txt 2>&1 || true
+          ls -la artifacts artifacts/candidate-build artifacts/baseline-build 2>&1 || true
           VN=$(grep '^candidate_version_name=' artifacts/candidate-build/versions.txt | cut -d= -f2)
           VC=$(grep '^candidate_version_code=' artifacts/candidate-build/versions.txt | cut -d= -f2)
           BVN=$(grep '^baseline_version_name=' artifacts/baseline-build/versions.txt | cut -d= -f2)
