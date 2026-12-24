@@ -5,6 +5,7 @@
     <string name="welcome_close">Tutup</string>
     <string name="developer_chat_unavailable">Pasang WhatsApp atau WhatsApp Business untuk membuka chat pengembang.</string>
     <string name="pause_queue">Jeda</string>
+    <string name="pause">Jeda antrean</string>
     <string name="floating_pause_title">Antrean</string>
     <string name="floating_pause_message">Periksa draf sebelum melanjutkan.\n\nDraf: %1$s\nPenerima: %2$s\n\nPesan yang sudah terverifikasi tidak akan diulang.</string>
     <string name="continue_queue">Lanjutkan antrean</string>
