@@ -99,6 +99,7 @@ public final class MainActivity extends Activity {
     private boolean notificationAutomatic;
     private String notificationSummary;
     private String pauseReason;
+    private CheckBox pausePopupOptIn;
     private boolean autoSendArmed;
     private final Runnable autoSendWatchdog = this::checkAutoSendOnResume;
     private final BroadcastReceiver autoSendResult = new BroadcastReceiver() {
