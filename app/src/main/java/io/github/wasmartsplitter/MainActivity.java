@@ -487,6 +487,21 @@ public final class MainActivity extends Activity {
         deleteLocal = button(getString(R.string.delete_local), false);
         deleteLocal.setOnClickListener(v -> confirmDeleteLocal());
         add(settingsCard, deleteLocal, 8);
+
+        // Pop-up kontrol antrean (pause/lanjut) — default nyala, pengaturan
+        // pemilik untuk menonaktifkan.
+        pausePopupOptIn = new CheckBox(this);
+        pausePopupOptIn.setText(R.string.pause_popup_enable);
+        pausePopupOptIn.setTextColor(INK);
+        pausePopupOptIn.setTextSize(14);
+        pausePopupOptIn.setMinHeight(dp(48));
+        pausePopupOptIn.setChecked(getPreferences(0).getBoolean("pausePopup", true));
+        pausePopupOptIn.setOnCheckedChangeListener((view, checked) -> {
+            getPreferences(0).edit().putBoolean("pausePopup", checked).apply();
+            renderFloating();
+        });
+        add(settingsCard, pausePopupOptIn, 2);
+        add(settingsCard, label(getString(R.string.pause_popup_description), 12, MUTED, false), 0);
         add(settingsCard, label(getString(R.string.version_badge), 12, MUTED, true), 4);
 
         setup = column();
@@ -1104,13 +1119,49 @@ public final class MainActivity extends Activity {
         if (!foreground || !hasWindowFocus()) {
             resumeFromFloating();
         } else if (queue.isPaused()) {
-            advance();
+            if (!confirmPause()) return;
+            queue.resume();
+            saveDraftNow();
+            render();
         } else {
+            if (!confirmPause()) return;
             cancelAutoSendPending();
             queue.pause();
             saveDraftNow();
             render();
         }
+    }
+
+    /**
+     * Pop-up pause: menanyakan apakah meninjau draf sebelum menjeda atau
+     * melanjutkan. Kebijakan yang disetujui tetap dijalankan setelah pemilik
+     * mengonfirmasi; X tidak pernah menambah progres saat dijeda.
+     */
+    private boolean confirmPause() {
+        if (!pausePopupOptIn.isChecked()) {
+            queue.pause();
+            saveDraftNow();
+            render();
+            return true;
+        }
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.floating_pause_title)
+                .setMessage(getString(R.string.floating_pause_message, currentDraftPreview(), contactName()))
+                .setNegativeButton(R.string.pause, (d, which) -> {
+                    queue.pause();
+                    saveDraftNow();
+                    render();
+                })
+                .setPositiveButton(R.string.continue_queue, (d, which) -> {
+                    cancelAutoSendPending();
+                    queue.resume();
+                    saveDraftNow();
+                    render();
+                })
+                .setNeutralButton(R.string.cancel, null)
+                .create();
+        showProtectedDialog(dialog);
+        return true;
     }
 
     /**
@@ -1164,6 +1215,13 @@ public final class MainActivity extends Activity {
     private boolean isBusiness() { return businessSelected; }
     private String clientName() { return isBusiness() ? getString(R.string.business) : getString(R.string.whatsapp); }
     private String selectedPackage() { return isBusiness() ? WHATSAPP_BUSINESS : WHATSAPP; }
+
+    /** Pratinjau singkat draf untuk pop-up pause (maks ~120 karakter). */
+    private String currentDraftPreview() {
+        String text = source.getText().toString();
+        if (text.length() > 120) text = text.substring(0, 117) + "...";
+        return text;
+    }
 
     private boolean isInstalled(String packageName) {
         try {
