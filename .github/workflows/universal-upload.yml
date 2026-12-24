@@ -159,12 +159,7 @@ jobs:
   sign-upload:
     name: Sign and upload (protected)
     needs: build
-    if: >-
-      ${{ needs.build.outputs.sign_enabled != 'false' &&
-          github.repository == 'XionManSit/XionManSit-wa-smart-splitter' &&
-          github.ref == 'refs/heads/main' &&
-          github.actor == 'XionManSit' &&
-          github.triggering_actor == 'XionManSit' }}
+    if: needs.build.outputs.sign_enabled == 'true' 
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: official-signing
