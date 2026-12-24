@@ -24,10 +24,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: xms-universal-upload
-  cancel-in-progress: false
-
 jobs:
   upload:
     if: github.repository == 'XionManSit/XionManSit-wa-smart-splitter' && github.ref == 'refs/heads/main' && github.actor == 'XionManSit' && github.triggering_actor == 'XionManSit'
