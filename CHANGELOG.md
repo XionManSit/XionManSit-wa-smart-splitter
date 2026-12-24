@@ -1,5 +1,14 @@
 # Changelog
 
+## V1.2.2 kandidat — Smart Minimalist Edition (24 Des 2026, branch `candidate/v1.2.2`)
+
+- versionCode 8, versionName 1.2.2; package ID dan signing key pemilik tidak berubah.
+- Redesign halaman utama minimalis: header + versi, ikon Smart Update & pengaturan, dua tombol kecil WhatsApp/WA Business (aktif hijau, tersimpan lokal), nomor kompak `+62 | nomor | ikon kontak`, editor dengan Minimize/Expand/Paste/hapus + penghitung otomatis, jeda kompak tanpa deskripsi, checkbox draf otomatis & persetujuan penerima, footer kecil `UN dev · XionManSit`.
+- Halaman antrean dan seluruh riwayat pesan gagal dihapus dari UI; mesin antrean internal, checkpoint, dan status per pesan dipertahankan. Mulai langsung membuka WhatsApp terpilih + floating controller (Play/Pause, Move, progres, X; hilang otomatis saat selesai).
+- Smart Failed Message Recovery: hanya pesan FAILED yang dikembalikan ke kolom teks (urutan asli; nomor, jenis WhatsApp, jeda dipertahankan; penghitung diperbarui; tidak menimpa draf baru; expand otomatis bila ada gagal; draf dikosongkan bila semua berhasil); UNCERTAIN tidak di-requeue dan meminta pemeriksaan pengguna.
+- Anti-duplicate diperkuat: identitas sesi+indeks item (bukan isi teks); status Pending/Processing/Processed/Failed/Uncertain/Cancelled; session checkpoint + checkpoint session-finished; tanpa auto-send setelah restart/force stop.
+- Uji host 312 PASS; CI build/lint PASS pada `8d838f8` dan tip `86ab01f`; kandidat resmi pair v7→v8 signer pemilik terunggah ke `xms-v121-private/v1.2.2/` (SHA-256 `aee3cd21…f145`), diverifikasi unduhan independen. Uji HP **NOT RUN**; rilis publik belum; Smart Update resmi belum diaktifkan.
+
 ## V1.2 kandidat
 
 - Identitas XMS WA Smart, layar dark-green, popup perdana dan footer XionManSit.

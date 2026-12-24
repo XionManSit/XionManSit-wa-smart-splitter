@@ -1,14 +1,13 @@
 # NEXT — V1.2.2
 
-1. Terapkan versionCode 8 / versionName 1.2.2 (app/build.gradle, strings version_badge).
-2. Ubah MainActivity: selector dua tombol kecil; nomor kompak + ikon kontak; editor Minimize/Expand/Paste/hapus; jeda kompak; hapus kartu antrean & tombol riwayat gagal; tambah recovery otomatis ke kolom teks.
-3. Tambah FailureRecovery.java (pure) + tests/FailureChecks.java; update scripts/test.sh.
-4. Jalankan `bash scripts/test.sh` (host) dan perbaiki.
-5. Commit + push `candidate/v1.2.2`; jalankan CI android-debug di branch (build/lint); perbaiki jika perlu.
-6. Siapkan workflow one-off upload V1.2.2 (baseline V1.2.1 commit `18fcbd5` versionCode 7 → candidate versionCode 8) ke repo privat `xms-v121-private/v1.2.2/`; dispatch; verifikasi pair + upload + SHA256 independen.
-7. Perbarui TEST-REPORT/SECURITY-REPORT/CHANGELOG/PROGRESS/NEXT/RESUME; commit/push.
-8. Laporan akhir sesuai butir 21; status target READY FOR OWNER TEST; rilis publik belum.
+## Selesai (24 Des 2026, sesi 02)
+Semua butir 1–8 NEXT sebelumnya selesai: implementasi, uji host (312 PASS), CI build/lint pada tip kandidat (run `51487764919`), upload kandidat resmi ke repo privat (run `51486520278`), dokumen diperbarui. Status: READY FOR OWNER TEST.
+
+## Tersisa untuk pemilik (bukan pekerjaan agen)
+1. Uji HP/screenshot: pasang `xms-v121-private/v1.2.2/XMS-WA-Smart-V1.2.2.apk` (SHA-256 `aee3cd21…f145`) — uji tampilan, floating, recovery gagal, upgrade V1.2.1 → V1.2.2 tanpa uninstall, retensi data lokal.
+2. Verifikasi signer di HP (`apksigner`, fingerprint `766938cd…c3bd`), lalu keputusan rilis publik & aktivasi Smart Update V1.2.2.
+3. Jika ingin kandidat baru: dispatch ulang workflow "Upload V1.2.2 to private repo" dari main (branch kandidat ditolak environment `official-signing`).
 
 ## Kendala terbuka
 - Screenshot & uji perangkat NOT RUN (butuh perangkat/emulator + persetujuan penerima).
-- Token private repo: sudah berfungsi (PAT fine-grained 93 char); jangan pakai token yang dicabut/kedaluwarsa.
+- Token private repo aktif (PAT fine-grained 93 char); jangan pakai token yang dicabut/kedaluwarsa.

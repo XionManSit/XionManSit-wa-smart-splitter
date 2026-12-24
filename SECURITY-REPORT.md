@@ -1,5 +1,14 @@
 # Laporan keamanan V1.2
 
+## V1.2.2 (24 Des 2026)
+
+- Package ID `io.github.wasmartsplitter`, versionCode 8 (7 → 8), versionName 1.2.2; keystore, password store/key, dan signing key pemilik **tidak berubah**. Kandidat ditandatangani workflow resmi (environment `official-signing`) dan diverifikasi terhadap fingerprint publik pemilik `766938cd…d84c3bd` sebelum upload (run `51486520278`).
+- Distribusi hanya ke repo privat `XionManSit/xms-v121-private/v1.2.2/` (APK + SHA256SUMS saja). Tidak ada keystore, private key, password, token, atau secret di repo/workflow/artifact/laporan. Verifikasi unduhan independen agen: SHA-256 `aee3cd21…f145` cocok.
+- Dispatch upload dari branch non-main ditolak environment protection (bukti kegagalan: run `51484946015`) — jalur produksi tetap hanya main.
+- Gagal recovery: hanya item dengan status FAILED terkonfirmasi yang kembali ke draf; UNCERTAIN tidak di-requeue otomatis (pemberitahuan ringkas + konfirmasi pengguna; tanpa klaim exactly-once). Identitas pesan = sesi + indeks (bukan isi teks) sehingga isi identik tetapi tidak tertukar.
+- Session checkpoint lokal tetap terenkripsi per pemasangan (Android Keystore); tanpa auto-send setelah restart/force stop. Tidak ada tracker/iklan/layanan berbayar; tidak ada pengambilan daftar kontak seluruhnya (hanya kontak terpilih via picker sistem); isi pesan & nomor tidak diunggah.
+- Smart Update V1.2.2 belum diaktifkan; validasi package ID/versionCode/signing/SHA256 tetap aktif. Tidak ada rilis publik.
+
 **Status release BLOCKED.** Fingerprint publik signing resmi sudah tersedia dari environment `official-signing` dan workflow signing pemilik telah sukses, tetapi isi arsip resmi belum diverifikasi dan uji perangkat belum dijalankan. Sertifikat debug hanya berlaku sebagai tanda tangan artifact pengujian.
 
 - Identitas dan tujuan chat berasal dari OfficialIdentity.java. URL kontak tanpa parameter teks. Metadata update tidak dapat mengubah identitas.
