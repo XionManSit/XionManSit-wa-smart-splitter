@@ -504,6 +504,10 @@ public final class MainActivity extends Activity {
         start.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_play, 0, 0, 0);
         start.setOnClickListener(v -> startQueue());
         add(setup, start, 10);
+        stats = label("", 12, INK, false);
+        add(setup, stats, 6);
+        statusLine = label("", 12, MUTED, false);
+        add(setup, statusLine, 2);
         addDeveloperFooter();
 
         source.addTextChangedListener(watcher(() -> {
