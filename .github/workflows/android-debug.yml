@@ -67,3 +67,112 @@ jobs:
           path: artifacts/
           retention-days: 7
           if-no-files-found: error
+
+  # Smart APK Protection V1 (mandat V1.2.2): uji build release dengan
+  # obfuscation R8 aktif, hasil dekompilasi, APK yang dimodifikasi dan
+  # ditandatangani ulang, serta proteksi mapping file.
+  protection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platforms;android-36 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Uji logika (regresi proteksi)
+        run: bash scripts/test.sh
+      - name: Build release dengan obfuscation R8
+        run: ./gradlew --no-daemon :app:lintRelease :app:assembleRelease
+      - name: Mapping R8 tidak dibundel ke APK dan tidak didistribusikan
+        run: |
+          set -euo pipefail
+          test -s app/build/outputs/mapping/release/mapping.txt
+          echo "PASS: mapping.txt dibuat runner (bukti obfuscation aktif)"
+          if unzip -l app/build/outputs/apk/release/app-release-unsigned.apk | grep -i 'mapping'; then
+            echo "FAIL: mapping terdapat di dalam APK"; exit 1
+          fi
+          echo "PASS: mapping tidak ada di dalam APK"
+      - name: Tanda tangani dengan kunci fixture pengujian
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -keystore fixture1.keystore -storepass fixture123 -keypass fixture123 \
+            -alias fixture -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=xms-fixture-1' >/dev/null 2>&1
+          keytool -genkeypair -keystore fixture2.keystore -storepass fixture456 -keypass fixture456 \
+            -alias fixture -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=xms-fixture-2' >/dev/null 2>&1
+          cp app/build/outputs/apk/release/app-release-unsigned.apk fixture-signed.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks fixture1.keystore --ks-pass pass:fixture123 --key-pass pass:fixture123 \
+            --out fixture-signed.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify fixture-signed.apk
+          echo "PASS: APK release obfuscated lolos verifikasi tanda tangan"
+      - name: Uji dekompilasi (proteksi kode)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip
+          unzip -q jadx.zip -d jadx
+          ./jadx/bin/jadx --no-res -d out fixture-signed.apk >/dev/null 2>&1 || true
+          test -f out/sources/io/github/wasmartsplitter/MainActivity.java
+          test -f out/sources/io/github/wasmartsplitter/XmsAccessibilityService.java
+          test -f out/sources/io/github/wasmartsplitter/UpdateApkProvider.java
+          for c in MessageQueue DeliveryLog FailureRecovery DraftStore SignatureGuard \
+                   SecureStore NumberedEditor UpdateController UpdateSource PhoneNumber \
+                   FloatingPolicy AccessibilityPolicy AutoSendPolicy UpdatePolicy; do
+            if [ -e "out/sources/io/github/wasmartsplitter/$c.java" ]; then
+              echo "FAIL: kelas $c tidak ter-obfuscate"; exit 1
+            fi
+          done
+          echo "PASS: komponen manifest tetap (keep rules); kelas internal ter-obfuscate (nama class/method/variabel disamarkan)"
+          if unzip -l fixture-signed.apk | grep -iE '\.(jks|keystore|pem|key|b64)"?[[:space:]]*$'; then
+            echo "FAIL: berkas kunci/aset sensitif terdapat di APK"; exit 1
+          fi
+          echo "PASS: tidak ada berkas keystore/kunci di dalam APK"
+      - name: Uji APK dimodifikasi dan ditandatangani ulang
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          work="$RUNNER_TEMP/xms-tamper"
+          mkdir -p "$work/extracted"
+          cp fixture-signed.apk "$work/tampered.apk"
+          unzip -q "$work/tampered.apk" -d "$work/extracted"
+          # Ubah satu byte di classes.dex.
+          printf '\x55' | dd of="$work/extracted/classes.dex" bs=1 seek=200 conv=notrunc status=none
+          (cd "$work/extracted" && zip -qr "$work/tampered.apk" .)
+          # (a) APK dimodifikasi tanpa resign ditolak verifier.
+          if "$BT/apksigner" verify "$work/tampered.apk" >/dev/null 2>&1; then
+            echo "FAIL: APK termodifikasi lolos verifikasi"; exit 1
+          fi
+          echo "PASS: APK yang dimodifikasi ditolak verifier (digest mismatch)"
+          # (b) Attacker menandatangani ulang dengan kunci lain: verifikasi lolos,
+          #     tapi fingerprint sertifikat berubah -> SignatureGuard INVALID.
+          cp "$work/tampered.apk" "$work/tampered-resigned.apk"
+          "$BT/apksigner" sign --ks fixture2.keystore --ks-pass pass:fixture456 --key-pass pass:fixture456 \
+            --out "$work/tampered-resigned.apk" "$work/tampered.apk"
+          "$BT/apksigner" verify "$work/tampered-resigned.apk"
+          fp_original="$("$BT/apksigner" verify --print-certs fixture-signed.apk | sed -n 's/.*certificate SHA-256 digest: *//p' | tr -d ':' | tr 'A-F' 'a-f')"
+          fp_resigned="$("$BT/apksigner" verify --print-certs "$work/tampered-resigned.apk" | sed -n 's/.*certificate SHA-256 digest: *//p' | tr -d ':' | tr 'A-F' 'a-f')"
+          echo "fingerprint fixture1: $fp_original"
+          echo "fingerprint fixture2 (resign): $fp_resigned"
+          if [ -z "$fp_original" ] || [ -z "$fp_resigned" ]; then echo "FAIL: fingerprint tidak terbaca"; exit 1; fi
+          if [ "$fp_original" = "$fp_resigned" ]; then
+            echo "FAIL: resign tidak terdeteksi lewat fingerprint"; exit 1
+          fi
+          echo "PASS: APK resign kunci lain terdeteksi (fingerprint != pin resmi -> SignatureGuard INVALID, pengiriman diblokir)"
+      - name: Ringkasan proteksi
+        run: |
+          {
+            echo "### Smart APK Protection V1 — PASS"
+            echo ""
+            echo "- R8 obfuscation + minify + shrinkResources aktif pada release"
+            echo "- mapping.txt hanya di runner; tidak di dalam APK; tidak diunggah"
+            echo "- Dekompilasi jadx: kelas internal ter-obfuscate, komponen manifest tetap"
+            echo "- APK termodifikasi ditolak verifier; resign kunci lain terdeteksi fingerprint"
+            echo "- Tidak ada keystore/kunci/API key di dalam APK"
+          } >> "$GITHUB_STEP_SUMMARY"

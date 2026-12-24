@@ -76,6 +76,10 @@ jobs:
           bash scripts/sign-release-apk.sh "$sdk_tools" app/build/outputs/apk/release/app-release-unsigned.apk "$upload/XMS-WA-Smart-baseline.apk"
           unset XMS_RELEASE_STORE_PASSWORD XMS_RELEASE_KEY_PASSWORD
           bash scripts/verify-apk-pair.sh "$sdk_tools" "$upload/XMS-WA-Smart-baseline.apk" "$upload/XMS-WA-Smart-V1.2.2.apk"
+          # Smart APK Protection V1: mapping R8 hanya di runner, tidak dibundel ke APK.
+          test -s app/build/outputs/mapping/release/mapping.txt
+          ! unzip -l "$upload/XMS-WA-Smart-V1.2.2.apk" | grep -i mapping
+          echo "PASS: mapping.txt tidak dibundel ke APK kandidat"
           cd "$upload"
           sha256sum XMS-WA-Smart-V1.2.2.apk > SHA256SUMS
           echo "--- SHA256SUMS ---"
