@@ -29,6 +29,15 @@ on:
         description: Pinned official signing certificate SHA-256 (repo variable)
         type: string
         required: true
+    secrets:
+      XMS_RELEASE_KEYSTORE_B64:
+        required: true
+      XMS_RELEASE_STORE_PASSWORD:
+        required: true
+      XMS_RELEASE_KEY_PASSWORD:
+        required: true
+      XMS_PRIVATE_PUSH_TOKEN:
+        required: true
 
 permissions:
   contents: read
