@@ -693,7 +693,7 @@ public final class MainActivity extends Activity {
     }
 
     private boolean notificationGranted() {
-        if (Build.VERSION.SDK_INT < 33) return true;
+        if (android.os.Build.VERSION.SDK_INT < 33) return true;
         return checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                 == PackageManager.PERMISSION_GRANTED;
     }
@@ -743,7 +743,7 @@ public final class MainActivity extends Activity {
             }
             return;
         }
-        if (Build.VERSION.SDK_INT >= 33) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
             requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 11);
         }
     }
