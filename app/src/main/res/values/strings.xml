@@ -6,11 +6,6 @@
     <string name="developer_chat_unavailable">Pasang WhatsApp atau WhatsApp Business untuk membuka chat pengembang.</string>
     <string name="pause_queue">Jeda</string>
     <string name="pause">Jeda antrean</string>
-    <string name="floating_pause_title">Antrean</string>
-    <string name="floating_pause_message">Periksa draf sebelum melanjutkan.\n\nDraf: %1$s\nPenerima: %2$s\n\nPesan yang sudah terverifikasi tidak akan diulang.</string>
-    <string name="continue_queue">Lanjutkan antrean</string>
-    <string name="pause_popup_enable">Pop-up sebelum melanjutkan</string>
-    <string name="pause_popup_description">Kotak konfirmasi muncul saat tombol Jeda di kontrol mengambang ditekan atau kala antrean berada di lanjutan. Jika dinonaktifkan, antrean langsung dijeda tanpa pratinjau.</string>
     <string name="stop_description">Akhiri antrean ini? Pesan yang ditandai sudah dikirim tetap tercatat di layar progres.</string>
     <string name="stopped">Antrean dihentikan.</string>
     <string name="stopped_with_draft">Antrean dihentikan. Periksa draf yang mungkin masih terbuka di WhatsApp.</string>
