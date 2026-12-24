@@ -241,7 +241,7 @@ jobs:
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
           cand="$RUNNER_TEMP/xms-wa-upload/XMS-Smart-V${VN}.apk"
           bash scripts/verify-apk-pair.sh "$sdk_tools" "$RUNNER_TEMP/xms-wa-upload/baseline-signed.apk" "$cand"
-          actual="$("$sdk_tools/apksigner" verify --print-certs "$cand" | awk '/certificate SHA-256:/{print $3}')"
+          actual="$("$sdk_tools/apksigner" verify --print-certs "$cand" | awk '/certificate SHA-256 digest:/{print $NF}')"
           [ "$actual" = "$XMS_RELEASE_CERT_SHA256" ] || { echo "ERROR: signing certificate pin mismatch"; exit 1; }
           echo "PASS: signing certificate matches the pinned official certificate"
           ! unzip -l "$cand" | grep -qi mapping
