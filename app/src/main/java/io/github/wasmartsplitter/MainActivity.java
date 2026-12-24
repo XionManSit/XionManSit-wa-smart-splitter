@@ -64,6 +64,7 @@ public final class MainActivity extends Activity {
     private static final int INK = 0xffecf5ee;
     private static final int MUTED = 0xffaec2b7;
     private static final int GREEN = 0xff07664f;
+    private static final int GOLD = 0xffe0b06b;
     private static final int PALE = 0xff20372b;
     private static final int MAX_SOURCE_CHARS = 60_000;
     private static final int MAX_ENCODED_MESSAGE_CHARS = 64_000;
