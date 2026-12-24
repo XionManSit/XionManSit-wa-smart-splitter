@@ -162,4 +162,5 @@
     <string name="settings_notifications">Notifikasi</string>
     <string name="permission_on">Aktif</string>
     <string name="permission_off">Perlu izin</string>
+    <string name="error_generic">Tindakan tidak dapat dilakukan di perangkat ini.</string>
 </resources>

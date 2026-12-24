@@ -740,7 +740,7 @@ public final class MainActivity extends Activity {
                 try {
                     startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.parse("package:" + getPackageName())));
-                } catch (ActivityNotFoundException ignored2) { showError(getString(R.string.error_generic)); }
+                } catch (ActivityNotFoundException ignored2) { toast(getString(R.string.error_generic)); }
             }
             return;
         }
