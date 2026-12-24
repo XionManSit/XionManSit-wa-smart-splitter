@@ -35,3 +35,19 @@ Mandat: lanjutkan dari source terbaru; V1.2.1 versionCode 7; package ID dan sign
 | WA-18 | Kandidat: APK resmi terenkripsi pasangan v6→v7 (artifact `17715506177`, run `51457034290`), metadata kandidat, SHA256SUMS, dokumen | BERSIHAN MESIN — metadata & verifikasi dekripsi + uji HP ditangani pemilik |
 
 Uji perangkat fisik tetap hanya oleh pemilik; agen mencatat hasil yang dilaporkan dan tidak mengisi PASS tanpa bukti.
+
+## Mandat revisi 7 butir (24 Des 2026, sesi chat terbaru) — branch `main`
+
+Catatan: mandat ini menggantikan WA-13 pada aspek "halaman utama tersembunyi saat antrean aktif". Halaman utama **wajib tampil** di foreground (BUG-122-01); kontrol mengambang tetap berfungsi di atasnya.
+
+| ID | Mandat | Status |
+|---|---|---|
+| BUG-122-01 | Perbaiki halaman utama kosong (header saja); tampil normal + tetap tampil setelah buka ulang/kembali dari settings/rotasi/pemulihan checkpoint | PASS kode + host (23 pemeriksaan tata letak) — uji HP NOT RUN |
+| UI-122-02 | Roda gigi → pop-up kecil 190–220 dp, 4 item (Floating, Aksesibilitas, Jeda, Notifikasi), X + ketuk luar, tema hijau/emas, indikator akurat, tanpa tombol Hapus Data Lokal | PASS kode + host — uji HP NOT RUN |
+| UI-122-03 | Identitas header permanen (judul/deskripsi/developer/logo), hanya versi berubah, ikon update+settings kanan atas | PASS kode (tidak ada kode identitas diubah) — uji HP NOT RUN |
+| BUG-122-04 | Perbaiki Smart Auto Update: otomatis, manual, pop-up, versi terpasang/terbaru, SHA256+package+signer, tolak rusak/tidak sah, instalasi resmi, tanpa saat antrean aktif, jaringan gagal, tanpa pembaruan palsu, halaman tidak kosong | PASS kode (jalur update dipertahankan, tanpa perubahan fungsional) — uji HP NOT RUN |
+| UI-122-05 | Segmented WhatsApp \| WA Business satu baris, tanpa judul, indikator aktif, kunci saat antrean aktif, notifikasi jika aplikasi tidak terpasang, nomor di bawahnya | PASS kode — uji HP NOT RUN |
+| UI-122-06 | Pesan gagal kembali ke kolom teks, tanpa halaman riwayat, statistik/status selama proses+ringkasan, checkpoint internal | PASS kode + host (32 recovery, 77 delivery) — uji HP NOT RUN |
+| UI-122-07 | Nomor urut otomatis, tepat di gutter, tidak ikut salin/kirim, menyesuaikan scroll, wrap visual, re-number setelah hapus | PASS kode + host (12 LineNumbers) — uji HP NOT RUN |
+
+Build/lint: CI PASS run `51504852885` (`14e99fe`) — `lintDebug`/`lintRelease`, `assembleDebug`/`assembleRelease`, pasangan v6→v8, job `protection`; 349 pemeriksaan host PASS. Uji fisik HP/emulator: NOT RUN (tanpa perangkat/ADB di lingkungan agen). APK kandidat debug tersedia sebagai artifact run ini; pemasangan/upgrade dan uji fisik ditangani pemilik.
