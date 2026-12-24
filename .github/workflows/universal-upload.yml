@@ -200,7 +200,6 @@ jobs:
           set -euo pipefail
           echo "--- candidate versions.txt ---"; cat artifacts/candidate-build/versions.txt 2>&1 || true
           echo "--- baseline versions.txt ---"; cat artifacts/baseline-build/versions.txt 2>&1 || true
-          ls -la artifacts artifacts/candidate-build artifacts/baseline-build 2>&1 || true
           VN=$(grep '^candidate_version_name=' artifacts/candidate-build/versions.txt | cut -d= -f2)
           VC=$(grep '^candidate_version_code=' artifacts/candidate-build/versions.txt | cut -d= -f2)
           BVN=$(grep '^baseline_version_name=' artifacts/baseline-build/versions.txt | cut -d= -f2)
@@ -219,6 +218,7 @@ jobs:
           XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
           XMS_RELEASE_STORE_PASSWORD: ${{ secrets.XMS_RELEASE_STORE_PASSWORD }}
           XMS_RELEASE_KEY_PASSWORD: ${{ secrets.XMS_RELEASE_KEY_PASSWORD }}
+          XMS_RELEASE_CERT_SHA256: ${{ inputs.cert_sha256 }}
         run: |
           set -euo pipefail
           umask 077
