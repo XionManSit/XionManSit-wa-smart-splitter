@@ -58,7 +58,7 @@
     <string name="resume">Lanjutkan antrean</string>
     <string name="done">Antrean selesai berdasarkan tanda yang Anda berikan.</string>
     <string name="ok">OK</string>
-    <string name="version_badge">V1.2.1</string>
+    <string name="version_badge">V1.2.2</string>
     <string name="check_update">Periksa pembaruan</string>
     <string name="clear_text">Hapus semua pesan</string>
     <string name="footer_developer">UN dev · %1$s</string>
