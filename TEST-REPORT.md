@@ -11,6 +11,7 @@
 - CI `Android Debug APK` PASS run `51563050688` (headSha `d8daf73`): `lintDebug`, `assembleDebug`, pasangan debug versionCode 6→9 signer runner sama (`eab0b5…`), job `protection` PASS (mapping tidak dibundel, dekompilasi, tamper, resign).
 - **BLOCKED**: kandidat bertanda pemilik `XMS-Smart-V1.2.3.apk` (pair v8→v9, baseline tag `v1.2.2`) — workflow `private-upload-v123.yml` ada di `candidate/v1.2.3` tetapi GitHub hanya mendaftarkan workflow_dispatch di branch default; mandat melarang mengubah `main`; environment `official-signing` menolak branch kandidat (riwayat `51484946015`).
 - **NOT RUN**: uji fisik HP/emulator (drag/tap, posisi, pause/resume/X nyata, auto-hide, upgrade tanpa hilang data). Tidak ada rilis resmi; V1.2.2 resmi utuh.
+- Checkpoint ZIP `xms-v123-revision.zip` (86 berkas, 180344 byte) SHA-256 `397672295b4a15c4ffd3984871b2b145a93fa644b5fc5fc2f928d65aefaa9345` di `/opt/data/` (tanpa keystore/token/data pribadi). Tip kandidat: `1c95e86`, CI PASS run `51563758550`.
 
 # Laporan pengujian V1.2 — penyelesaian blocker
 
