@@ -72,9 +72,8 @@ jobs:
           umask 077
           work="$(mktemp -d "$RUNNER_TEMP/xms-wa-push.XXXXXXXX")"
           trap 'rm -rf -- "$work"' EXIT
-          printf 'protocol=https\nhost=github.com\nusername=x-access-token\npassword=%s\n' "$XMS_PRIVATE_PUSH_TOKEN" > "$work/creds"
-          chmod 600 "$work/creds"
-          git -c credential.helper="store --file=$work/creds" clone https://github.com/XionManSit/xms-v121-private.git "$work/repo"
+          git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${XMS_PRIVATE_PUSH_TOKEN}"; }; f'
+          git clone https://github.com/XionManSit/xms-v121-private.git "$work/repo"
           cd "$work/repo"
           git checkout -B main
           cp "$RUNNER_TEMP/xms-wa-upload/XMS-WA-Smart-V1.2.1.apk" .
@@ -92,9 +91,8 @@ jobs:
           umask 077
           work="$(mktemp -d "$RUNNER_TEMP/xms-wa-verify.XXXXXXXX")"
           trap 'rm -rf -- "$work"' EXIT
-          printf 'protocol=https\nhost=github.com\nusername=x-access-token\npassword=%s\n' "$XMS_PRIVATE_PUSH_TOKEN" > "$work/creds"
-          chmod 600 "$work/creds"
-          git -c credential.helper="store --file=$work/creds" clone https://github.com/XionManSit/xms-v121-private.git "$work/repo"
+          git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${XMS_PRIVATE_PUSH_TOKEN}"; }; f'
+          git clone https://github.com/XionManSit/xms-v121-private.git "$work/repo"
           cd "$work/repo"
           sha256sum -c SHA256SUMS
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
