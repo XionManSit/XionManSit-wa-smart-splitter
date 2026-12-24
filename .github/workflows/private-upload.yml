@@ -38,6 +38,7 @@ jobs:
       - name: Build, sign, and verify pair
         env:
           ORG_GRADLE_PROJECT_xmsOfficialCertSha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
+          XMS_RELEASE_CERT_SHA256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
           XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
           XMS_RELEASE_STORE_PASSWORD: ${{ secrets.XMS_RELEASE_STORE_PASSWORD }}
           XMS_RELEASE_KEY_PASSWORD: ${{ secrets.XMS_RELEASE_KEY_PASSWORD }}
