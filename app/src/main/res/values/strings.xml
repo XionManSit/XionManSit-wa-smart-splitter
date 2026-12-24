@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="id">
-    <string name="welcome_title">XMS WA Smart</string>
-    <string name="developer_edition">Smart Minimalist Edition</string>
+    <string name="welcome_title">XMS Smart</string>
+    <string name="developer_edition">Ultra Minimalist Edition</string>
     <string name="welcome_countdown">Menutup dalam %1$d detik</string>
     <string name="welcome_close">Tutup</string>
     <string name="developer_chat_unavailable">Pasang WhatsApp atau WhatsApp Business untuk membuka chat pengembang.</string>
@@ -9,7 +9,7 @@
     <string name="stop_description">Akhiri antrean ini? Pesan yang ditandai sudah dikirim tetap tercatat di layar progres.</string>
     <string name="stopped">Antrean dihentikan.</string>
     <string name="stopped_with_draft">Antrean dihentikan. Periksa draf yang mungkin masih terbuka di WhatsApp.</string>
-    <string name="app_name">XMS WA Smart</string>
+    <string name="app_name">XMS Smart</string>
     <string name="open_error">Draf tidak dapat dibuka di %1$s. Antrean dijeda tanpa menambah progres. Periksa aplikasi sebelum melanjutkan.</string>
     <string name="auto_draft">Buka draf berikutnya otomatis</string>
     <string name="auto_draft_description">Setelah pesan selesai, draf berikutnya dibuka sehabis jeda — di layar ini maupun di atas WhatsApp saat kontrol mengambang aktif. Pada mode manual, ketuk Kirim di WhatsApp untuk setiap pesan.</string>
@@ -59,7 +59,7 @@
     <string name="resume">Lanjutkan antrean</string>
     <string name="done">Antrean selesai berdasarkan tanda yang Anda berikan.</string>
     <string name="ok">OK</string>
-    <string name="version_badge">V1.2.2</string>
+    <string name="version_badge">V1.2.3</string>
     <string name="check_update">Periksa pembaruan</string>
     <string name="clear_text">Hapus semua pesan</string>
     <string name="footer_developer">UN dev · %1$s</string>
@@ -81,7 +81,7 @@
     <string name="security_download">Unduh APK resmi</string>
     <string name="floating_enable">Kontrol mengambang</string>
     <string name="floating_permission_pending">Kontrol mengambang · izin belum diberikan</string>
-    <string name="floating_panel">Kontrol antrean XMS WA Smart</string>
+    <string name="floating_panel">Kontrol antrean XMS Smart</string>
     <string name="floating_move">Geser kontrol</string>
     <string name="floating_progress">%1$d/%2$d</string>
     <string name="floating_review_required">Antrean dijeda. Kembali ke XMS WA Smart dan periksa draf serta penerima sebelum melanjutkan.</string>

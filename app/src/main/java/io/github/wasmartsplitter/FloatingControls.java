@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.drawable.GradientDrawable;
@@ -15,24 +14,28 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 /**
- * V1.2.1 Smart Floating Direct Control: panel hanya berisi Play/Pause, Move,
- * Progres, dan X. Panel menempel di area atas agar tidak menutupi kontrol
- * penting WhatsApp.
+ * V1.2.3 Smart Bubble 360° Mini: bubble 48 dp — ring progres emas 360°,
+ * ikon Play/Pause di tengah, hitungan progres, dan X kecil di kanan atas.
+ * Tanpa tombol Move: seluruh bubble digeser bebas di area layar yang
+ * terpakai; posisi terakhir disimpan; ketukan singkat (tanpa geser) =
+ * Play/Pause; X menghentikan antrean dengan aman. Hilang otomatis saat
+ * antrean selesai ({@code renderFloating} memanggil {@link #hide()}).
  */
 final class FloatingControls {
     private final Context context;
     private final WindowManager windows;
     private final SharedPreferences preferences;
     private final Runnable toggle, stop;
-    private LinearLayout panel;
+    private FrameLayout panel;
     private WindowManager.LayoutParams layout;
-    private ImageButton playPause;
-    private TextView progress;
+    private BubbleView bubble;
+    private float downX, downY;
+    private int startX, startY;
+    private boolean dragging;
 
     FloatingControls(Context base, SharedPreferences preferences, Runnable toggle, Runnable stop) {
         WindowManager manager = base.getSystemService(WindowManager.class);
@@ -48,10 +51,8 @@ final class FloatingControls {
 
     boolean update(boolean paused, int processed, int total) {
         if (panel == null && !attach()) return false;
-        playPause.setImageResource(paused ? R.drawable.ic_play : R.drawable.ic_pause);
-        playPause.setContentDescription(context.getString(paused ? R.string.resume : R.string.pause_queue));
-        progress.setText(context.getString(R.string.floating_progress, processed, total));
-        progress.setContentDescription(context.getString(R.string.processed_description, processed, total));
+        bubble.setState(paused, processed, total);
+        bubble.setContentDescription(context.getString(R.string.processed_description, processed, total));
         return true;
     }
 
@@ -64,11 +65,12 @@ final class FloatingControls {
         }
         panel = null;
         layout = null;
+        bubble = null;
     }
 
-    @SuppressLint("RtlHardcoded")
+    @SuppressLint({"RtlHardcoded", "ClickableViewAccessibility"})
     private boolean attach() {
-        LinearLayout view = new LinearLayout(context) {
+        FrameLayout view = new FrameLayout(context) {
             @Override public boolean onFilterTouchEventForSecurity(MotionEvent event) {
                 return super.onFilterTouchEventForSecurity(event)
                         && (Build.VERSION.SDK_INT < 29 || (event.getFlags()
@@ -76,40 +78,60 @@ final class FloatingControls {
             }
         };
         view.setFilterTouchesWhenObscured(true);
-        view.setOrientation(LinearLayout.HORIZONTAL);
-        view.setGravity(Gravity.CENTER_VERTICAL);
-        view.setPadding(dp(3), dp(2), dp(3), dp(2));
-        GradientDrawable background = shape(0xff171511, 14);
-        background.setStroke(dp(1), 0xffc19349);
-        view.setBackground(background);
-        playPause = addButton(view, R.drawable.ic_play, R.string.resume);
-        playPause.setOnClickListener(v -> toggle.run());
+        int size = dp(48);
+        bubble = new BubbleView(context);
+        view.addView(bubble, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
 
-        ImageButton move = addButton(view, R.drawable.ic_move, R.string.floating_move);
-        move.setOnClickListener(v -> {
-            if (layout == null) return;
-            moveTo(layout.x == 0 ? maxX() : 0, layout.y);
-            persistPosition();
-        });
-        attachDrag(move);
-        progress = new TextView(context);
-        progress.setGravity(Gravity.CENTER);
-        progress.setTextColor(DeveloperWelcome.GOLD);
-        progress.setTextSize(12);
-        progress.setSingleLine(true);
-        progress.setPadding(dp(4), 0, dp(4), 0);
-        progress.setMinWidth(dp(44));
-        view.addView(progress, new LinearLayout.LayoutParams(-2, -2));
-        ImageButton close = addButton(view, R.drawable.ic_close, R.string.stop);
+        // X kecil di kanan atas; target sentuh 28 dp dengan riple.
+        ImageButton close = new ImageButton(context);
+        close.setImageResource(R.drawable.ic_close);
+        close.setImageTintList(ColorStateList.valueOf(DeveloperWelcome.GOLD));
+        close.setContentDescription(context.getString(R.string.stop));
+        close.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33f0cd78), null,
+                shape(0x66171613, 24)));
         close.setOnClickListener(v -> stop.run());
+        view.addView(close, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.TOP | Gravity.END));
+
+        // Seluruh bubble dapat digeser (tanpa tombol Move). Geser >= 6 dp
+        // dianggap drag dan memindahkan jendela; ketukan tanpa geser
+        // menjalankan Play/Pause. Posisi disimpan saat sentuhan dilepas.
+        view.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent event) {
+                if (layout == null) return false;
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = event.getRawX();
+                        downY = event.getRawY();
+                        startX = layout.x;
+                        startY = layout.y;
+                        dragging = false;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        int dx = Math.round(event.getRawX() - downX);
+                        int dy = Math.round(event.getRawY() - downY);
+                        dragging |= Math.abs(dx) + Math.abs(dy) >= dp(6);
+                        if (dragging) moveTo(startX + dx, startY + dy);
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        if (dragging) persistPosition();
+                        else toggle.run();
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        if (dragging) persistPosition();
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        });
 
         layout = new WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
         layout.gravity = Gravity.TOP | Gravity.LEFT;
         layout.setTitle(context.getString(R.string.floating_panel));
-        layout.x = FloatingPolicy.clamp(preferences.getInt("floatingX", dp(8)), maxX());
-        layout.y = FloatingPolicy.clamp(preferences.getInt("floatingY", dp(8)), maxY());
+        layout.x = BubbleMath.clamp(preferences.getInt("floatingX", dp(8)), maxX());
+        layout.y = BubbleMath.clamp(preferences.getInt("floatingY", dp(8)), maxY());
         try {
             windows.addView(view, layout);
             panel = view;
@@ -120,46 +142,10 @@ final class FloatingControls {
         }
     }
 
-    @SuppressLint("ClickableViewAccessibility")
-    private void attachDrag(ImageButton move) {
-        move.setOnTouchListener(new View.OnTouchListener() {
-            float startX, startY;
-            int x, y;
-            boolean dragging;
-            @Override public boolean onTouch(View v, MotionEvent event) {
-                if (layout == null) return false;
-                switch (event.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        startX = event.getRawX();
-                        startY = event.getRawY();
-                        x = layout.x;
-                        y = layout.y;
-                        dragging = false;
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        int dx = Math.round(event.getRawX() - startX);
-                        int dy = Math.round(event.getRawY() - startY);
-                        dragging |= Math.abs(dx) + Math.abs(dy) >= dp(6);
-                        if (dragging) moveTo(x + dx, y + dy);
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                        if (dragging) persistPosition();
-                        else v.performClick();
-                        return true;
-                    case MotionEvent.ACTION_CANCEL:
-                        if (dragging) persistPosition();
-                        return true;
-                    default:
-                        return false;
-                }
-            }
-        });
-    }
-
     private void moveTo(int x, int y) {
         if (panel == null || layout == null) return;
-        layout.x = FloatingPolicy.clamp(x, maxX());
-        layout.y = FloatingPolicy.clamp(y, maxY());
+        layout.x = BubbleMath.clamp(x, maxX());
+        layout.y = BubbleMath.clamp(y, maxY());
         try {
             windows.updateViewLayout(panel, layout);
         } catch (IllegalArgumentException | SecurityException error) {
@@ -171,33 +157,33 @@ final class FloatingControls {
         if (layout != null) preferences.edit().putInt("floatingX", layout.x).putInt("floatingY", layout.y).apply();
     }
 
-    private int maxX() {
-        int width;
+    private int usableWidth() {
         if (Build.VERSION.SDK_INT >= 30) {
             android.view.WindowMetrics metrics = windows.getCurrentWindowMetrics();
             android.graphics.Insets insets = metrics.getWindowInsets().getInsetsIgnoringVisibility(
                     WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            width = metrics.getBounds().width() - insets.left - insets.right;
-        } else {
-            Point size = new Point();
-            windows.getDefaultDisplay().getSize(size);
-            width = size.x;
+            return metrics.getBounds().width() - insets.left - insets.right;
         }
-        return width - Math.max(panel == null ? 0 : panel.getWidth(), dp(266));
+        Point size = new Point();
+        windows.getDefaultDisplay().getSize(size);
+        return size.x;
     }
 
-    // Keep the panel in the top rail so it stays away from the conversation composer.
-    private int maxY() { return dp(72); }
-
-    private ImageButton addButton(LinearLayout root, int icon, int description) {
-        ImageButton button = new ImageButton(context);
-        button.setImageResource(icon);
-        button.setImageTintList(ColorStateList.valueOf(DeveloperWelcome.GOLD));
-        button.setContentDescription(context.getString(description));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33f0cd78), null, shape(Color.WHITE, 12)));
-        root.addView(button, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        return button;
+    private int usableHeight() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowMetrics metrics = windows.getCurrentWindowMetrics();
+            android.graphics.Insets insets = metrics.getWindowInsets().getInsetsIgnoringVisibility(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            return metrics.getBounds().height() - insets.top - insets.bottom;
+        }
+        Point size = new Point();
+        windows.getDefaultDisplay().getSize(size);
+        return size.y;
     }
+
+    private int maxX() { return Math.max(0, usableWidth() - dp(48)); }
+
+    private int maxY() { return Math.max(0, usableHeight() - dp(48)); }
 
     private GradientDrawable shape(int color, int radius) {
         GradientDrawable shape = new GradientDrawable();

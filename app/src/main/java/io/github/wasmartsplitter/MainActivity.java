@@ -74,7 +74,7 @@ public final class MainActivity extends Activity {
     private static final String WHATSAPP = "com.whatsapp";
     private static final String WHATSAPP_BUSINESS = "com.whatsapp.w4b";
     private static final Uri DEVELOPER_CHAT = Uri.parse(OfficialIdentity.CHAT);
-    private static final int[] DELAYS = {1, 2, 3, 5};
+    private static final int[] DELAYS = {1, 2, 3};
 
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::render;
@@ -190,7 +190,7 @@ public final class MainActivity extends Activity {
                 styleClientChoice(businessButton, businessSelected);
             }
             int selected = saved.optInt("delay", 1);
-            if (selected < 0 || selected >= DELAYS.length) throw new IllegalArgumentException();
+            if (selected < 0 || selected >= DELAYS.length) selected = 1;
             delay.setSelection(selected);
             contactName = saved.optString("contact");
             autoDraft.setChecked(saved.optBoolean("autoDraft"));
@@ -1395,10 +1395,13 @@ public final class MainActivity extends Activity {
     }
 
     private void styleClientChoice(Button view, boolean selected) {
+        GradientDrawable background = surface(selected ? GREEN : PALE, 12, false);
+        if (selected) background.setStroke(dp(1), 0xff3ba97f);
         view.setBackground(new android.graphics.drawable.RippleDrawable(
-                ColorStateList.valueOf(selected ? 0x33ffffff : 0x3307664f), null,
-                surface(selected ? GREEN : PALE, 12, false)));
+                ColorStateList.valueOf(selected ? 0x33ffffff : 0x3307664f), null, background));
         view.setTextColor(selected ? Color.WHITE : INK);
+        view.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, selected ? R.drawable.ic_check : 0, 0);
+        view.setCompoundDrawableTintList(ColorStateList.valueOf(selected ? GOLD : MUTED));
     }
 
     private void selectClient(boolean business) {
