@@ -1,0 +1,43 @@
+name: Test Orchestrator No If
+
+# Single entry point for candidate delivery. Configure signing once (keystore
+# secrets + XMS_RELEASE_CERT_SHA256 repo variable); future versions only need
+# a reviewed/approved candidate commit and the official baseline ref.
+# Never produces an official release or Smart Update metadata.
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_ref:
+        description: Reviewed/approved candidate commit SHA (or branch)
+        type: string
+        default: 'candidate/v1.2.3'
+      baseline_ref:
+        description: Official baseline tag/commit for the upgrade pair
+        type: string
+        default: 'v1.2.2'
+      dry_run:
+        description: Build/validate only (no signing, no upload)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xms-universal-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    uses: ./.github/workflows/universal-upload.yml
+    with:
+      candidate_ref: ${{ inputs.candidate_ref }}
+      baseline_ref: ${{ inputs.baseline_ref }}
+      dry_run: ${{ inputs.dry_run }}
+      cert_sha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
+    secrets:
+      XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
+      XMS_RELEASE_STORE_PASSWORD: ${{ secrets.XMS_RELEASE_STORE_PASSWORD }}
+      XMS_RELEASE_KEY_PASSWORD: ${{ secrets.XMS_RELEASE_KEY_PASSWORD }}
+      XMS_PRIVATE_PUSH_TOKEN: ${{ secrets.XMS_PRIVATE_PUSH_TOKEN }}
