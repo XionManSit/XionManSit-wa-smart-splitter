@@ -18,6 +18,7 @@ Mandat V1.2.2 diterima 23 Des 2026 dari pemilik. Target: versionCode 8, versionN
 - [x] CI build/lint di branch kandidat: run `51483324956` (commit `8d838f8`), run `51487764919` (tip `86ab01f`), dan run `51489025796` (tip proteksi `7ded74e`, termasuk job `protection`) sukses; pasangan debug v6→v8 terverifikasi.
 - [x] APK kandidat resmi + SHA256SUMS di repo privat `xms-v121-private/v1.2.2/` — run `51489302188` (dispatch dari main, build dari ref `candidate/v1.2.2`/`7ded74e`, pair v7→v8, signer `766938cd…c3bd` PASS, mapping tidak dibundel PASS). Verifikasi unduhan independen cocok: SHA-256 `f84379…e4f12`, ukuran 70752 byte. (Putaran pertama tanpa proteksi: run `51486520278`, SHA-256 `aee3cd21…f145` — digantikan.)
 - [x] Smart APK Protection V1 (mandat tambahan 24 Des): R8 keep rules `proguard-rules.pro`, `SecureStore` + 14 uji host, job CI `protection` (mapping, dekompilasi jadx, tamper, resign), asersi mapping di jalur produksi. CI PASS (`51489025746`/`51489025796`), kandidat resmi di-upload ulang dengan proteksi.
+- [x] Pop-up kontrol antrean (Jeda di floating) + toggle di pengaturan — commit `d1e99f4`/`062258d`/`9b904c2`/`bd8e0e7`; CI PASS `51493094738`. Build debug/release sukses, lint/lintRelease bersih (dua error compile yang saya temukan dan perbaiki: field deklarasi + string + field contactName).
 - [x] Dokumen akhir (TEST-REPORT/SECURITY-REPORT/CHANGELOG/PROGRESS/NEXT/RESUME) diperbarui.
 - Screenshot perangkat & uji HP: NOT RUN (butuh perangkat/persetujuan penerima) — tugas pemilik.
 
