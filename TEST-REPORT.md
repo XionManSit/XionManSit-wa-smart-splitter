@@ -57,7 +57,7 @@ GitHub Actions berhasil pada commit 31bf46d. Kedua APK debug diunduh ulang dan l
 - **UI-122-07** — Nomor urut dipindah ke kelas murni `LineNumbers` (pemisah `\R`, menangani CRLF/baris kosong/wrap visual) dan dipakai `NumberedEditor`; nomor di gutter terpisah, tidak ikut disalin/kirim, menyesuaikan scroll, dan dihitung ulang saat baris dihapus. 12 pemeriksaan `LineNumbers` PASS (termasuk `satu\r\ndua` → `[0,6]`, baris kosong, teks 200 char).
 - Build/lint: CI PASS run `51505958657` (`9de13c4`) — `lintDebug`/`lintRelease`, `assembleDebug`/`assembleRelease`, pasangan v6→v8, job `protection`; 349 pemeriksaan host PASS. — `lintDebug`, `assembleDebug`, pasangan v6→v8, job `protection`; 349 pemeriksaan host PASS.
 - **NOT RUN**: uji fisik HP/emulator (tidak ada perangkat/ADB di lingkungan agen): tampilan pop-up, indikator izin aktual, rotasi, kembali dari pengaturan, pemulihan checkpoint, floating, dan upgrade tanpa kehilangan data.
-- Checkpoint/backup: ZIP `xms-v122-revision.zip` (79 berkas, 169076 byte) SHA-256 `b3acd570339258a022f701388c729074fb0f7228af577be4874db67c88f8a500` di `/tmp/` (tanpa keystore/token/data pribadi).
+- Checkpoint/backup: ZIP `xms-v122-revision.zip` (80 berkas, 170966 byte) SHA-256 `621d6973c0d0faf3a32690d6429f431af9e8d1f44d834fcfd96ae32a063afc3e` di `/tmp/` (tanpa keystore/token/data pribadi).
 
 ## V1.2.1 Smart Minimalist Edition (24 Des 2026)
 
