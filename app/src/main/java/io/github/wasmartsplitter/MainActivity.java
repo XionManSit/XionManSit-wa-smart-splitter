@@ -607,9 +607,9 @@ public final class MainActivity extends Activity {
         root.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
         floatingStatus = popupStatus(root, getString(R.string.floating_enable), floatingOptIn,
-                this::openFloatingSettings);
+                v -> openFloatingSettings());
         accessibilityStatus = popupStatus(root, getString(R.string.accessibility_enable),
-                accessibilityOptIn, this::openAccessibilitySettings);
+                accessibilityOptIn, v -> openAccessibilitySettings());
         LinearLayout autoRow = new LinearLayout(this);
         autoRow.setOrientation(LinearLayout.HORIZONTAL);
         autoRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -622,9 +622,9 @@ public final class MainActivity extends Activity {
         autoRow.addView(autoSendStatus, new LinearLayout.LayoutParams(dp(0), dp(44), 1));
         root.addView(autoRow, new LinearLayout.LayoutParams(-1, -2));
 
-        jedaValue = popupValue(root, getString(R.string.settings_delay), this::showJedeDialog);
+        jedaValue = popupValue(root, getString(R.string.settings_delay), v -> showJedeDialog());
         notificationStatus = popupValue(root, getString(R.string.settings_notifications),
-                this::openNotificationSettings);
+                v -> openNotificationSettings());
 
         PopupWindow popup = new PopupWindow(root, width, -2, true);
         popup.setOutsideTouchable(true);
