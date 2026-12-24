@@ -72,7 +72,7 @@ jobs:
           umask 077
           work="$(mktemp -d "$RUNNER_TEMP/xms-wa-push.XXXXXXXX")"
           trap 'rm -rf -- "$work"' EXIT
-          git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${XMS_PRIVATE_PUSH_TOKEN}"; }; f'
+          git config --global credential.helper '!f() { echo "username=XionManSit"; echo "password=${XMS_PRIVATE_PUSH_TOKEN}"; }; f'
           git clone https://github.com/XionManSit/xms-v121-private.git "$work/repo"
           cd "$work/repo"
           git checkout -B main
@@ -91,7 +91,7 @@ jobs:
           umask 077
           work="$(mktemp -d "$RUNNER_TEMP/xms-wa-verify.XXXXXXXX")"
           trap 'rm -rf -- "$work"' EXIT
-          git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${XMS_PRIVATE_PUSH_TOKEN}"; }; f'
+          git config --global credential.helper '!f() { echo "username=XionManSit"; echo "password=${XMS_PRIVATE_PUSH_TOKEN}"; }; f'
           git clone https://github.com/XionManSit/xms-v121-private.git "$work/repo"
           cd "$work/repo"
           sha256sum -c SHA256SUMS
