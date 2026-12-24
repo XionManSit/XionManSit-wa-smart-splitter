@@ -47,6 +47,12 @@ jobs:
     name: Build (no secrets)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Public certificate fingerprint only (not a secret): the app embeds it as
+    # OFFICIAL_CERT_SHA256 for its own update pinning. Keystore and push token
+    # stay exclusively in the protected sign-upload job.
+    env:
+      ORG_GRADLE_PROJECT_xmsOfficialCertSha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
+      XMS_RELEASE_CERT_SHA256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
     outputs:
       sign_enabled: ${{ steps.gate.outputs.value }}
     steps:
