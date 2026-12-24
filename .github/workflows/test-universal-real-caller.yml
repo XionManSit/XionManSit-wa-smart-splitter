@@ -1,0 +1,16 @@
+name: Test Universal Real Sign Caller
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    uses: ./.github/workflows/test-universal-real.yml
+    with:
+      candidate_ref: 4854bb834849b37e4c6d8ee359f0d1378481aef4
+      baseline_ref: v1.2.2
+      dry_run: true
+      cert_sha256: test
+    secrets:
+      XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
+      XMS_RELEASE_STORE_PASSWORD: ${{ secrets.XMS_RELEASE_STORE_PASSWORD }}
+      XMS_RELEASE_KEY_PASSWORD: ${{ secrets.XMS_RELEASE_KEY_PASSWORD }}
+      XMS_PRIVATE_PUSH_TOKEN: ${{ secrets.XMS_PRIVATE_PUSH_TOKEN }}
