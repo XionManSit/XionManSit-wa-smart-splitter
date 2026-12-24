@@ -1,23 +1,39 @@
-# XMS WA Smart V1.2
+# XMS WA Smart V1.2.2
 
-Tag rilis `v1.2.0`, APK resmi `XMS-WA-Smart-V1.2.apk` (versionCode 6, min SDK 26). Diterbitkan lewat workflow resmi dengan fingerprint sertifikat publik pemilik `766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd`.
+Tag rilis `v1.2.2`, APK resmi `XMS-WA-Smart-V1.2.2.apk` (versionCode 8, min SDK 26).
+Diterbitkan lewat workflow resmi dengan fingerprint sertifikat publik pemilik
+`766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd`.
+Menggantikan kandidat V1.2.2 (tanpa tag) sebelumnya.
 
-## Fitur
+## Perubahan V1.2.2 (revisi 7 butir pemilik)
 
-- Pemecah pesan WhatsApp / WhatsApp Business dengan normalisasi nomor Indonesia (08…, 62…, +62…) dan pemilih kontak Android.
-- Tempel teks sekali; baris kosong dilewati, pesan identik tetap item terpisah; nomor baris tidak ikut terkirim.
-- Jeda antar draf 1/2/3/5 detik, antrean dengan Play/Pause/Stop, checkpoint, dan progres terkonfirmasi.
-- Kontrol mengambang (overlay) dengan izin eksplisit pengguna; panel tidak tampil di layar kunci.
-- Draf dan checkpoint terenkripsi AES-GCM di penyimpanan privat tanpa backup.
-- Accessibility Service opsional untuk tombol Kembali navigasi dari panel.
-- **Full Auto Send opt-in eksplisit** (default mati, dialog persetujuan terpisah): layanan membuka draf via Click to Chat, memverifikasi teks draf **cocok persis**, menekan Kirim **satu kali**, dan berhenti aman saat layar terkunci, teks berbeda, batas waktu habis, atau antrean dijeda/dihentikan. Tidak membaca atau menyimpan percakapan. Mode manual tetap bawaan dan menjadi fallback.
-- Tanpa Cloud API, tanpa biaya Meta, tanpa ADB.
-- Updater memvalidasi SHA-256, ukuran, package, versionCode, min SDK, dan sertifikat APK dari GitHub Releases.
+- **Halaman utama tidak lagi kosong.** Akar: `render()` menyembunyikan halaman
+  saat ada antrean, termasuk setelah pemulihan checkpoint/rotasi/kembali dari
+  settings. Sekarang halaman tampil di foreground (kecuali aplikasi di background),
+  dengan statistik Total/Berhasil/Gagal dan status kesiapan.
+- **Pop-Up pengaturan kecil** (190–220 dp) di bawah ikon roda gigi: Izin Floating,
+  Izin Aksesibilitas (+ Full Auto Send opt-in), Jeda pesan, Notifikasi. Ada X dan
+  ketuk luar untuk menutup; status izin direfresh saat kembali ke aplikasi dan
+  tidak pernah menyesatkan. Tombol Hapus Data Lokal dihapus dari antarmuka
+  (penyimpanan/checkpoint tetap berfungsi).
+- **Pemilih tujuan segmented** satu baris `WhatsApp | WA Business` tanpa judul,
+  indikator aktif, dikunci saat antrean aktif, dan memberi notifikasi bila
+  aplikasi tujuan belum terpasang.
+- **Nomor urut teks** dipindah ke logika murni (`LineNumbers`) yang menangani
+  CRLF, baris kosong, dan baris wrap visual; nomor di gutter, tidak ikut
+  disalin/kirim, dan dihitung ulang saat baris dihapus.
+- **Pesan gagal** tetap kembali ke kolom teks (urutan asli, tanpa mengulang yang
+  tidak pasti) tanpa halaman riwayat; checkpoint internal dipertahankan.
+- Jalur **Smart Auto Update** dipertahankan (verifikasi SHA256/package/signer,
+  tolak rusak/tidak sah, instalasi resmi, tolakan saat antrean aktif).
 
 ## Validasi
 
-- CI lulus pada commit `7681eb3`, run `51443774212`: 74 pemeriksaan Full Auto Send, 22 aksesibilitas, 87 queue, 20 blocker, `lintDebug`, `assembleDebug`, pasangan APK debug v5→v6.
-- Verifikasi arsip resmi (WA-03) dideklarasikan selesai pemilik 24 Des 2026; checksum ciphertext terverifikasi independen (OK).
-- Uji manual HP (WA-04) ditutup dengan **keputusan eksplisit pemilik** 24 Des 2026 tanpa pengujian perangkat; risiko ditanggung pemilik.
-
-Pengiriman manual melalui Click to Chat tetap tersedia sebagai fallback utama.
+- 349 pemeriksaan host PASS (termasuk 23 tata letak, 12 nomor baris, 32 recovery,
+  77 delivery, 74 Full Auto Send, 87 queue, 20 blocker, 22 aksesibilitas,
+  14 enkripsi lokal).
+- CI `Android Debug APK` PASS run `51505958657` (commit `9de13c4`): `lintDebug`,
+  `assembleDebug`, pasangan v6→v8, dan job `protection` (mapping tidak dibundel,
+  dekompilasi, tamper, resign).
+- Uji fisik HP/emulator: **NOT RUN** (tanpa perangkat di lingkungan agen).
+  Rilis ini disetujui pemilik; risiko perangkat ditanggung pemilik.
