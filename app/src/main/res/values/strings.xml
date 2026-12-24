@@ -5,6 +5,12 @@
     <string name="welcome_close">Tutup</string>
     <string name="developer_chat_unavailable">Pasang WhatsApp atau WhatsApp Business untuk membuka chat pengembang.</string>
     <string name="pause_queue">Jeda</string>
+    <string name="pause">Jeda antrean</string>
+    <string name="floating_pause_title">Antrean</string>
+    <string name="floating_pause_message">Periksa draf sebelum melanjutkan.\n\nDraf: %1$s\nPenerima: %2$s\n\nPesan yang sudah terverifikasi tidak akan diulang.</string>
+    <string name="continue_queue">Lanjutkan antrean</string>
+    <string name="pause_popup_enable">Pop-up sebelum melanjutkan</string>
+    <string name="pause_popup_description">Kotak konfirmasi muncul saat tombol Jeda di kontrol mengambang ditekan atau kala antrean berada di lanjutan. Jika dinonaktifkan, antrean langsung dijeda tanpa pratinjau.</string>
     <string name="stop_description">Akhiri antrean ini? Pesan yang ditandai sudah dikirim tetap tercatat di layar progres.</string>
     <string name="stopped">Antrean dihentikan.</string>
     <string name="stopped_with_draft">Antrean dihentikan. Periksa draf yang mungkin masih terbuka di WhatsApp.</string>
@@ -58,7 +64,7 @@
     <string name="resume">Lanjutkan antrean</string>
     <string name="done">Antrean selesai berdasarkan tanda yang Anda berikan.</string>
     <string name="ok">OK</string>
-    <string name="version_badge">V1.2.1</string>
+    <string name="version_badge">V1.2.2</string>
     <string name="check_update">Periksa pembaruan</string>
     <string name="clear_text">Hapus semua pesan</string>
     <string name="footer_developer">UN dev · %1$s</string>
@@ -136,4 +142,10 @@
     <string name="mark_failed_confirm">Tandai pesan %1$d sebagai gagal terkonfirmasi? Anda bisa mengirimnya ulang dari daftar ini.</string>
     <string name="done_summary">Selesai · %1$d terkirim · %2$d gagal · %3$d tidak pasti · %4$d tersisa</string>
     <string name="notification_summary">Selesai: %1$d terkirim, %2$d gagal, %3$d tidak pasti, %4$d tersisa.</string>
+    <string name="draft_preserved">Draf baru Anda dipertahankan; sesi lama dihentikan.</string>
+    <string name="recovered_draft">%1$d pesan dikembalikan ke draf (%2$d terkirim, %3$d belum pasti)</string>
+    <string name="cleared_draft">Draf dikosongkan (%1$d terkirim, %2$d belum pasti)</string>
+    <string name="uncertain_check">Periksa WhatsApp untuk status belum pasti; tidak ada yang dikirim ulang otomatis.</string>
+    <string name="clipboard_empty">Clipboard kosong</string>
+    <string name="minimized_note">Teks disembunyikan · isi tetap tersimpan</string>
 </resources>

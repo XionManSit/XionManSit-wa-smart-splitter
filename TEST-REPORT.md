@@ -1,5 +1,19 @@
 # Laporan pengujian V1.2 — penyelesaian blocker
 
+## V1.2.2 Smart Minimalist Edition + Smart APK Protection V1 (24 Des 2026)
+
+Implementasi mandat pemilik pada branch `candidate/v1.2.2` (commits `38affdf` → `7ded74e`):
+
+- Uji host (JDK 17.0.21.1, `bash scripts/test.sh`): **87 queue + 20 blocker + 22 aksesibilitas + 74 Full Auto Send + 77 delivery + 32 recovery + 14 enkripsi lokal = 326 PASS**, identik di runner CI. Termasuk 32 pemeriksaan `FailureChecks` (contoh mandat 5 pesan #2/#4 gagal → draf "pesan dua\npesan empat"; isi identik tetap identitas indeks berbeda; UNCERTAIN tidak di-requeue; tidak menimpa draf baru) dan 14 pemeriksaan `StoreChecks` (envelope AES-256-GCM: IV baru tiap tulis, plaintext tidak muncul di berkas, cadangan .bak dipulihkan, ciphertext dipalsukan → gagal aman, kunci berbeda → gagal, delete bersih).
+- CI Android Debug APK: **PASS** pada commit `8d838f8` (run `51483324956`), tip `86ab01f` (run `51487764919`), dan tip proteksi `7ded74e` (run `51489025796`): `lintDebug`, `assembleDebug`, pasangan APK debug v6→v8 signer runner sama.
+- **Smart APK Protection V1** — job `protection` di CI **PASS** (run `51489025796`): build release `lintRelease`+`assembleRelease` dengan R8 obfuscation+minify+shrinkResources; `mapping.txt` dibuat runner (bukti obfuscation) dan **tidak** ada di dalam APK; APK release obfuscated lolos `apksigner verify` dengan kunci fixture; dekompilasi jadx 1.5.7: komponen manifest tetap (MainActivity, XmsAccessibilityService, UpdateApkProvider), 13 kelas internal ter-obfuscate menjadi nama satu-huruf (`a.java`, `b.java`, …); APK termodifikasi 1 byte DEX **ditolak** verifier (digest mismatch); APK dimodifikasi + resign kunci lain lolos verify tetapi **fingerprint sertifikat berubah → SignatureGuard INVALID → pengiriman diblokir**; tidak ada berkas keystore/kunci/API key di APK.
+- Verifikasi dekompilasi lokal independen oleh agen (jadx 1.5.7 pada APK kandidat resmi): komponen manifest KEPT; MessageQueue/DeliveryLog/FailureRecovery/DraftStore/SignatureGuard/SecureStore/NumberedEditor/UpdateController/PhoneNumber/FloatingPolicy/AccessibilityPolicy/AutoSendPolicy/UpdatePolicy semua ter-rename; isi APK hanya `classes.dex`, `AndroidManifest.xml`, `res/`, `META-INF/` — tanpa mapping, tanpa berkas kunci. AndroidManifest.xml dan struktur dasar APK tetap dapat diperiksa (tidak ada klaim 100% tidak bisa dibongkar).
+- Kandidat resmi dengan proteksi: run `51489302188` (dispatch dari **main**, membangun ref `candidate/v1.2.2`/`7ded74e`) memverifikasi **`PASS: package io.github.wasmartsplitter, versionCode 7 -> 8, signer SHA-256 766938cd…d84c3bd`** + **`PASS: mapping.txt tidak dibundel ke APK kandidat`**, lalu mengunggah `XMS-WA-Smart-V1.2.2.apk` + `SHA256SUMS` ke `XionManSit/xms-v121-private` (private) pada `v1.2.2/`.
+- Verifikasi unduhan independen oleh agen: APK dari repo privat **70752 byte**, SHA-256 `f843794452df888f9845e8498cd08e3f31b6f4f663137b3b2ec306443e9e4f12` cocok `SHA256SUMS`.
+- Dispatch upload dari branch kandidat ditolak environment protection (`51484946015`) — jalur produksi tetap hanya main (`9c0b9b8`, `86d251d`, `3543cf4`); keystore/package ID tidak berubah.
+- **NOT RUN**: uji HP/screenshot (tampilan, Minimize/Expand, pemilihan kontak, floating Play/Pause/Move/X, upgrade V1.2.1 → V1.2.2 tanpa uninstall, retensi data lokal, gangguan jaringan/force stop/restart). Keystore Android nyata (alias `xms-wa-smart-draft-v1`) hanya bisa diverifikasi di perangkat — host test memakai kunci JDK untuk logika envelope. Tidak ada pengiriman WhatsApp sungguhan; menunggu pemilik dan persetujuan penerima.
+- Smart Update V1.2.2 tidak diaktifkan; tidak ada rilis publik.
+
 Checkpoint awal 4c6d46a. Kandidat versionName 1.2 dan versionCode 6 dengan package ID io.github.wasmartsplitter.
 
 | Pemeriksaan | Hasil |

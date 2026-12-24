@@ -20,15 +20,15 @@ android {
         applicationId 'io.github.wasmartsplitter'
         minSdk 26
         targetSdk 36
-        versionCode 7
-        versionName '1.2.1'
+        versionCode 8
+        versionName '1.2.2'
     }
 
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 

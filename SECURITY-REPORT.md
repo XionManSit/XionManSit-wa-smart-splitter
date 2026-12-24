@@ -1,5 +1,29 @@
 # Laporan keamanan V1.2
 
+## V1.2.2 (24 Des 2026)
+
+- Package ID `io.github.wasmartsplitter`, versionCode 8 (7 → 8), versionName 1.2.2; keystore, password store/key, dan signing key pemilik **tidak berubah**. Kandidat ditandatangani workflow resmi (environment `official-signing`) dan diverifikasi terhadap fingerprint publik pemilik `766938cd…d84c3bd` sebelum upload (run `51489302188`).
+- Distribusi hanya ke repo privat `XionManSit/xms-v121-private/v1.2.2/` (APK + SHA256SUMS saja). Tidak ada keystore, private key, password, token, atau secret di repo/workflow/artifact/laporan. Verifikasi unduhan independen agen: SHA-256 `f84379…e4f12` cocok.
+- Dispatch upload dari branch non-main ditolak environment protection (bukti: run `51484946015`) — jalur produksi tetap hanya main.
+
+### Smart APK Protection V1 (mandat tambahan V1.2.2) — diuji nyata
+
+1. **Code Protection.** R8 obfuscation + `minifyEnabled` + `shrinkResources` aktif pada release (`app/build.gradle`); aturan keep eksplisit `app/proguard-rules.pro` untuk komponen manifest (MainActivity, XmsAccessibilityService, UpdateApkProvider), konstruktor FloatingControls, dan anggota enum. `mapping.txt` dibuat di runner (bukti obfuscation, log job `protection` run `51489025796`) dan **tidak** dibundel ke APK — diperiksa CI (`! unzip -l … | grep -i mapping`) dan jalur produksi (run `51489302188` `PASS: mapping.txt tidak dibundel ke APK kandidat`); tidak pernah diunggah/didistribusikan.
+2. **String & Resource.** Tidak ada API key, password, atau signing key di dalam APK — diperiksa CI (tidak ada berkas `.jks/.keystore/.pem/.key/.b64`) dan verifikasi isi APK lokal agen (hanya `classes.dex`, `AndroidManifest.xml`, `res/`, `META-INF/`). Pin sertifikat publik (`OFFICIAL_CERT_SHA256`) dan kontak developer bersifat publik, bukan rahasia. Tidak ada enkripsi palsu (Base64) sebagai "perlindungan".
+3. **Smart Anti-Tamper.** `SignatureGuard` memverifikasi sertifikat penanda tangan terpasang terhadap pin resmi (`getSigningCertificates` API 28+ / fallback); hasil INVALID/UNCHECKED memblokir `canUseQueue()` (pengiriman) dan updater, dengan dialog peringatan `showSecurityGuard()` tanpa menghapus data pengguna. Diuji di CI: APK termodifikasi 1 byte DEX **ditolak** `apksigner verify` (digest mismatch); APK dimodifikasi + resign kunci lain lolos verify tetapi fingerprint sertifikat berubah → terdeteksi pin → `PASS: APK resign kunci lain terdeteksi` (run `51489025796`).
+4. **Smart Developer Protection.** Identitas `XionManSit`, nomor WhatsApp developer, dan URL repositori hanya konstanta kode `OfficialIdentity` — tidak tersimpan di preferensi pengguna sehingga tidak dapat diubah dari pengaturan aplikasi; `UpdatePolicy` memvalidasi metadata update hanya dari repositori resmi dengan nama aset dan versi pasti.
+5. **Smart Local Encryption.** Draf (nomor tujuan, isi pesan, jeda, checkpoint) terenkripsi AES-256-GCM per-pemasangan via Android Keystore (alias tetap `xms-wa-smart-draft-v1`, kunci tidak hardcode, tidak ada Base64). Refactor `SecureStore` memisahkan envelope+file atomik (data lama V1.2.1 format sama → migrasi aman tanpa konversi, cadangan `.bak` dipulihkan bila basis rusak). 14 pemeriksaan host `StoreChecks` PASS lokal + CI; keystore perangkat nyata tetap NOT RUN (butuh HP).
+6. **Kompatibilitas & optimasi.** Package ID, signing key, versionCode naik (upgrade tanpa uninstall via installer/updater), floating, aksesibilitas, Smart Update, Failed Message Recovery dipertahankan — 312 pemeriksaan lama tetap PASS tanpa regresi + 14 baru. Tanpa izin Android baru, tanpa layanan berbayar (Rp0), tanpa packer pihak ketiga. APK kandidat 70752 byte (~69 KB, naik ~4 KB dari proteksi).
+
+### Batas yang diakui (tanpa klaim berlebihan)
+
+- AndroidManifest.xml, nama paket, izin, dan struktur ZIP APK tetap dapat diperiksa publik — obfuscation menyamarkan implementasi, bukan keberadaan komponen.
+- Dekompilasi jadx tetap menghasilkan kode (nama satu-huruf, string konstanta tetap terbaca); penilaian mandiri: proteksi menaikkan biaya modifikasi/repack dan resign terdeteksi pin, **bukan** menjadikan APK tidak bisa dibongkar.
+- Verifikasi UI WhatsApp, SignatureGuard di perangkat nyata, dan keystore Android hanya dapat diuji di HP (NOT RUN).
+- Gagal recovery: hanya item dengan status FAILED terkonfirmasi yang kembali ke draf; UNCERTAIN tidak di-requeue otomatis (pemberitahuan ringkas + konfirmasi pengguna; tanpa klaim exactly-once). Identitas pesan = sesi + indeks (bukan isi teks) sehingga isi identik tetapi tidak tertukar.
+- Session checkpoint lokal tetap terenkripsi per pemasangan (Android Keystore); tanpa auto-send setelah restart/force stop. Tidak ada tracker/iklan/layanan berbayar; tidak ada pengambilan daftar kontak seluruhnya (hanya kontak terpilih via picker sistem); isi pesan & nomor tidak diunggah.
+- Smart Update V1.2.2 belum diaktifkan; validasi package ID/versionCode/signing/SHA256 tetap aktif. Tidak ada rilis publik.
+
 **Status release BLOCKED.** Fingerprint publik signing resmi sudah tersedia dari environment `official-signing` dan workflow signing pemilik telah sukses, tetapi isi arsip resmi belum diverifikasi dan uji perangkat belum dijalankan. Sertifikat debug hanya berlaku sebagai tanda tangan artifact pengujian.
 
 - Identitas dan tujuan chat berasal dari OfficialIdentity.java. URL kontak tanpa parameter teks. Metadata update tidak dapat mengubah identitas.
