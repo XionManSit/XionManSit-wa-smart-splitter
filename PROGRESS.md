@@ -27,5 +27,6 @@ Mandat V1.2.2 diterima 23 Des 2026 dari pemilik. Target: versionCode 8, versionN
 - Dispatch upload dari branch kandidat ditolak environment protection (`51484946015`); diselesaikan dengan workflow di main yang membangun ref kandidat (`86d251d` + `86ab01f`).
 - Signing key tetap; tidak diganti. Rilis publik menunggu persetujuan pemilik.
 
-## Status: READY FOR OWNER TEST (kandidat). Rilis resmi belum.
+## Status: RILIAS (V1.2.2 terbit 24 Des 2026)
+- [x] Rilis resmi V1.2.2: GitHub Release `v1.2.2` via run `51538024849` (commit `ab70201`), APK 74848 B SHA-256 `dab49caf…f27`, `update.json` + `SHA256SUMS`, tanda tangan terverifikasi di atas fingerprint pemilik. Uji fisik HP tetap NOT RUN (disetujui pemilik).
 - [x] Revisi V1.2.2 (BUG-122-01, UI-122-02/03/05, UI-122-06/07): halaman utama selalu tampil di foreground, pop-up pengaturan 4 item, segmented selector tanpa judul, statistik/status di halaman, LineNumbers dinilai host. CI PASS run `51504852885` (`14e99fe`); 349 pemeriksaan host PASS. Uji fisik HP NOT RUN (tanpa emulator/ADB).

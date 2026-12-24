@@ -86,3 +86,17 @@ Workflow manual **Owner Signing Validation Pair** berhasil pada commit 9d6ab56. 
 [Run workflow](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51345984570) · [Artifact terenkripsi](https://github.com/XionManSit/XionManSit-wa-smart-splitter/actions/runs/51345984570/artifacts/17669480869)
 
 Keputusan pemilik: pengembangan Cloud API/sandbox dihentikan dan dikeluarkan dari cakupan. Instruksi pemilik 24 Des 2026 mengaktifkan Full Auto Send sebagai opt-in eksplisit melalui layanan aksesibilitas; mode manual dan fallback tetap dipertahankan. Uji perangkat belum dilakukan.
+
+## Rilis resmi V1.2.2 (24 Des 2026)
+
+- GitHub Release `v1.2.2` ("XMS WA Smart V1.2.2", non-draft, non-prerelease) terbit
+  lewat workflow **Official Release** run `51538024849` (headSha `ab70201`), dengan
+  target commit `ab70201` dan tag `v1.2.2` (`refs/tags/v1.2.2`).
+- Aset: `XMS-WA-Smart-V1.2.2.apk` (74848 byte, SHA-256 `dab49caf3ae9d0964985aae76160c5b05866b32913f959b9d0be90bc9c81fb27`),
+  `update.json` (package `io.github.wasmartsplitter`, versionCode 8, versionName 1.2.2,
+  minSdk 26), dan `SHA256SUMS`. Unduhan independen: `sha256sum -c` PASS.
+- Tanda tangan: APK diverifikasi terhadap fingerprint publik pemilik
+  `766938cd32b9cae8f80843911a760350b748b8e0d329d03911bfc2cd8d84c3bd`
+  (log CI: "PASS: signed APK verified against the owner public fingerprint").
+- Catatan: rilis ini disetujui pemilik; uji fisik HP/emulator tetap NOT RUN
+  (risiko perangkat ditanggung pemilik, sesuai keputusan WA-04).
