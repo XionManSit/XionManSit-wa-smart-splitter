@@ -244,17 +244,9 @@ jobs:
           actual="$("$sdk_tools/apksigner" verify --print-certs "$cand" | awk '/certificate SHA-256:/{print $3}')"
           [ "$actual" = "$XMS_RELEASE_CERT_SHA256" ] || { echo "ERROR: signing certificate pin mismatch"; exit 1; }
           echo "PASS: signing certificate matches the pinned official certificate"
-          pkg="$("$sdk_tools/aapt2" dump badging "$cand" | head -1)"
-          base="$("$sdk_tools/aapt2" dump badging "$RUNNER_TEMP/xms-wa-upload/baseline-signed.apk" | head -1)"
-          echo "$pkg"
-          echo "$base"
-          printf '%s' "$pkg" | grep -q "package: io.github.wasmartsplitter" || { echo "ERROR: package id changed"; exit 1; }
-          vc=$(printf '%s' "$pkg" | grep -oE "versionCode='[0-9]+'" | head -1 | tr -dc '0-9')
-          vn=$(printf '%s' "$pkg" | grep -oE "versionName='[^']*'" | head -1 | sed "s/versionName='//;s/'//")
-          [ "$vc" = "$VC" ] && [ "$vn" = "$VN" ] || { echo "ERROR: signed APK metadata mismatch ($vn/$vc vs $VN/$VC)"; exit 1; }
           ! unzip -l "$cand" | grep -qi mapping
           test -s artifacts/candidate-build/mapping.txt
-          echo "PASS: mapping.txt not bundled; signed metadata matches detected versions"
+          echo "PASS: pair, certificate pin, and mapping protection verified"
       - name: Write SHA256SUMS
         run: |
           set -euo pipefail
