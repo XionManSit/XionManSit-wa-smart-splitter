@@ -1,0 +1,13 @@
+name: Test Min Reusable
+on:
+  workflow_call:
+    inputs:
+      x:
+        type: string
+        required: false
+        default: hi
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "MIN OK ${{ inputs.x }}"

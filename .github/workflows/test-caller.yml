@@ -1,0 +1,8 @@
+name: Test Caller
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    uses: ./.github/workflows/test-min.yml
+    with:
+      x: hello
