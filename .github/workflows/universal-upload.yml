@@ -25,10 +25,6 @@ on:
         description: Build/validate only (no signing, no upload)
         type: boolean
         default: false
-      cert_sha256:
-        description: Pinned official signing certificate SHA-256 (repo variable)
-        type: string
-        required: true
     secrets:
       XMS_RELEASE_KEYSTORE_B64:
         required: true
@@ -218,7 +214,7 @@ jobs:
           XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
           XMS_RELEASE_STORE_PASSWORD: ${{ secrets.XMS_RELEASE_STORE_PASSWORD }}
           XMS_RELEASE_KEY_PASSWORD: ${{ secrets.XMS_RELEASE_KEY_PASSWORD }}
-          XMS_RELEASE_CERT_SHA256: ${{ inputs.cert_sha256 }}
+          XMS_RELEASE_CERT_SHA256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
         run: |
           set -euo pipefail
           umask 077
@@ -233,7 +229,7 @@ jobs:
           unset XMS_RELEASE_STORE_PASSWORD XMS_RELEASE_KEY_PASSWORD
       - name: Verify pair, certificate pin, and protected mapping
         env:
-          XMS_RELEASE_CERT_SHA256: ${{ inputs.cert_sha256 }}
+          XMS_RELEASE_CERT_SHA256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
         run: |
           set -euo pipefail
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"

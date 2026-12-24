@@ -32,7 +32,6 @@ jobs:
       candidate_ref: ${{ inputs.candidate_ref }}
       baseline_ref: ${{ inputs.baseline_ref }}
       dry_run: ${{ inputs.dry_run }}
-      cert_sha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
     secrets:
       XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
       XMS_RELEASE_STORE_PASSWORD: ${{ secrets.XMS_RELEASE_STORE_PASSWORD }}
