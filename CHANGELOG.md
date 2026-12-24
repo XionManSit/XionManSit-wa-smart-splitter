@@ -1,3 +1,4 @@
+- **V1.2.3 Ultra Minimalist (kandidat, 24 Des 2026, `candidate/v1.2.3` `d8daf73`+`cda7204`)**: label `XMS Smart`, ikon X emas latar hijau gelap, indikator aktif hijau+centang pada pemilih WhatsApp/WA Business, Smart Bubble 360° Mini 48 dp (ring progres emas, Play/Pause tengah, hitungan, X kanan atas, drag bebas tanpa Move, posisi tersimpan, auto-hide), jeda hanya 1/2/3 detik (default 2), versi 1.2.3/versionCode 9; seluruh fungsi V1.2.2 dipertahankan. Uji host 363 PASS; CI PASS run `51563050688`. Kandidat bertanda pemilik: BLOCKED (workflow hanya bisa dispatch dari branch default; main tidak boleh diubah). Uji HP NOT RUN; tidak ada rilis resmi.
 # Changelog
 
 ## V1.2.2 kandidat — Smart Minimalist Edition (24 Des 2026, branch `candidate/v1.2.2`)

@@ -1,3 +1,17 @@
+
+## V1.2.3 Ultra Minimalist (24 Des 2026, `candidate/v1.2.3`, commit `d8daf73` + `cda7204`)
+
+- Label `XMS Smart` (app_name/welcome_title/floating_panel), deskripsi `Ultra Minimalist Edition`, `version_badge` V1.2.3; `app/build.gradle` versionCode 9 (urutan valid: 6 resmi → 7 → 8 resmi → 9), versionName 1.2.3; package `io.github.wasmartsplitter` dan signing tidak berubah.
+- Ikon: `ic_launcher.xml` vektor baru — latar hijau gelap (#123528/#172720), X emas (#F0CD78, stroke 5 round-cap), kilau kecil (#F7E3B0).
+- Smart Active Indicator: `styleClientChoice` — aktif: latar `GREEN` + stroke `#3ba97f` + ikon centang (`ic_check.xml`, tint `GOLD`); nonaktif: `PALE`, tanpa centang; kedua tombol weight sama.
+- Smart Bubble 360° Mini: `BubbleView` (48 dp) menggambar lingkaran, ring progres emas `BubbleMath.fraction` 0..1 dari diproses/total, ikon Play/Pause (path/rect), hitungan "n/m"; `FloatingControls` baru: X 28 dp kanan atas (stop), drag bebas di seluruh bubble (ambang 6 dp; ketuk = Play/Pause via `toggleFloating` → pause menyimpan checkpoint, resume hanya kerja belum terkonfirmasi), clamp posisi `BubbleMath.clamp` ke area layar terpakai (inset system bar + cutout, API 30+; fallback `Display.getSize`), posisi tersimpan `floatingX/floatingY`, tanpa tombol Move, auto-hide via `renderFloating` saat antrean tidak aktif.
+- Jeda: `DELAYS = {1, 2, 3}`, default `setSelection(1)` = 2 detik; draf lama indeks ≥ panjang diklem ke 1 (tidak `throw`) — upgrade aman.
+- Grup/Ulang Pesan/riwayat bawah: tidak ada di UI (grep negatif; hanya string legacy untuk alur konfirmasi antrean).
+- Regresi beralasan (yang berubah): bubble → `BubbleChecks` 14 pemeriksaan (fraksi 0/0.4/1/klamp, clamp posisi); jeda → semua uji antrean tetap pakai detik aktual; sisanya tidak diulang (363 total PASS, naik dari 349 karena 14 bubble baru).
+- CI `Android Debug APK` PASS run `51563050688` (headSha `d8daf73`): `lintDebug`, `assembleDebug`, pasangan debug versionCode 6→9 signer runner sama (`eab0b5…`), job `protection` PASS (mapping tidak dibundel, dekompilasi, tamper, resign).
+- **BLOCKED**: kandidat bertanda pemilik `XMS-Smart-V1.2.3.apk` (pair v8→v9, baseline tag `v1.2.2`) — workflow `private-upload-v123.yml` ada di `candidate/v1.2.3` tetapi GitHub hanya mendaftarkan workflow_dispatch di branch default; mandat melarang mengubah `main`; environment `official-signing` menolak branch kandidat (riwayat `51484946015`).
+- **NOT RUN**: uji fisik HP/emulator (drag/tap, posisi, pause/resume/X nyata, auto-hide, upgrade tanpa hilang data). Tidak ada rilis resmi; V1.2.2 resmi utuh.
+
 # Laporan pengujian V1.2 — penyelesaian blocker
 
 ## V1.2.2 Smart Minimalist Edition + Smart APK Protection V1 (24 Des 2026)

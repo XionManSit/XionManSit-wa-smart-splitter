@@ -51,3 +51,16 @@ Catatan: mandat ini menggantikan WA-13 pada aspek "halaman utama tersembunyi saa
 | UI-122-07 | Nomor urut otomatis, tepat di gutter, tidak ikut salin/kirim, menyesuaikan scroll, wrap visual, re-number setelah hapus | PASS kode + host (12 LineNumbers) — uji HP NOT RUN |
 
 Build/lint: CI PASS run `51504852885` (`14e99fe`) — `lintDebug`/`lintRelease`, `assembleDebug`/`assembleRelease`, pasangan v6→v8, job `protection`; 349 pemeriksaan host PASS. Uji fisik HP/emulator: NOT RUN (tanpa perangkat/ADB di lingkungan agen). APK kandidat debug tersedia sebagai artifact run ini; pemasangan/upgrade dan uji fisik ditangani pemilik.
+
+## Mandat V1.2.3 — Ultra Minimalist Edition (24 Des 2026, `V123-OWNER-SPEC.md` @ `6566792`)
+
+| ID | Mandat V1.2.3 | Status |
+|---|---|---|
+| V123-01 | Label `XMS Smart`, ikon X emas latar hijau gelap + kilau | PASS kode (lint CI); uji HP NOT RUN |
+| V123-02 | Ultra Minimalist: header kompak, tombol tujuan sama lebar + indikator aktif hijau/border/centang, nomor kompak, editor + penghitung, jeda 1/2/3 (default 2), tanpa Grup/Ulang/riwayat | PASS kode; uji HP NOT RUN |
+| V123-03 | Smart Bubble 360° Mini 48 dp: ring emas, Play/Pause tengah, hitungan, X kanan atas, drag bebas tanpa Move, posisi tersimpan, auto-hide | PASS kode + 14 uji host BubbleMath; interaksi visual HP NOT RUN |
+| V123-04 | Pertahankan V1.2.2: recovery gagal, anti-duplikat, enkripsi, SignatureGuard, R8/protection, Smart Update, persetujuan | PASS (regresi 363 host + CI protection) |
+| V123-05 | versionName 1.2.3, versionCode 9, package/signing tetap, upgrade aman (clamp draf lama) | PASS (pasangan 6→9 di CI; upgrade fisik NOT RUN) |
+| V123-06 | APK kandidat bertanda pemilik `XMS-Smart-V1.2.3.apk` + SHA256 | **BLOCKED** — workflow hanya bisa dispatch dari branch default; mandat melarang mengubah main (butuh persetujuan pemilik) |
+| V123-07 | Tanpa rilis resmi, main utuh, tanpa layanan berbayar | PASS (tidak ada rilis; biaya Rp0) |
+

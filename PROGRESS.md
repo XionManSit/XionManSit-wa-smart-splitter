@@ -1,3 +1,28 @@
+
+# PROGRESS — XMS Smart V1.2.3 (Ultra Minimalist Edition)
+
+## Status mandat
+Mandat V1.2.3 (spesifikasi `V123-OWNER-SPEC.md`, commit `6566792`) diterima 24 Des 2026, dikerjakan di `candidate/v1.2.3` (basis: `main` `5f57798` = V1.2.2 resmi + spec). Target: versionCode 9, versionName 1.2.3, package `io.github.wasmartsplitter` + signing pemilik tetap. Main tidak diubah; V1.2.2 resmi tidak diganggu; tanpa merge otomatis.
+
+## Selesai (V1.2.3, commit `d8daf73` + `cda7204`)
+- [x] Label aplikasi `XMS Smart` (app_name, welcome_title, floating_panel) + deskripsi `Ultra Minimalist Edition`; versi `V1.2.3` (versionCode 9).
+- [x] Ikon baru: latar hijau gelap + X emas + kilau kecil (`ic_launcher.xml`).
+- [x] Smart Active Indicator: tombol WhatsApp/WA Business sejajar sama lebar; aktif = latar hijau + garis tepi hijau + centang (`ic_check.xml`); nonaktif gelap tanpa centang.
+- [x] Smart Bubble 360° Mini 48 dp (`BubbleView` + `FloatingControls` baru): ring progres emas 360°, Play/Pause tengah (ketuk = toggle), hitungan progres, X kecil kanan atas (28 dp), TANPA tombol Move — seluruh bubble digeser bebas (ambang 6 dp membedakan drag vs ketuk), posisi tersimpan (`floatingX/floatingY`), area layar terpakai penuh (inset system bar/cutout), hilang otomatis saat selesai.
+- [x] Jeda hanya 1/2/3 detik, default 2 (`DELAYS = {1,2,3}`); draf lama dengan indeks di luar jangkuan diklem ke default (kompatibel upgrade, tidak crash).
+- [x] Tidak ada pilihan Grup/Ulang Pesan/riwayat bawah di UI (tidak pernah ada di V1.2.2; verifikasi grep negatif).
+- [x] Dipertahankan: Smart Failed Message (recovery ke editor), Smart APK Update, enkripsi/Keystore, SignatureGuard, R8 + job `protection`, persetujuan penerima, anti-duplikat, UNCERTAIN tidak dikirim ulang otomatis, checkpoint.
+- [x] Logika murni baru `BubbleMath` (fraksi ring + clamp posisi) + `tests/BubbleChecks.java` 14 pemeriksaan; `scripts/test.sh` diperbarui (javac + run list).
+- [x] Uji host: **363 PASS** (87 queue + 20 blocker + 22 aksesibilitas + 74 Full Auto Send + 77 delivery + 32 recovery + 14 enkripsi + 23 tata letak + 14 bubble), identik di CI.
+- [x] CI `Android Debug APK` PASS run `51563050688` (headSha `d8daf73`): `lintDebug`, `assembleDebug`, pasangan debug versionCode 6→9 signer sama, job `protection` (mapping tidak dibundel, dekompilasi, tamper, resign) PASS.
+
+## BLOCKED (butuh persetujuan/tindakan pemilik)
+- APK kandidat **bertanda tangan pemilik** `XMS-Smart-V1.2.3.apk` ke repo privat: workflow `private-upload-v123.yml` sudah dibuat di `candidate/v1.2.3` (pair v8→v9, baseline tag `v1.2.2`), tetapi GitHub hanya bisa dispatch workflow yang ada di **branch default** — dan mandat melarang mengubah `main`. Environment `official-signing` juga terbukti menolak dispatch dari branch kandidat (riwayat `51484946015`). Aksi pemilik: setujui workflow ini ditambahkan ke `main` lalu dispatch, atau dispatch sendiri.
+
+## NOT RUN
+- Uji fisik HP/emulator (tanpa perangkat di lingkungan agen): tampilan Ultra Minimalist, indikator aktif, drag/tap bubble, posisi tersimpan, pause/resume/X, auto-hide, upgrade V1.2.2→V1.2.3.
+- Rilis resmi: TIDAK dilakukan (mandat melarang tanpa persetujuan; V1.2.2 resmi tetap utuh).
+
 # PROGRESS — XMS WA Smart V1.2.2 (Smart Minimalist Edition — Final Execution)
 
 ## Status mandat
