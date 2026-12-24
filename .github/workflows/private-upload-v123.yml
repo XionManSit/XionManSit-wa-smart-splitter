@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   upload:
-    if: github.repository == 'XionManSit/XionManSit-wa-smart-splitter' && github.ref == 'refs/heads/candidate/v1.2.3' && github.actor == 'XionManSit' && github.triggering_actor == 'XionManSit'
+    if: github.repository == 'XionManSit/XionManSit-wa-smart-splitter' && github.ref == 'refs/heads/main' && github.actor == 'XionManSit' && github.triggering_actor == 'XionManSit'
     environment: official-signing
     runs-on: ubuntu-latest
     timeout-minutes: 30
