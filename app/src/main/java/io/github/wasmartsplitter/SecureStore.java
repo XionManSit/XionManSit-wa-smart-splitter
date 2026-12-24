@@ -5,12 +5,13 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
-import java.io.DataInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 
 /**
@@ -99,10 +100,14 @@ final class SecureStore {
     private static byte[] readRaw(File file) throws IOException {
         if (!file.exists() || file.length() <= 0) return null;
         if (file.length() > MAX_BYTES) throw new IOException("Invalid state length");
-        try (DataInputStream in = new DataInputStream(
-                new BufferedInputStream(new FileInputStream(file)))) {
-            return in.readAllBytes();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (InputStream in = new BufferedInputStream(new FileInputStream(file))) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
         }
+        if (out.size() > MAX_BYTES) throw new IOException("Invalid state length");
+        return out.toByteArray();
     }
 
     private static void writeFully(File file, byte[] iv, byte[] sealed) throws IOException {
