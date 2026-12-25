@@ -4,30 +4,41 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag rilis stabil, contoh v1.2.0'
+        description: 'Tag rilis stabil, contoh v1.2.6'
+        required: true
+      commit:
+        description: 'SHA 40 karakter dari commit yang disetujui untuk dirilis'
         required: true
       title:
-        description: 'Judul rilis (default: XMS WA Smart)'
+        description: 'Judul rilis'
         required: false
-        default: 'XMS WA Smart'
+        default: 'XMS Smart'
+      publish:
+        description: 'Terbitkan rilis (mati = dry run)'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: xms-official-release
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
+    name: Build (no secrets)
     if: github.repository == 'XionManSit/XionManSit-wa-smart-splitter' && github.ref == 'refs/heads/main' && github.actor == 'XionManSit' && github.triggering_actor == 'XionManSit'
-    environment: official-signing
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Require a full commit SHA
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: '[[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]'
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: ${{ inputs.commit }}
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -38,6 +49,46 @@ jobs:
         with:
           packages: 'platforms;android-36 build-tools;35.0.0'
           log-accepted-android-sdk-licenses: 'false'
+      - name: Build unsigned release APK
+        env:
+          ORG_GRADLE_PROJECT_xmsOfficialCertSha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :app:lintDebug :app:assembleRelease
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release-unsigned.apk RELEASE-NOTES.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-unsigned
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Sign and release (protected)
+    needs: build
+    if: github.repository == 'XionManSit/XionManSit-wa-smart-splitter' && github.ref == 'refs/heads/main' && github.actor == 'XionManSit' && github.triggering_actor == 'XionManSit'
+    environment: official-signing
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platforms;android-36 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: 'false'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-unsigned
+          path: unsigned
       - name: Validate release inputs
         env:
           XMS_RELEASE_CERT_SHA256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
@@ -60,12 +111,6 @@ jobs:
             echo "Judul rilis tidak sah." >&2
             exit 1
           fi
-      - name: Build release APK with owner certificate pin
-        env:
-          ORG_GRADLE_PROJECT_xmsOfficialCertSha256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
-        run: |
-          set -euo pipefail
-          ./gradlew --no-daemon :app:lintDebug :app:assembleRelease
       - name: Sign, verify, generate metadata, and publish release
         env:
           XMS_RELEASE_KEYSTORE_B64: ${{ secrets.XMS_RELEASE_KEYSTORE_B64 }}
@@ -74,6 +119,8 @@ jobs:
           XMS_RELEASE_CERT_SHA256: ${{ vars.XMS_RELEASE_CERT_SHA256 }}
           XMS_RELEASE_TAG: ${{ inputs.tag }}
           XMS_RELEASE_TITLE: ${{ inputs.title }}
+          XMS_RELEASE_COMMIT: ${{ inputs.commit }}
+          PUBLISH: ${{ inputs.publish }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -87,7 +134,7 @@ jobs:
           printf '%s' "$XMS_RELEASE_KEYSTORE_B64" | base64 --decode > "$XMS_RELEASE_KEYSTORE"
           unset XMS_RELEASE_KEYSTORE_B64
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
-          unsigned="app/build/outputs/apk/release/app-release-unsigned.apk"
+          unsigned="unsigned/app-release-unsigned.apk"
           version="$("$sdk_tools/aapt" dump badging "$unsigned" \
             | sed -nE "s/^package: name='io\.github\.wasmartsplitter' versionCode='[0-9]+' versionName='([^']+)'.*$/\1/p" | head -n 1)"
           if [ -z "$version" ]; then
@@ -100,15 +147,21 @@ jobs:
           python3 scripts/release-metadata.py "$signed" "$tag" \
             --cert-sha256 "$XMS_RELEASE_CERT_SHA256" \
             --sdk-build-tools "$sdk_tools" \
+            --notes "$GITHUB_WORKSPACE/unsigned/RELEASE-NOTES.md" \
             --output "$private/meta"
+          if [ "$PUBLISH" != "true" ]; then
+            cat "$private/meta/SHA256SUMS"
+            echo "PASS: dry run $tag ditandatangani dan diverifikasi; TIDAK diterbitkan"
+            exit 0
+          fi
           if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null 2>&1; then
             echo "Tag $tag sudah ada di remote." >&2
             exit 1
           fi
           gh release create "$tag" \
-            --target "$(git rev-parse HEAD)" \
+            --target "$XMS_RELEASE_COMMIT" \
             --title "$title" \
-            --notes-file RELEASE-NOTES.md \
+            --notes-file unsigned/RELEASE-NOTES.md \
             "$signed" \
             "$private/meta/update.json" \
             "$private/meta/SHA256SUMS"
