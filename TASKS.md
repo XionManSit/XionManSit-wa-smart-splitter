@@ -1,86 +1,44 @@
-# XMS WA Smart V1.2 — pusat mandat pemilik
+- **V1.2.5 (kandidat perbaikan, 25 Des 2026, `candidate/v1.2.5` `096b600`)**: auto-click fallback — `ACTION_CLICK` lalu tap koordinat `dispatchGesture` (50 ms) bila ditolak/tidak clickable; tanpa syarat `isClickable`. Run `51713160134` SUCCESS, pair v10→v11, SHA256 `4b3e5039…010c`, diunggah/terverifikasi di `v1.2.5/`. Uji HP bermasalah: menunggu. Tanpa rilis resmi.
+- **V1.2.4 (kandidat bump, 25 Des 2026, `candidate/v1.2.4` `9695134`)**: versionCode 10 / versionName 1.2.4 dari V1.2.3 (tanpa fitur baru); sistem universal run `51708668873` SUCCESS, pair v9→v10, SHA256 `e4985814…5f9d`, diunggah/terverifikasi di `v1.2.4/` repo privat. Tanpa rilis resmi.
+- **Smart Universal Update System V1 (24 Des 2026, `main` `a9afb97`)**: workflow reusable `universal-upload.yml` + orchestrator `upload-candidate.yml`; build tanpa secrets (hanya pin cert publik untuk `OFFICIAL_CERT_SHA256`), sign/upload di environment `official-signing` dengan artefak saja; deteksi versi otomatis, APK `XMS-Smart-V{versionName}.apk`, pasangan baseline+1, pin cert, mapping protection, SHA256, upload ke folder versi repo privat, verifikasi ulang. Run penuh V1.2.3 SUCCESS (`51580191777`), SHA256 `f747dac7…b7`. Workflow per-versi V1.2.3 dihapus dari `main`. Tanpa perubahan source aplikasi/Smart Update/rilis.
+- **V1.2.3 Ultra Minimalist (kandidat, 24 Des 2026, `candidate/v1.2.3` `d8daf73`+`cda7204`)**: label `XMS Smart`, ikon X emas latar hijau gelap, indikator aktif hijau+centang pada pemilih WhatsApp/WA Business, Smart Bubble 360° Mini 48 dp (ring progres emas, Play/Pause tengah, hitungan, X kanan atas, drag bebas tanpa Move, posisi tersimpan, auto-hide), jeda hanya 1/2/3 detik (default 2), versi 1.2.3/versionCode 9; seluruh fungsi V1.2.2 dipertahankan. Uji host 363 PASS; CI PASS run `51563050688`. Kandidat bertanda pemilik: BLOCKED (workflow hanya bisa dispatch dari branch default; main tidak boleh diubah). Uji HP NOT RUN; tidak ada rilis resmi.
+# Changelog
 
-Baseline mandat 6fc5875. Instruksi langsung pemilik 24 Des 2026 ("aktifkan full auto send lalu kerjakan sampai selesai") mengubah WA-10 dari BLOCKED menjadi tugas aktif opt-in. Baca file ini sebelum mengambil pekerjaan. Sinkronkan HEAD, cek checkpoint dan hindari konflik writer. Jangan ulang PASS tanpa alasan regresi.
+## V1.2.2 kandidat — Smart Minimalist Edition (24 Des 2026, branch `candidate/v1.2.2`)
 
-| ID | Mandat | Status |
-|---|---|---|
-| WA-01 | Accessibility Service opsional untuk navigasi dan kontrol aplikasi, izin eksplisit pengguna, integrasi floating Play/Pause/Stop | PASS CI (commit `36ac81b`, run `51440984268`; uji manual HP NOT RUN) |
-| WA-02 | Uji lokal perubahan aksesibilitas dan simpan checkpoint | PASS CI (run `51440984268`; run `51443774212` untuk Full Auto Send; Termux tanpa `javac`) |
-| WA-03 | Verifikasi ZIP resmi dan fingerprint oleh pemilik | PASS (deklarasi pemilik 24 Des 2026 di perangkatnya; unduhan artifact dan checksum ciphertext diverifikasi independen oleh agen; detail di MANUAL-DEVICE-TEST.md bagian A) |
-| WA-04 | Uji manual HP: instalasi, overlay, izin dicabut, layar mati, dialog keamanan, checkpoint, retensi draf, upgrade | DITUTUP KEPUTUSAN PEMILIK 24 Des 2026 (sesi chat): rilis dilanjutkan tanpa uji manual HP; butir checklist tetap NOT RUN; risiko ditanggung pemilik |
-| WA-05 | Metadata update dan validasi updater resmi | PASS (run `51450421536`: `update.json` + `SHA256SUMS` dibuat dari APK resmi oleh `release-metadata.py`; diverifikasi independen oleh agen 24 Des 2026: SHA-256 `11bad194…d4062`, ukuran 66600, URL aset, dan pin sertifikat di DEX cocok) |
-| WA-06 | Rilis stabil setelah validasi dan persetujuan pemilik | **TERBIT**: tag `v1.2.0` + GitHub Release "XMS WA Smart V1.2" via run `51450421536`; APK resmi `XMS-WA-Smart-V1.2.apk` (versionCode 6) terverifikasi end-to-end |
-| WA-07 | Signing resmi pasangan APK lama | PASS (run 51345984570) |
-| WA-08 | Cloud API dan sandbox | REMOVED |
-| WA-09 | Koneksi ADB wajib | REMOVED |
-| WA-10 | Full Auto Send opt-in tanpa konfirmasi per pesan (instruksi pemilik 24 Des 2026) | PASS CI (commit `7681eb3`, run `51443774212`: 74 Full Auto Send, 22 aksesibilitas, 87 queue, 20 blocker, lintDebug, assembleDebug, pasangan APK debug v5→v6; uji manual HP NOT RUN) |
+- versionCode 8, versionName 1.2.2; package ID dan signing key pemilik tidak berubah.
+- Redesign halaman utama minimalis: header + versi, ikon Smart Update & pengaturan, dua tombol kecil WhatsApp/WA Business (aktif hijau, tersimpan lokal), nomor kompak `+62 | nomor | ikon kontak`, editor dengan Minimize/Expand/Paste/hapus + penghitung otomatis, jeda kompak tanpa deskripsi, checkbox draf otomatis & persetujuan penerima, footer kecil `UN dev · XionManSit`.
+- Halaman antrean dan seluruh riwayat pesan gagal dihapus dari UI; mesin antrean internal, checkpoint, dan status per pesan dipertahankan. Mulai langsung membuka WhatsApp terpilih + floating controller (Play/Pause, Move, progres, X; hilang otomatis saat selesai).
+- Smart Failed Message Recovery: hanya pesan FAILED yang dikembalikan ke kolom teks (urutan asli; nomor, jenis WhatsApp, jeda dipertahankan; penghitung diperbarui; tidak menimpa draf baru; expand otomatis bila ada gagal; draf dikosongkan bila semua berhasil); UNCERTAIN tidak di-requeue dan meminta pemeriksaan pengguna.
+- Anti-duplicate diperkuat: identitas sesi+indeks item (bukan isi teks); status Pending/Processing/Processed/Failed/Uncertain/Cancelled; session checkpoint + checkpoint session-finished; tanpa auto-send setelah restart/force stop.
+- Uji host 326 PASS (312 lama tanpa regresi + 14 enkripsi lokal); CI build/lint PASS pada `8d838f8`, `86ab01f`, dan tip `7ded74e`; kandidat resmi pair v7→v8 signer pemilik terunggah ke `xms-v121-private/v1.2.2/` (SHA-256 `f84379…e4f12`), diverifikasi unduhan independen. Uji HP **NOT RUN**; rilis publik belum; Smart Update resmi belum diaktifkan.
+- **Smart APK Protection V1** (mandat tambahan, commit `492e311` + `7ded74e`): aturan keep `proguard-rules.pro` (aksesibilitas, floating, komponen manifest) di atas R8 obfuscation/minify/shrink yang sudah aktif; `SecureStore` memisahkan envelope AES-256-GCM + file atomik dari Android Keystore (format/alias tetap → migrasi data lama aman) dengan 14 uji host baru; job CI `protection` menguji mapping tidak dibundel, dekompilasi jadx (kelas internal ter-obfuscate, komponen manifest tetap), APK termodifikasi ditolak verifier, resign kunci lain terdeteksi fingerprint; asersi mapping juga di jalur produksi upload. Mapping file tidak didistribusikan.
+- **Popup kontrol antrean (permintaan pemilik, commit `d1e99f4`–`bd8e0e7`)**: tombol Jeda/Pause di floating controller kini membuka pop-up (Judul "Antrean", isi: pratinjau draf 120 karakter + penerima + catatan pesan terverifikasi tidak diulang), tombol **Jeda antrean** = pahami draf lalu dijeda (checkpoint), **Lanjutkan antrean** = resume (tanpa membuka WhatsApp lagi bila sesi tetap valid), **Batal** = tidak mengubah apa pun. Status lama (`advance()` otomatis saat panel pause) dihapus. Default langsung menjeda (tidak ada toggle; tombol Hapus Data Lokal dan halaman pengaturan lama dihapus pada revisi berikutnya). Tidak ada tombol pause/hapus di layar utama; tombol Hapus Data Lokal dihapus dari antarmuka pada revisi UI berikutnya. CI PASS: run `51493094738` (commit `bd8e0e7`) — 326 pemeriksaan logika, pasangan debug v6→v8, dan job `protection` lengkap (mapping, dekompilasi, tamper/resign).
 
-Keputusan pemilik 24 Des 2026 (sesi chat): blok **Aturan** yang sebelumnya tercatat di sini **ditarik**. Teks aturan lama tetap tersedia pada riwayat git (commit sebelum `penarikan ini`). Instruksi langsung pemilik terkini berlaku sebagai mandat. Perilaku aplikasi tidak berubah karena penarikan ini.
+- **Revisi V1.2.2 (24 Des 2026, `main` `97223dc`→`14e99fe`, CI run `51504852885`)**: halaman utama tidak lagi disembunyikan saat antrean aktif (akar: `render()` menyetapkan `GONE` pada `setup` bila ada antrean, termasuk setelah pemulihan checkpoint/rotasi/kembali dari settings) — sekarang `PageVisibility` hanya menyembunyikan di background; ditambah statistik Total/Berhasil/Gagal dan status kesiapan di halaman. Roda gigi → Pop-Up 4 item (Izin Floating, Izin Aksesibilitas + Full Auto Send, Jeda pesan, Notifikasi) lebar 190–220 dp dengan X dan ketuk luar; tombol Hapus Data Lokal dihapus dari UI (logika hapus tidak dipublikasikan); pemilih tujuan segmented tanpa judul dengan pemblokiran saat antrean aktif/aplikasi tidak terpasang; nomor urut dipindah ke `LineNumbers` murni (CRLF, baris kosong, wrap). 349 pemeriksaan host PASS. Uji fisik HP NOT RUN.
+## V1.2 kandidat
 
-## Mandat V1.2.1 — Smart Minimalist Edition (24 Des 2026, sesi chat)
+- Identitas XMS WA Smart, layar dark-green, popup perdana dan footer XionManSit.
+- Normalisasi nomor Indonesia, editor bernomor, hapus draf, deteksi aplikasi, jeda preset dan validasi Mulai.
+- Draf dan checkpoint terenkripsi, pemulihan draf tak pasti, pemeriksaan jaringan/kunci layar sebelum membuka draf, dan notifikasi progres yang dikonfirmasi.
+- Pemeriksa GitHub Releases, metadata dan SHA-256, validasi signer, installer Android interaktif, serta R8 release.
+- Kontrol mengambang opt-in dengan Play/Pause, Move, X, progres konfirmasi dan handoff terbatas.
+- Pasangan APK debug dengan signer yang sama per run: versionCode 4 → 5, lalu 5 → 6 untuk kandidat terkini. Pengujian streaming APK dan blokir signer berbeda.
+- Full Auto Send sebelumnya terblokir; kemudian diaktifkan sebagai opt-in eksplisit (lihat butir di bawah). Tidak ada release resmi.
 
-**Deklarasi pemilik 24 Des 2026:** Full Auto Send V1.2 telah diuji pemilik di HP dan pengiriman otomatis bekerja (deklarasi pemilik; output perangkat tidak direkam dalam sesi).
+- Kandidat versionCode 6 menambah proteksi overlay saat layar terkunci, penyaring sentuhan tertutup, dialog terlindungi, dan workflow signing manual dengan artifact terenkripsi.
 
-Mandat: lanjutkan dari source terbaru; V1.2.1 versionCode 7; package ID dan signing resmi dipertahankan; UI minimalis hijau gelap + aksen emas; Smart Floating Direct Control (Mulai/Play tanpa membuka halaman utama); Smart Failed Message dengan status internal (menunggu/diproses/berhasil-UI/gagal terkonfirmasi/tidak pasti/dihentikan); Smart Completion; Smart Settings; Hapus Data Lokal dengan pengaman antrean aktif; mesin Full Auto Send, updater, dan identitas developer dipertahankan; optimasi RAM/CPU/baterai/APK; pengujian wajib terhadap perubahan; larangan rilis/mengubah stabil V1.2 tanpa persetujuan pemilik; kandidat metadata tidak menggantikan metadata stabil.
+- Cloud API sandbox dihapus atas keputusan pemilik; riwayat commit dipertahankan.
+- Accessibility Service opsional untuk tombol Kembali di floating panel setelah pengguna mengirim manual di WhatsApp; PASS CI pada commit `36ac81b`, run `51440984268` (22 tes aksesibilitas, 87 queue, 20 blocker, build dan lintDebug). Uji manual HP belum dilakukan.
+- Full Auto Send opt-in eksplisit atas instruksi pemilik 24 Des 2026: layanan memeriksa view ID draf dan tombol Kirim pada jendela WhatsApp atau WhatsApp Business yang aktif, membandingkan teks draf persis dengan pesan antrean, menekan Kirim satu kali, menunggu kolom draf berubah, lalu membuka draf berikutnya setelah jeda. Berhenti aman saat layar terkunci, mismatch, timeout, dijeda, atau dihentikan; tidak menyimpan percakapan dan tetap tanpa Cloud API. PASS CI pada commit `7681eb3`, run `51443774212` (74 Full Auto Send, 22 aksesibilitas, 87 queue, 20 blocker, `lintDebug`, `assembleDebug`, pasangan APK debug v5→v6); uji manual HP **NOT RUN**.
+- Verifikasi arsip resmi (WA-03) dideklarasikan selesai oleh pemilik 24 Des 2026 di perangkatnya: dekripsi GPG, checksum isi, fingerprint `apksigner` `766938cd…d84c3bd`, dan versionCode 5 → 6. Unduhan artifact `17669480869` serta `sha256sum -c SHA256SUMS.encrypted` OK (ciphertext `adba4856…b015c`) diverifikasi ulang independen oleh agen pada sesi tersebut. Uji manual HP (WA-04) tetap **NOT RUN**.
+- **RILIS v1.2.0** (24 Des 2026, run `51450421536`): tag `v1.2.0`, GitHub Release "XMS WA Smart V1.2" dengan aset `XMS-WA-Smart-V1.2.apk` (66600 byte, SHA-256 `11bad19436678ac526a56e507f0f345f48453086047f60f01d7c29c90fad4062`), `update.json`, dan `SHA256SUMS`; diverifikasi end-to-end oleh agen (unduhan publik cocok metadata, pin sertifikat pemilik ada di DEX). Workflow input validation diperbaiki pada commit `d324901`.
+- **V1.2.1 — Smart Minimalist Edition** (24 Des 2026, commits `ba92530` + `a9cf097`): versionCode 7, UI minimalis (aksen emas, footer UN dev · XionManSit, kartu Smart Settings via gear), Floating Direct Control (tanpa membuka halaman utama saat Mulai/Play; Play lanjut dari checkpoint), Smart Failed Message (`DeliveryLog`, 77 pemeriksaan host), Smart Completion ringkasan, pengaman Hapus Data Lokal saat antrean aktif. CI lulus dengan pasangan v6 → v7. Pasangan resmi terenkripsi v6 → v7 terbit, artifact `17715506177`, ciphertext `71fd320f…`. Pengujian HP **NOT RUN**; rilis resmi belum dibuat.
 
-| ID | Mandat V1.2.1 | Status |
-|---|---|---|
-| WA-11 | Naik versi 1.2.1, versionCode 7, kompatibilitas package + signing resmi | PASS (CI lulus; pasangan v6 → v7) |
-| WA-12 | Smart Minimalist UI: hijau gelap + aksen emas, ikon profesional, teks ringkas, footer UN dev · XionManSit kecil kiri bawah | PASS CI (kode UI); tampilan HP NOT RUN |
-| WA-13 | Smart Floating Direct Control: Mulai sembunyikan halaman utama dan buka WhatsApp; Play lanjut dari checkpoint tanpa membuka halaman utama; floating hanya Play/Pause, Move, Progres, X | PASS CI (kode) — uji HP NOT RUN |
-| WA-14 | Smart Failed Message: tombol Pesan Gagal (n), daftar (urutan, isi, alasan), kirim ulang dengan konfirmasi, tanpa mengulang yang berhasil/tidak pasti | PASS CI (DeliveryLog 77 pemeriksaan host) — uji HP NOT RUN |
-| WA-15 | Smart Completion: ringkasan + notifikasi sesuai izin, tanpa memaksa membuka halaman utama | PASS CI (kode) — uji HP NOT RUN |
-| WA-16 | Smart Settings: halaman pengaturan minimalis | PASS CI (kode) — uji HP NOT RUN |
-| WA-17 | Smart Local Data Clear: konfirmasi + nonaktif saat antrean aktif + reset antrean/log | PASS CI (kode) — uji HP NOT RUN |
-| WA-18 | Kandidat: APK resmi terenkripsi pasangan v6→v7 (artifact `17715506177`, run `51457034290`), metadata kandidat, SHA256SUMS, dokumen | BERSIHAN MESIN — metadata & verifikasi dekripsi + uji HP ditangani pemilik |
-
-Uji perangkat fisik tetap hanya oleh pemilik; agen mencatat hasil yang dilaporkan dan tidak mengisi PASS tanpa bukti.
-
-## Mandat revisi 7 butir (24 Des 2026, sesi chat terbaru) — branch `main`
-
-Catatan: mandat ini menggantikan WA-13 pada aspek "halaman utama tersembunyi saat antrean aktif". Halaman utama **wajib tampil** di foreground (BUG-122-01); kontrol mengambang tetap berfungsi di atasnya.
+## V1.2.5 perbaikan auto-click (25 Des 2026)
 
 | ID | Mandat | Status |
 |---|---|---|
-| BUG-122-01 | Perbaiki halaman utama kosong (header saja); tampil normal + tetap tampil setelah buka ulang/kembali dari settings/rotasi/pemulihan checkpoint | PASS kode + host (23 pemeriksaan tata letak) — uji HP NOT RUN |
-| UI-122-02 | Roda gigi → pop-up kecil 190–220 dp, 4 item (Floating, Aksesibilitas, Jeda, Notifikasi), X + ketuk luar, tema hijau/emas, indikator akurat, tanpa tombol Hapus Data Lokal | PASS kode + host — uji HP NOT RUN |
-| UI-122-03 | Identitas header permanen (judul/deskripsi/developer/logo), hanya versi berubah, ikon update+settings kanan atas | PASS kode (tidak ada kode identitas diubah) — uji HP NOT RUN |
-| BUG-122-04 | Perbaiki Smart Auto Update: otomatis, manual, pop-up, versi terpasang/terbaru, SHA256+package+signer, tolak rusak/tidak sah, instalasi resmi, tanpa saat antrean aktif, jaringan gagal, tanpa pembaruan palsu, halaman tidak kosong | PASS kode (jalur update dipertahankan, tanpa perubahan fungsional) — uji HP NOT RUN |
-| UI-122-05 | Segmented WhatsApp \| WA Business satu baris, tanpa judul, indikator aktif, kunci saat antrean aktif, notifikasi jika aplikasi tidak terpasang, nomor di bawahnya | PASS kode — uji HP NOT RUN |
-| UI-122-06 | Pesan gagal kembali ke kolom teks, tanpa halaman riwayat, statistik/status selama proses+ringkasan, checkpoint internal | PASS kode + host (32 recovery, 77 delivery) — uji HP NOT RUN |
-| UI-122-07 | Nomor urut otomatis, tepat di gutter, tidak ikut salin/kirim, menyesuaikan scroll, wrap visual, re-number setelah hapus | PASS kode + host (12 LineNumbers) — uji HP NOT RUN |
-
-Build/lint: CI PASS run `51504852885` (`14e99fe`) — `lintDebug`/`lintRelease`, `assembleDebug`/`assembleRelease`, pasangan v6→v8, job `protection`; 349 pemeriksaan host PASS. Uji fisik HP/emulator: NOT RUN (tanpa perangkat/ADB di lingkungan agen). APK kandidat debug tersedia sebagai artifact run ini; pemasangan/upgrade dan uji fisik ditangani pemilik.
-
-## Mandat V1.2.3 — Ultra Minimalist Edition (24 Des 2026, `V123-OWNER-SPEC.md` @ `6566792`)
-
-| ID | Mandat V1.2.3 | Status |
-|---|---|---|
-| V123-01 | Label `XMS Smart`, ikon X emas latar hijau gelap + kilau | PASS kode (lint CI); uji HP NOT RUN |
-| V123-02 | Ultra Minimalist: header kompak, tombol tujuan sama lebar + indikator aktif hijau/border/centang, nomor kompak, editor + penghitung, jeda 1/2/3 (default 2), tanpa Grup/Ulang/riwayat | PASS kode; uji HP NOT RUN |
-| V123-03 | Smart Bubble 360° Mini 48 dp: ring emas, Play/Pause tengah, hitungan, X kanan atas, drag bebas tanpa Move, posisi tersimpan, auto-hide | PASS kode + 14 uji host BubbleMath; interaksi visual HP NOT RUN |
-| V123-04 | Pertahankan V1.2.2: recovery gagal, anti-duplikat, enkripsi, SignatureGuard, R8/protection, Smart Update, persetujuan | PASS (regresi 363 host + CI protection) |
-| V123-05 | versionName 1.2.3, versionCode 9, package/signing tetap, upgrade aman (clamp draf lama) | PASS (pasangan 6→9 di CI; upgrade fisik NOT RUN) |
-| V123-06 | APK kandidat bertanda pemilik `XMS-Smart-V1.2.3.apk` + SHA256 | **BLOCKED** — workflow hanya bisa dispatch dari branch default; mandat melarang mengubah main (butuh persetujuan pemilik) |
-| V123-07 | Tanpa rilis resmi, main utuh, tanpa layanan berbayar | PASS (tidak ada rilis; biaya Rp0) |
-
-## Mandat — Smart Universal Update System V1 (24 Des 2026, `V123-UNIVERSAL-UPDATE.md`)
-
-| ID | Mandat | Status |
-|---|---|---|
-| U-01 | Workflow universal reusable untuk semua versi; ganti workflow per-versi | PASS (main `a9afb97`, diuji run `51580191777` + dry run `51574588490`) |
-| U-02 | Deteksi versionName/versionCode, nama APK `XMS-Smart-V{versionName}.apk`, upload ke folder versi repo privat | PASS (deteksi V1.2.3/9; upload `v1.2.3/`) |
-| U-03 | Build tanpa secrets terpisah dari sign/upload terlindungi (environment, least privilege, kandidat tidak berjalan di job ber-secret) | PASS (struktur + run) |
-| U-04 | Verifikasi package, cert pin, kenaikan versionCode, SHA256, kompatibilitas upgrade | PASS (pair 8→9, pin `766938cd…`, sha256sum -c) |
-| U-05 | Konfigurasi sekali; penambahan workflow ke main diizinkan tanpa ubah source V1.2.2; tidak merge kandidat; Smart Update produksi tidak diubah | PASS (workflow saja di main; source V1.2.2 utuh) |
-| U-06 | Checkpoint, laporan, bukti CI, APK + SHA256; tanpa rilis otomatis; tanpa biaya | PASS (checkpoint, laporan; run sukses; Rp0) |
-| U-07 | Bloker V1.2.3 diselesaikan dengan sistem universal (bukan workflow baru tiap versi) | PASS (upload V1.2.3 lewat universal; SHA `f747dac7…b7`) |
-
-## V1.2.4 bump candidate (25 Des 2026)
-
-| ID | Mandat | Status |
-|---|---|---|
-| V124-01 | Branch kandidat v1.2.4 dari v1.2.3, bump versionCode 10 / versionName 1.2.4 tanpa fitur baru | PASS (`9695134`) |
-| V124-02 | Build + sign + verifikasi pair v9→v10 + upload/verifikasi di repo privat `v1.2.4/` lewat sistem universal | PASS (`51708668873`), SHA256 `e4985814…5f9d` |
-| V124-03 | Tanpa rilis resmi / tanpa ubah Smart Update produksi / uji HP NOT RUN | Pascakondisi |
-
+| XMS-125-01 | Fallback tap koordinat + tanpa syarat clickable untuk tombol kirim (accessibility) | PASS (`096b600`) |
+| XMS-125-02 | Build + sign + verifikasi pair v10→v11 + upload/verifikasi di repo privat `v1.2.5/` | PASS (`51713160134`), SHA256 `4b3e5039…010c` |
+| XMS-125-03 | Uji di HP bermasalah (perangkat asli) | BELUM — agen tak punya HP; minta pemilik uji & laporkan |

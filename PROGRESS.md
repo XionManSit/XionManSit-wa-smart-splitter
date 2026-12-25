@@ -1,4 +1,12 @@
 
+# PROGRESS — V1.2.5 (perbaikan auto-click)
+
+## Selesai (25 Des 2026)
+- [x] `candidate/v1.2.5` (`096b600`): fallback tap koordinat + tanpa syarat clickable di `XmsAccessibilityService`.
+- [x] Run universal `51713160134` SUCCESS: pair v10→v11, tanda tangan pemilik, upload/verifikasi di repo privat `v1.2.5/`; SHA256 `4b3e5039…010c`.
+- [x] Dokumen diperbarui. Uji di HP bermasalah: menunggu (belum ada perangkat di agen).
+
+
 # PROGRESS — V1.2.4 (version bump candidate)
 
 ## Selesai (25 Des 2026)
