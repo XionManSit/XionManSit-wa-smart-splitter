@@ -5,6 +5,7 @@
 - Perbaikan: `XmsAccessibilityService` — tombol kirim kini ditap lewat `ACTION_CLICK`, lalu fallback koordinat `dispatchGesture` (StrokeDescription 50 ms) bila `ACTION_CLICK` ditolak atau node tidak `clickable`; syarat `isClickable()` dilepas (node visible dengan bounds tetap bisa ditap). Baseline: V1.2.4.
 - Run universal `51713160134` SUCCESS: build tanpa secrets → sign/upload terlindungi; PASS pair V1.2.4(v10) -> V1.2.5(v11); PASS fingerprint pemilik `766938cd…c3bd`; upload + verifikasi di repo privat `v1.2.5/`. SHA256: `4b3e5039fab0221d5df3e275787d3b96912cfa646801ef4c115608543888010c`.
 - Belum diuji di perangkat bermasalah (agen tak punya HP): ini kandidat untuk uji di HP pengguna. Tanpa rilis resmi; Smart Update produksi tidak diubah; uji HP fisik NOT RUN.
+- Checkpoint ZIP `xms-v125-checkpoint.zip` (90 berkas, 190.784 byte) SHA-256 `58022b6ff33ad2416b27fc2e9a294e6649d809c7b4dd96bce972251a74f9d95d` di `/opt/data/` (tree `0027c3c` + workflow universal dari `main`, tanpa keystore/token/data pribadi).
 
 
 ## V1.2.4 — version bump candidate (25 Des 2026, `candidate/v1.2.4` `9695134`)
