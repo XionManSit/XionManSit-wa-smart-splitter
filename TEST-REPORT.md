@@ -1,4 +1,12 @@
 
+## V1.2.6 — perbaikan auto-send: pencarian tombol kirim luas (25 Des 2026, `candidate/v1.2.6` `2258996`)
+
+- Masalah: pesan tidak terkirim otomatis di sebagian HP. v1.2.5 menambal "ACTION_CLICK ditolak/tidak clickable", tapi TIDAK menambal kasus tombol kirim tidak ditemukan (view ID WhatsApp berubah).
+- Perbaikan: `XmsAccessibilityService` — jika id `send` eksak tidak ditemukan, lakukan pencarian luas (traversal aman-recycle): node dengan view-id leaf berisi "send" (bukan "sender") ATAU content-desc "send"/"kirim"/"send message"/"kirim pesan" (harus clickable), lalu tap (ACTION_CLICK → koordinat). Ditambah log `XmsAutoSend` untuk diagnosa.
+- Run universal `51715780031` SUCCESS: build tanpa secrets → sign/upload terlindungi; PASS pair V1.2.5(v11) -> V1.2.6(v12); PASS fingerprint pemilik `766938cd…c3bd`; upload + verifikasi di repo privat `v1.2.6/`. SHA256: `a5527d0ddf4cca13d0bdce9868a0d38cc53dc4739ecbdeb132dfda30f223e6e3`.
+- BELUM diuji di perangkat bermasalah (agen tak punya HP): kandidat untuk uji di HP pengguna. Tanpa rilis resmi; Smart Update produksi tidak diubah; uji HP fisik NOT RUN.
+
+
 ## V1.2.5 — perbaikan auto-click (25 Des 2026, `candidate/v1.2.5` `096b600`)
 
 - Laporan: sebagian HP tidak support auto-klik (auto-send via accessibility).

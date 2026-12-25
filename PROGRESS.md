@@ -1,4 +1,12 @@
 
+# PROGRESS — V1.2.6 (perbaikan auto-send pencarian luas)
+
+## Selesai (25 Des 2026)
+- [x] `candidate/v1.2.6` (`2258996`): broad send-node discovery (view-id leaf / content-desc) + traversal recycle-safe + log `XmsAutoSend`.
+- [x] Run universal `51715780031` SUCCESS: pair v11→v12, tanda tangan pemilik, upload/verifikasi di repo privat `v1.2.6/`; SHA256 `a5527d0d…e3`.
+- [x] Dokumen diperbarui. Uji di HP bermasalah: menunggu (agen tak punya HP).
+
+
 # PROGRESS — V1.2.5 (perbaikan auto-click)
 
 ## Selesai (25 Des 2026)

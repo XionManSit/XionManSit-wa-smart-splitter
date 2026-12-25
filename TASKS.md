@@ -1,3 +1,4 @@
+- **V1.2.6 (kandidat perbaikan, 25 Des 2026, `candidate/v1.2.6` `2258996`)**: pencarian tombol kirim luas bila id eksak tidak ditemukan (view-id leaf berisi "send"/bukan "sender", atau content-desc send/kirim, harus clickable) + tap fallback koordinat + log `XmsAutoSend`. Run `51715780031` SUCCESS, pair v11→v12, SHA256 `a5527d0d…e3`, diunggah/terverifikasi di `v1.2.6/`. Uji HP bermasalah: menunggu. Tanpa rilis resmi.
 - **V1.2.5 (kandidat perbaikan, 25 Des 2026, `candidate/v1.2.5` `096b600`)**: auto-click fallback — `ACTION_CLICK` lalu tap koordinat `dispatchGesture` (50 ms) bila ditolak/tidak clickable; tanpa syarat `isClickable`. Run `51713160134` SUCCESS, pair v10→v11, SHA256 `4b3e5039…010c`, diunggah/terverifikasi di `v1.2.5/`. Uji HP bermasalah: menunggu. Tanpa rilis resmi.
 - **V1.2.4 (kandidat bump, 25 Des 2026, `candidate/v1.2.4` `9695134`)**: versionCode 10 / versionName 1.2.4 dari V1.2.3 (tanpa fitur baru); sistem universal run `51708668873` SUCCESS, pair v9→v10, SHA256 `e4985814…5f9d`, diunggah/terverifikasi di `v1.2.4/` repo privat. Tanpa rilis resmi.
 - **Smart Universal Update System V1 (24 Des 2026, `main` `a9afb97`)**: workflow reusable `universal-upload.yml` + orchestrator `upload-candidate.yml`; build tanpa secrets (hanya pin cert publik untuk `OFFICIAL_CERT_SHA256`), sign/upload di environment `official-signing` dengan artefak saja; deteksi versi otomatis, APK `XMS-Smart-V{versionName}.apk`, pasangan baseline+1, pin cert, mapping protection, SHA256, upload ke folder versi repo privat, verifikasi ulang. Run penuh V1.2.3 SUCCESS (`51580191777`), SHA256 `f747dac7…b7`. Workflow per-versi V1.2.3 dihapus dari `main`. Tanpa perubahan source aplikasi/Smart Update/rilis.
@@ -35,10 +36,10 @@
 - **RILIS v1.2.0** (24 Des 2026, run `51450421536`): tag `v1.2.0`, GitHub Release "XMS WA Smart V1.2" dengan aset `XMS-WA-Smart-V1.2.apk` (66600 byte, SHA-256 `11bad19436678ac526a56e507f0f345f48453086047f60f01d7c29c90fad4062`), `update.json`, dan `SHA256SUMS`; diverifikasi end-to-end oleh agen (unduhan publik cocok metadata, pin sertifikat pemilik ada di DEX). Workflow input validation diperbaiki pada commit `d324901`.
 - **V1.2.1 — Smart Minimalist Edition** (24 Des 2026, commits `ba92530` + `a9cf097`): versionCode 7, UI minimalis (aksen emas, footer UN dev · XionManSit, kartu Smart Settings via gear), Floating Direct Control (tanpa membuka halaman utama saat Mulai/Play; Play lanjut dari checkpoint), Smart Failed Message (`DeliveryLog`, 77 pemeriksaan host), Smart Completion ringkasan, pengaman Hapus Data Lokal saat antrean aktif. CI lulus dengan pasangan v6 → v7. Pasangan resmi terenkripsi v6 → v7 terbit, artifact `17715506177`, ciphertext `71fd320f…`. Pengujian HP **NOT RUN**; rilis resmi belum dibuat.
 
-## V1.2.5 perbaikan auto-click (25 Des 2026)
+## V1.2.6 perbaikan auto-send (25 Des 2026)
 
 | ID | Mandat | Status |
 |---|---|---|
-| XMS-125-01 | Fallback tap koordinat + tanpa syarat clickable untuk tombol kirim (accessibility) | PASS (`096b600`) |
-| XMS-125-02 | Build + sign + verifikasi pair v10→v11 + upload/verifikasi di repo privat `v1.2.5/` | PASS (`51713160134`), SHA256 `4b3e5039…010c` |
-| XMS-125-03 | Uji di HP bermasalah (perangkat asli) | BELUM — agen tak punya HP; minta pemilik uji & laporkan |
+| XMS-126-01 | Pencarian tombol kirim luas (view-id leaf / content-desc) + traversal aman-recycle + log, untuk HP yang tombol kirim tidak ditemukan | PASS (`2258996`) |
+| XMS-126-02 | Build + sign + verifikasi pair v11→v12 + upload/verifikasi di repo privat `v1.2.6/` | PASS (`51715780031`), SHA256 `a5527d0d…e3` |
+| XMS-126-03 | Uji di HP bermasalah (perangkat asli) | BELUM — agen tak punya HP; minta pemilik uji & laporkan (plus log `XmsAutoSend` bila ada) |

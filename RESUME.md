@@ -1,8 +1,8 @@
-# RESUME — V1.2.5 (perbaikan auto-click)
+# RESUME — V1.2.6 (perbaikan auto-send pencarian luas)
 
-Checkpoint: `candidate/v1.2.5` (branch dari `v1.2.4` @ `9695134`, commit `096b600`).
+Checkpoint: `candidate/v1.2.6` (branch dari `v1.2.5` @ `096b600`, commit `2258996`).
 
-- Perbaikan: auto-send fallback — `ACTION_CLICK` lalu tap koordinat `dispatchGesture` (StrokeDescription 50 ms) bila ditolak/tidak clickable; syarat `isClickable()` dilepas.
-- Run `51713160134` SUCCESS: pair V1.2.4(v10)->V1.2.5(v11); signer `766938cd…c3bd`; SHA256 `4b3e5039fab0221d5df3e275787d3b96912cfa646801ef4c115608543888010c`; diunggah/terverifikasi di repo privat `v1.2.5/`.
-- Baseline berikutnya: tag `v1.2.4` (belum dibuat; gunakan commit `9695134` atau buat tag).
-- TERHANTAR: uji auto-click di HP bermasalah (agen tak punya perangkat). Minta pemilik pasang v1.2.5 di HP bermasalah, uji auto-send, dan laporkan hasil + (kalau gagal) model/Android/WhatsApp + alasan yang ditampilkan app. Jangan rilis tanpa persetujuan; jangan ubah Smart Update produksi.
+- Perbaikan: bila id kirim eksak tidak ditemukan → pencarian luas (view-id leaf "send"/bukan "sender" atau content-desc send/kirim, harus clickable) + tap fallback koordinat; traversal recycle-safe; log `XmsAutoSend`.
+- Run `51715780031` SUCCESS: pair V1.2.5(v11)->V1.2.6(v12); signer `766938cd…c3bd`; SHA256 `a5527d0ddf4cca13d0bdce9868a0d38cc53dc4739ecbdeb132dfda30f223e6e3`; diunggah/terverifikasi di repo privat `v1.2.6/`.
+- Baseline berikutnya: tag `v1.2.6` (belum dibuat; gunakan commit `2258996` atau buat tag).
+- TERHANTAR: uji auto-send di HP bermasalah (agen tak punya perangkat). Minta pemilik pasang v1.2.6 di HP bermasalah, uji, dan laporkan hasil + (kalau gagal) log `XmsAutoSend` / model-Android-WhatsApp. Jangan rilis tanpa persetujuan; jangan ubah Smart Update produksi.
