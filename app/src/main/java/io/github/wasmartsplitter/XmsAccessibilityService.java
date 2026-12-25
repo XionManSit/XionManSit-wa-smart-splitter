@@ -15,10 +15,13 @@ import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.util.Log;
 import java.util.List;
+import java.util.Locale;
 
 public final class XmsAccessibilityService extends AccessibilityService {
     private static final String PREFS = "xms_accessibility";
+    private static final String TAG = "XmsAutoSend";
     private static final String OPT_IN = "accessibilityOptIn";
     private static final String AUTO_SEND_OPT_IN = "autoSendOptIn";
     private static volatile XmsAccessibilityService connected;
@@ -210,9 +213,18 @@ public final class XmsAccessibilityService extends AccessibilityService {
             current.mismatchSince = 0;
             current.matchedOnce = true;
             AccessibilityNodeInfo send = sendNode(root, current.targetPackage);
-            if (send != null && send.isEnabled() && send.isVisibleToUser()
-                    && (send.isClickable() || hasScreenBounds(send))
-                    && tapNode(send)) {
+            boolean tapped;
+            if (send != null) {
+                tapped = send.isEnabled() && send.isVisibleToUser()
+                        && (send.isClickable() || hasScreenBounds(send))
+                        && tapNode(send);
+                send.recycle();
+                root.recycle(); // exact path: root not used after this point
+            } else {
+                Log.d(TAG, "exact send node not found; trying broad match");
+                tapped = tapSendBroad(root, current.targetPackage); // recycles root + all descendants
+            }
+            if (tapped) {
                 current.clicked = true;
                 current.deadline = now + AutoSendPolicy.SENT_TIMEOUT_MS;
             }
@@ -265,6 +277,57 @@ public final class XmsAccessibilityService extends AccessibilityService {
             if (node.isVisibleToUser()) return node;
         }
         return null;
+    }
+
+    /** Broad fallback: tap the first send-like node and recycle every node visited (including root). */
+    private boolean tapSendBroad(AccessibilityNodeInfo root, String pkg) {
+        if (root == null) return false;
+        boolean[] tapped = {false};
+        tapSendRecycle(root, pkg, tapped);
+        return tapped[0];
+    }
+
+    private void tapSendRecycle(AccessibilityNodeInfo node, String pkg, boolean[] tapped) {
+        if (node == null) return;
+        if (!tapped[0] && isSendCandidate(node, pkg)) {
+            tapped[0] = tapNode(node);
+            Log.d(TAG, "broad tap: id=" + node.getViewIdResourceName()
+                    + " cd=" + node.getContentDescription() + " ok=" + tapped[0]);
+        }
+        int n = node.getChildCount();
+        for (int i = 0; i < n; i++) {
+            AccessibilityNodeInfo child = node.getChild(i);
+            if (child == null) continue;
+            tapSendRecycle(child, pkg, tapped);
+        }
+        node.recycle();
+    }
+
+    private static boolean isSendCandidate(AccessibilityNodeInfo node, String pkg) {
+        if (node == null || !pkg.equals(packageOf(node))) return false;
+        if (!node.isVisibleToUser()) return false;
+        String id = node.getViewIdResourceName();
+        if (id != null) {
+            int slash = id.lastIndexOf('/');
+            String leaf = (slash >= 0 ? id.substring(slash + 1) : id).toLowerCase(Locale.US);
+            if (looksLikeSendLeaf(leaf)) return true;
+        }
+        if (!node.isClickable()) return false;
+        CharSequence cd = node.getContentDescription();
+        return cd != null && looksLikeSendLabel(cd.toString());
+    }
+
+    private static boolean looksLikeSendLeaf(String leaf) {
+        if (leaf == null) return false;
+        String l = leaf.toLowerCase(Locale.US);
+        return l.contains("send") && !l.contains("sender");
+    }
+
+    private static boolean looksLikeSendLabel(String label) {
+        if (label == null) return false;
+        String l = label.toLowerCase(Locale.US);
+        return l.equals("send") || l.equals("kirim")
+                || l.contains("send message") || l.contains("kirim pesan");
     }
 
     /** Tap a send node: ACTION_CLICK first, then a coordinate tap as fallback for devices that reject ACTION_CLICK or mark the node non-clickable. */
