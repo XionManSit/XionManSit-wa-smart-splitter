@@ -5,6 +5,7 @@
 - Perbaikan: `XmsAccessibilityService` — jika id `send` eksak tidak ditemukan, lakukan pencarian luas (traversal aman-recycle): node dengan view-id leaf berisi "send" (bukan "sender") ATAU content-desc "send"/"kirim"/"send message"/"kirim pesan" (harus clickable), lalu tap (ACTION_CLICK → koordinat). Ditambah log `XmsAutoSend` untuk diagnosa.
 - Run universal `51715780031` SUCCESS: build tanpa secrets → sign/upload terlindungi; PASS pair V1.2.5(v11) -> V1.2.6(v12); PASS fingerprint pemilik `766938cd…c3bd`; upload + verifikasi di repo privat `v1.2.6/`. SHA256: `a5527d0ddf4cca13d0bdce9868a0d38cc53dc4739ecbdeb132dfda30f223e6e3`.
 - BELUM diuji di perangkat bermasalah (agen tak punya HP): kandidat untuk uji di HP pengguna. Tanpa rilis resmi; Smart Update produksi tidak diubah; uji HP fisik NOT RUN.
+- Checkpoint ZIP `xms-v126-checkpoint.zip` (90 berkas, 192.360 byte) SHA-256 `59895b6b81683c7802054e1208a0a4e29a804796155ef64d94fe8509b8aabe55` di `/opt/data/` (tree `a01857b` + workflow universal dari `main`, tanpa keystore/token/data pribadi).
 
 
 ## V1.2.5 — perbaikan auto-click (25 Des 2026, `candidate/v1.2.5` `096b600`)
