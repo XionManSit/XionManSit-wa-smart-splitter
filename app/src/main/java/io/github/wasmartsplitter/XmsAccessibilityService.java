@@ -2,9 +2,12 @@ package io.github.wasmartsplitter;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.accessibilityservice.GestureDescription;
 import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Path;
+import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -207,8 +210,9 @@ public final class XmsAccessibilityService extends AccessibilityService {
             current.mismatchSince = 0;
             current.matchedOnce = true;
             AccessibilityNodeInfo send = sendNode(root, current.targetPackage);
-            if (send != null && send.isEnabled() && send.isClickable() && send.isVisibleToUser()
-                    && send.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+            if (send != null && send.isEnabled() && send.isVisibleToUser()
+                    && (send.isClickable() || hasScreenBounds(send))
+                    && tapNode(send)) {
                 current.clicked = true;
                 current.deadline = now + AutoSendPolicy.SENT_TIMEOUT_MS;
             }
@@ -261,6 +265,26 @@ public final class XmsAccessibilityService extends AccessibilityService {
             if (node.isVisibleToUser()) return node;
         }
         return null;
+    }
+
+    /** Tap a send node: ACTION_CLICK first, then a coordinate tap as fallback for devices that reject ACTION_CLICK or mark the node non-clickable. */
+    private boolean tapNode(AccessibilityNodeInfo node) {
+        if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
+        if (!hasScreenBounds(node)) return false;
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        Path path = new Path();
+        path.moveTo(bounds.centerX(), bounds.centerY());
+        GestureDescription gesture = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(path, 0L, 50L))
+                .build();
+        return dispatchGesture(gesture, null, null);
+    }
+
+    private static boolean hasScreenBounds(AccessibilityNodeInfo node) {
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        return bounds.width() > 0 && bounds.height() > 0;
     }
 
     private static String packageOf(AccessibilityNodeInfo node) {
