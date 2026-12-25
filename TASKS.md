@@ -76,3 +76,11 @@ Build/lint: CI PASS run `51504852885` (`14e99fe`) — `lintDebug`/`lintRelease`,
 | U-06 | Checkpoint, laporan, bukti CI, APK + SHA256; tanpa rilis otomatis; tanpa biaya | PASS (checkpoint, laporan; run sukses; Rp0) |
 | U-07 | Bloker V1.2.3 diselesaikan dengan sistem universal (bukan workflow baru tiap versi) | PASS (upload V1.2.3 lewat universal; SHA `f747dac7…b7`) |
 
+## V1.2.4 bump candidate (25 Des 2026)
+
+| ID | Mandat | Status |
+|---|---|---|
+| V124-01 | Branch kandidat v1.2.4 dari v1.2.3, bump versionCode 10 / versionName 1.2.4 tanpa fitur baru | PASS (`9695134`) |
+| V124-02 | Build + sign + verifikasi pair v9→v10 + upload/verifikasi di repo privat `v1.2.4/` lewat sistem universal | PASS (`51708668873`), SHA256 `e4985814…5f9d` |
+| V124-03 | Tanpa rilis resmi / tanpa ubah Smart Update produksi / uji HP NOT RUN | Pascakondisi |
+

@@ -1,7 +1,7 @@
 # NEXT — Smart Universal Update System V1
 
-## Selesai (24 Des 2026)
-Sistem universal permanen aktif di `main` (`universal-upload.yml` reusable + `upload-candidate.yml` orchestrator). Run penuh V1.2.3 SUCCESS (`51580191777`), SHA256 `f747dac7adaddeb17e218a2059c23a5f6b996073b5a80ba378f10155f7ea9fb7`, diunggah dan terverifikasi di repo privat `v1.2.3/`. Dry run SUCCESS. Dokumen dan checkpoint diperbarui.
+## Selesai (25 Des 2026 — V1.2.4)
+Sistem universal permanen aktif di `main`. V1.2.3 SUCCESS (`51580191777`, SHA `f747dac7…b7`); V1.2.4 bump candidate SUCCESS (`51708668873`, SHA `e4985814…5f9d`, pair v9→v10), diunggah/terverifikasi di `v1.2.4/`.
 
 ## Cara pakai untuk versi berikutnya (sekali konfigurasi)
 1. Buat branch kandidat baru dengan source + versionCode/versionName di `app/build.gradle`.

@@ -1,4 +1,12 @@
 
+# PROGRESS — V1.2.4 (version bump candidate)
+
+## Selesai (25 Des 2026)
+- [x] Branch `candidate/v1.2.4` dari `v1.2.3`; bump versionCode 9→10 / versionName 1.2.3→1.2.4 (`9695134`).
+- [x] Sistem universal run `51708668873` SUCCESS: pair v9→v10, tanda tangan pemilik, upload/verifikasi di repo privat `v1.2.4/`; SHA256 `e4985814…5f9d`.
+- [x] Dokumen diperbarui.
+
+
 # PROGRESS — Smart Universal Update System V1
 
 ## Selesai (24 Des 2026)

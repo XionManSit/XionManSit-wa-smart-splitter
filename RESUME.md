@@ -1,8 +1,7 @@
-# RESUME — Smart Universal Update System V1
+# RESUME — V1.2.4 bump candidate
 
-Checkpoint: `main` `a9afb97` (workflow universal + orchestrator, private-upload-v123 dihapus), kandidat `4854bb8` (V1.2.3 app/docs).
+Checkpoint: `candidate/v1.2.4` (branch baru dari `v1.2.3` @ `21e0c2e`, commit `9695134` = versionCode 10 / 1.2.4).
 
-- Sistem: `universal-upload.yml` (reusable: build tanpa secrets → sign/upload di environment official-signing) + `upload-candidate.yml` (orchestrator dispatch dari main). Run penuh `51580191777` SUCCESS; SHA256 `f747dac7adaddeb17e218a2059c23a5f6b996073b5a80ba378f10155f7ea9fb7`; diunggah/terverifikasi di repo privat `v1.2.3/`.
-- Config: repo variable publik `XMS_RELEASE_CERT_SHA256` (pin untuk build), secrets keystore/token hanya di job terlindungi, environment `official-signing` (policy: main only) tidak diubah.
-- Berikutnya: lihat NEXT.md (pakai sistem ini untuk versi berikutnya; uji HP; keputusan rilis terpisah).
-- Jangan merge source kandidat ke main; jangan ubah Smart Update produksi; jangan rilis tanpa persetujuan.
+- Sistem universal (`main`): run `51708668873` SUCCESS; pair V1.2.3(v9)->V1.2.4(v10); signer `766938cd…c3bd`; SHA256 `e4985814e478faa68d82acea70119fa8867212baf6a27ae7a9828ed1434c5f9d`; diunggah/terverifikasi di repo privat `v1.2.4/`.
+- Baseline untuk versi berikutnya: tag/commit v1.2.3 (v9) — belum ada tag `v1.2.3`, gunakan commit `21e0c2e` atau buat tag.
+- Berikutnya: lihat NEXT.md. Jangan rilis tanpa persetujuan; jangan ubah Smart Update produksi; uji HP NOT RUN.
