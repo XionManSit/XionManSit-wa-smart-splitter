@@ -4,6 +4,7 @@
 - Branch `candidate/v1.2.4` dari `candidate/v1.2.3` (`21e0c2e`); perubahan hanya `app/build.gradle`: versionCode 9→10, versionName 1.2.3→1.2.4 (tanpa fitur/source logika baru).
 - Sistem universal, run penuh `51708668873` SUCCESS: build tanpa secrets → sign/upload terlindungi; PASS pair V1.2.3 (v9) -> V1.2.4 (v10); PASS tanda tangan fingerprint pemilik `766938cd…c3bd`; upload + verifikasi di repo privat `v1.2.4/`. SHA256: `e4985814e478faa68d82acea70119fa8867212baf6a27ae7a9828ed1434c5f9d`.
 - Baseline: `candidate/v1.2.3` @ `21e0c2e` (v9). Tanpa rilis resmi; Smart Update produksi tidak diubah; uji HP fisik NOT RUN.
+- Checkpoint ZIP `xms-v124-checkpoint.zip` (90 berkas, 189.142 byte) SHA-256 `81c08e21d725be11c6a8bfd4fcee753f8f185576076165181ddf8c5e086cce3e` di `/opt/data/` (tree `e16d5a5` + workflow universal dari `main`, tanpa keystore/token/data pribadi).
 
 
 ## Smart Universal Update System V1 (24 Des 2026, `main` `a9afb97`+`2d00330`+`a2efacc`, kandidat `4854bb8`)
